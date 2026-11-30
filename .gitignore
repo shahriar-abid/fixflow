@@ -1,0 +1,14 @@
+# Installed packages (npm install recreates them)
+node_modules/
+
+# Secrets: never commit. Only the .env.example templates are shared.
+.env
+.env.*
+!.env.example
+
+# Build output (npm run build recreates it)
+dist/
+
+# OS and log clutter
+.DS_Store
+*.log
