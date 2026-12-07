@@ -22,6 +22,7 @@ import AssetList from './pages/assets/AssetList';
 import AssetDetail from './pages/assets/AssetDetail';
 import AssetForm from './pages/assets/AssetForm';
 
+<<<<<<< HEAD
 
 // Member-4
 import VendorDirectory from './pages/vendors/VendorDirectory';
@@ -29,6 +30,12 @@ import MyTechnicians from './pages/vendors/MyTechnicians';
 import QuoteList from './pages/quotes/QuoteList';
 import QuoteCompare from './pages/quotes/QuoteCompare';
 import JobsToQuote from './pages/quotes/JobsToQuote';
+=======
+// Member-2
+import ReviewList from './pages/dispatch/ReviewList';
+import ReviewRequest from './pages/dispatch/ReviewRequest';
+import VendorJobs from './pages/dispatch/VendorJobs';
+>>>>>>> 3cbe61f672c179392252a160fe6b27f0aebcc9ae
 
 // the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
@@ -81,6 +88,9 @@ export default function App() {
       {/* Manager pages */}
       <Route path="/manager" element={roleLayout('manager')}>
         <Route index element={<RoleHome />} />
+        {/* Member-2 */}
+        <Route path="requests" element={<ReviewList />} />
+        <Route path="requests/:id" element={<ReviewRequest />} />
         {/* Member-3 */}
         <Route path="assets" element={<AssetList />} />
         <Route path="assets/new" element={<AssetForm />} />
@@ -105,6 +115,8 @@ export default function App() {
         <Route path="technicians" element={<MyTechnicians />} />
         <Route path="quotes" element={<QuoteList />} />
         <Route path="quotes/:requestId" element={<QuoteCompare />} />
+        {/* Member-2 */}
+        <Route path="jobs" element={<VendorJobs />} />
       </Route>
 
       {/* Technician pages */}

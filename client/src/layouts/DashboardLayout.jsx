@@ -22,6 +22,8 @@ const NAV_LINKS = {
   ],
 manager: [
     { to: '/manager', label: 'Home' },
+    // Member-2
+    { to: '/manager/requests', label: 'Requests' },
     // Member-3
     { to: '/manager/assets', label: 'Assets' },
     // Member-4
@@ -38,6 +40,8 @@ vendor: [
     // Member-4
     { to: '/vendor/technicians', label: 'Technicians' },
     { to: '/vendor/quotes', label: 'Quotes' },
+    // Member-2
+    { to: '/vendor/jobs', label: 'Jobs' },
     { to: '/profile', label: 'Profile' },
   ],
 technician: [

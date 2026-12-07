@@ -1,0 +1,53 @@
+const { REQUEST_STATUS } = require('../../shared/constants');
+const dispatchService = require('./dispatch.service');
+
+// GET /api/dispatch/requests?status=Submitted
+async function listForManager(req, res) {
+  const status = req.query.status || REQUEST_STATUS.SUBMITTED;
+  const requests = await dispatchService.listForManager(req.user, status);
+  res.json({ success: true, data: requests });
+}
+
+// PATCH /api/dispatch/requests/:id/approve  body: { priority, billTo, asset }
+async function approve(req, res) {
+  const request = await dispatchService.approveRequest(req.user, req.params.id, req.body);
+  res.json({ success: true, data: request, message: 'Request approved' });
+}
+
+// PATCH /api/dispatch/requests/:id/reject  body: { reason }
+async function reject(req, res) {
+  const request = await dispatchService.rejectRequest(req.user, req.params.id, req.body.reason);
+  res.json({ success: true, data: request, message: 'Request rejected' });
+}
+
+// PATCH /api/dispatch/requests/:id/send  body: { vendor, note }
+async function send(req, res) {
+  const request = await dispatchService.sendToVendor(req.user, req.params.id, req.body);
+  res.json({ success: true, data: request, message: 'Job sent to the vendor' });
+}
+
+// GET /api/dispatch/jobs
+async function listVendorJobs(req, res) {
+  const jobs = await dispatchService.listVendorJobs(req.user);
+  res.json({ success: true, data: jobs });
+}
+
+// GET /api/dispatch/technicians
+async function listVendorTechnicians(req, res) {
+  const technicians = await dispatchService.listVendorTechnicians(req.user);
+  res.json({ success: true, data: technicians });
+}
+
+// PATCH /api/dispatch/jobs/:id/assign  body: { technician, at }
+async function assign(req, res) {
+  const request = await dispatchService.assignTechnician(req.user, req.params.id, req.body);
+  res.json({ success: true, data: request, message: 'Technician assigned' });
+}
+
+// PATCH /api/dispatch/jobs/:id/decline  body: { reason }
+async function decline(req, res) {
+  const request = await dispatchService.declineJob(req.user, req.params.id, req.body.reason);
+  res.json({ success: true, data: request, message: 'Job declined' });
+}
+
+module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, decline };
