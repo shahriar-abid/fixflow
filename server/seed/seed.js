@@ -12,8 +12,9 @@ const { Counter } = require('../shared/counter.model');
 
 const PASSWORD = 'Pass@1234';
 
-// everything created here, by key: data.users.rahim, data.flats['5B'], data.buildings.greenView
-const data = { users: {}, buildings: {}, flats: {} };
+// everything created here, by key: data.users.rahim, data.flats['5B'],
+// data.buildings.greenView, data.requests['FX-1047']
+const data = { users: {}, buildings: {}, flats: {}, requests: {} };
 
 // the key is also the email: rahim -> rahim@fixflow.test
 // create, not insertMany: the model hashes the password on save
@@ -114,12 +115,15 @@ async function seed() {
   await seedFlats();
 
   // each member's seed file gets the common data
+  // Member-1
+  await require('./requests.seed')(data);
   // Member-3
   // await require('./assets.seed')(data);
 
   const userCount = Object.keys(data.users).length;
   const flatCount = Object.keys(data.flats).length;
-  console.log(`Seeded: 2 buildings, ${flatCount} flats, ${userCount} users`);
+  const requestCount = Object.keys(data.requests).length;
+  console.log(`Seeded: 2 buildings, ${flatCount} flats, ${userCount} users, ${requestCount} requests`);
   console.log(`All accounts use the password: ${PASSWORD}`);
   await mongoose.disconnect();
 }
