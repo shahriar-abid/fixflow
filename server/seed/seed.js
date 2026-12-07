@@ -118,7 +118,7 @@ async function seed() {
   // Member-1
   await require('./requests.seed')(data);
   // Member-3
-  // await require('./assets.seed')(data);
+  await require('./assets.seed')(data);
 
   const userCount = Object.keys(data.users).length;
   const flatCount = Object.keys(data.flats).length;
