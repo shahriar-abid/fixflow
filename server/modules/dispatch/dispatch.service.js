@@ -54,6 +54,43 @@ function listForManager(manager, status) {
   return populateRequest(Request.find({ building: manager.building, status }).sort({ createdAt: 1 }));
 }
 
+async function approveRequest(manager, id, data) {
+  const request = await findBuildingRequest(manager, id);
+  if (request.status !== REQUEST_STATUS.SUBMITTED) {
+    throw new AppError(409, `Only a ${REQUEST_STATUS.SUBMITTED} request can be approved`);
+  }
+
+  let note = `Priority kept at ${request.priority}`;
+  if (data.priority !== request.priority) {
+    note = `Priority changed from ${request.priority} to ${data.priority}`;
+    request.priority = data.priority;
+  }
+
+  // who pays: a common-area repair is always paid from the building fund
+  if (request.scope === 'common') {
+    request.billTo = 'fund';
+  } else {
+    if (data.billTo !== 'occupant' && data.billTo !== 'owner') {
+      throw new AppError(400, 'Validation failed', [{ field: 'billTo', message: 'Choose the occupant or the owner' }]);
+    }
+    request.billTo = data.billTo;
+  }
+
+  if (data.asset) {
+    const asset = await Asset.findById(data.asset);
+    if (!asset) throw new AppError(404, 'Asset not found');
+    if (!asset.building.equals(request.building)) throw new AppError(403, 'This asset is not in your building');
+    request.asset = asset._id;
+  }
+
+  // changeStatus saves the request with the changes above
+  await changeStatus(request, REQUEST_STATUS.APPROVED, manager._id, note);
+  await notify(request.reportedBy, `${request.code}: your request was approved.`, request._id);
+
+  return populateRequest(Request.findById(request._id));
+}
+
 module.exports = {
   listForManager,
+  approveRequest,
 };

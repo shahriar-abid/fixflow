@@ -8,4 +8,10 @@ async function listForManager(req, res) {
   res.json({ success: true, data: requests });
 }
 
-module.exports = { listForManager };
+// PATCH /api/dispatch/requests/:id/approve  body: { priority, billTo, asset }
+async function approve(req, res) {
+  const request = await dispatchService.approveRequest(req.user, req.params.id, req.body);
+  res.json({ success: true, data: request, message: 'Request approved' });
+}
+
+module.exports = { listForManager, approve };
