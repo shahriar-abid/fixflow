@@ -19,6 +19,8 @@ const NAV_LINKS = {
   ],
   manager: [
     { to: '/manager', label: 'Home' },
+    // Member-3
+    { to: '/manager/assets', label: 'Assets' },
     { to: '/profile', label: 'Profile' },
   ],
   owner: [

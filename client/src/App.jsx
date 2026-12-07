@@ -17,6 +17,11 @@ import NewRequest from './pages/requests/NewRequest';
 import RequestDetail from './pages/requests/RequestDetail';
 import EditRequest from './pages/requests/EditRequest';
 
+// Member-3
+import AssetList from './pages/assets/AssetList';
+import AssetDetail from './pages/assets/AssetDetail';
+import AssetForm from './pages/assets/AssetForm';
+
 // the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
   const { user, loading } = useAuth();
@@ -64,6 +69,11 @@ export default function App() {
       {/* Manager pages */}
       <Route path="/manager" element={roleLayout('manager')}>
         <Route index element={<RoleHome />} />
+        {/* Member-3 */}
+        <Route path="assets" element={<AssetList />} />
+        <Route path="assets/new" element={<AssetForm />} />
+        <Route path="assets/:id" element={<AssetDetail />} />
+        <Route path="assets/:id/edit" element={<AssetForm />} />
       </Route>
 
       {/* Owner pages */}
