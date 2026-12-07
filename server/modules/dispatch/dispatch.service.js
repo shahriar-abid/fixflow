@@ -193,6 +193,61 @@ async function listVendorTechnicians(vendor) {
   return list;
 }
 
+// the other request whose visit clashes with this time, or null
+async function findClash(technicianId, at, exceptRequestId) {
+  const windowMs = VISIT_MINUTES * 60 * 1000;
+  const from = new Date(at.getTime() - windowMs);
+  const to = new Date(at.getTime() + windowMs);
+
+  // a clash is a visit less than VISIT_MINUTES before or after the new one
+  return Request.findOne({
+    _id: { $ne: exceptRequestId },
+    technician: technicianId,
+    status: { $nin: CLOSED_STATUSES },
+    $or: [
+      { 'inspectionVisit.at': { $gt: from, $lt: to } },
+      { 'repairVisit.at': { $gt: from, $lt: to } },
+    ],
+  });
+}
+
+async function assignTechnician(vendor, id, data) {
+  const request = await Request.findById(id);
+  if (!request) throw new AppError(404, 'Request not found');
+  if (!request.vendor || !request.vendor.equals(vendor._id)) {
+    throw new AppError(403, 'This job was not sent to you');
+  }
+  if (request.status !== REQUEST_STATUS.VENDOR_REQUESTED) {
+    throw new AppError(409, `A technician can be assigned only while the request is ${REQUEST_STATUS.VENDOR_REQUESTED}`);
+  }
+
+  const technician = await User.findById(data.technician);
+  if (!technician || technician.role !== 'technician' || !technician.isActive) {
+    throw new AppError(404, 'Technician not found');
+  }
+  if (!technician.vendor.equals(vendor._id)) throw new AppError(403, 'This technician does not work for you');
+
+  const at = data.at;
+  if (at <= new Date()) {
+    throw new AppError(400, 'Validation failed', [{ field: 'at', message: 'The inspection must be in the future' }]);
+  }
+
+  const clash = await findClash(technician._id, at, request._id);
+  if (clash) {
+    throw new AppError(409, `${technician.name} already has a visit for ${clash.code} around that time`);
+  }
+
+  request.technician = technician._id;
+  request.inspectionVisit = { at };
+  const when = formatVisit(at);
+  await changeStatus(request, REQUEST_STATUS.INSPECTION_SCHEDULED, vendor._id, `${technician.name}, ${when}`);
+
+  await notify(request.reportedBy, `${request.code}: ${technician.name} from ${vendor.name} will inspect on ${when}.`, request._id);
+  await notify(technician._id, `${request.code}: inspection visit on ${when}.`, request._id);
+
+  return populateRequest(Request.findById(request._id));
+}
+
 module.exports = {
   listForManager,
   approveRequest,
@@ -200,4 +255,5 @@ module.exports = {
   sendToVendor,
   listVendorJobs,
   listVendorTechnicians,
+  assignTechnician,
 };

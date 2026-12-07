@@ -38,4 +38,10 @@ async function listVendorTechnicians(req, res) {
   res.json({ success: true, data: technicians });
 }
 
-module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians };
+// PATCH /api/dispatch/jobs/:id/assign  body: { technician, at }
+async function assign(req, res) {
+  const request = await dispatchService.assignTechnician(req.user, req.params.id, req.body);
+  res.json({ success: true, data: request, message: 'Technician assigned' });
+}
+
+module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign };
