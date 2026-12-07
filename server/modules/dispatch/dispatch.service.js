@@ -131,9 +131,73 @@ async function sendToVendor(manager, id, data) {
   return populateRequest(Request.findById(request._id));
 }
 
+// vendor: jobs
+
+// the manager's note is the text of the last "Vendor Requested" history row
+function dispatchNote(request) {
+  let note = '';
+  for (const row of request.statusHistory) {
+    if (row.status === REQUEST_STATUS.VENDOR_REQUESTED) note = row.note;
+  }
+  return note;
+}
+
+// jobs sent to this vendor: new ones to assign, and the ones already assigned
+async function listVendorJobs(vendor) {
+  const requests = await populateRequest(
+    Request.find({
+      vendor: vendor._id,
+      status: { $in: [REQUEST_STATUS.VENDOR_REQUESTED, REQUEST_STATUS.INSPECTION_SCHEDULED] },
+    }).sort({ updatedAt: -1 })
+  );
+
+  const jobs = [];
+  for (const request of requests) {
+    const data = request.toObject();
+    data.dispatchNote = dispatchNote(request);
+    jobs.push(data);
+  }
+  return jobs;
+}
+
+// a technician's booked visits that are still to come
+async function upcomingVisits(technicianId) {
+  const requests = await Request.find({ technician: technicianId, status: { $nin: CLOSED_STATUSES } }).select('code inspectionVisit repairVisit');
+
+  const now = new Date();
+  const visits = [];
+  for (const request of requests) {
+    if (request.inspectionVisit && request.inspectionVisit.at > now) {
+      visits.push({ code: request.code, kind: 'Inspection', at: request.inspectionVisit.at });
+    }
+    if (request.repairVisit && request.repairVisit.at > now) {
+      visits.push({ code: request.code, kind: 'Repair', at: request.repairVisit.at });
+    }
+  }
+  return visits;
+}
+
+// the vendor's technicians with skills and booked visits, to pick someone free
+async function listVendorTechnicians(vendor) {
+  const technicians = await User.find({ role: 'technician', vendor: vendor._id, isActive: true }).sort('name');
+
+  const list = [];
+  for (const technician of technicians) {
+    list.push({
+      _id: technician._id,
+      name: technician.name,
+      skills: technician.skills,
+      visits: await upcomingVisits(technician._id),
+    });
+  }
+  return list;
+}
+
 module.exports = {
   listForManager,
   approveRequest,
   rejectRequest,
   sendToVendor,
+  listVendorJobs,
+  listVendorTechnicians,
 };

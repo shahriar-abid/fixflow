@@ -26,4 +26,16 @@ async function send(req, res) {
   res.json({ success: true, data: request, message: 'Job sent to the vendor' });
 }
 
-module.exports = { listForManager, approve, reject, send };
+// GET /api/dispatch/jobs
+async function listVendorJobs(req, res) {
+  const jobs = await dispatchService.listVendorJobs(req.user);
+  res.json({ success: true, data: jobs });
+}
+
+// GET /api/dispatch/technicians
+async function listVendorTechnicians(req, res) {
+  const technicians = await dispatchService.listVendorTechnicians(req.user);
+  res.json({ success: true, data: technicians });
+}
+
+module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians };
