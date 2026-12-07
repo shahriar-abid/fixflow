@@ -29,6 +29,9 @@ app.use('/api/assets', require('./modules/assets/asset.routes'));
 app.use('/api/vendors', require('./modules/vendors/vendor.routes'));
 app.use('/api/quotes', require('./modules/quotes/quote.routes'));
 
+// Member-2
+app.use('/api/dispatch', require('./modules/dispatch/dispatch.routes'));
+
 // unknown URL
 app.use((req, res, next) => {
   next(new AppError(404, `Route not found: ${req.method} ${req.originalUrl}`));
