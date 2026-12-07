@@ -1,37 +1,63 @@
 # FixFlow
 
-**Property Maintenance & Service Operations Platform**
+**Property maintenance website for Shapla Properties Ltd.**
 CSE471 (System Analysis and Design), BRAC University, Fall 2026, Lab Section 01, Group 02
 
-FixFlow connects residents, property managers and maintenance technicians in one website.
-Residents report maintenance issues with photos, managers turn them into work orders,
-technicians fix them, and everyone can follow the progress until the issue is resolved.
+Shapla Properties Ltd. runs residential buildings in Dhaka. The buildings have no repair staff
+of their own: every repair is done by an outside vendor's technician, and the building manager
+coordinates. In FixFlow a resident reports an issue in their flat or in a common area, the
+manager approves it and sends it to a vendor, the vendor's technician inspects and quotes, the
+repair is done, and the resident confirms the fix.
 
 ## Team
 
-| ID | Name |
-| --- | --- |
-| 23301613 | Md Al Shahriar Abid |
-| 23301210 | Kazi Mine Rahman |
-| 23301359 | Moriom Binte Abdul Malek |
-| 22201564 | Mohammad Bin Kamal |
+| ID | Name | Area |
+| --- | --- | --- |
+| 23301613 | Md Al Shahriar Abid | Member-1: resident journey |
+| 23301210 | Kazi Mine Rahman | Member-2: dispatch and field work |
+| 23301359 | Moriom Binte Abdul Malek | Member-3: building and assets |
+| 22201564 | Mohammad Bin Kamal | Member-4: vendors and money |
+
+## Roles
+
+Nobody signs up. Every account is created by the level above it and gets a starting password,
+which the user can change on their profile.
+
+| Role | Created by | What they do |
+| --- | --- | --- |
+| Admin | Seed | The company's own account. Creates managers. Owns the company's flats. |
+| Manager | Admin | Runs a building: creates residents, owners and vendors, approves requests, works with vendors. |
+| Resident | Manager | Lives in a flat. Reports issues and follows them. |
+| Owner | Manager | Owns one or more flats. |
+| Vendor | Manager | An outside repair company. Gets jobs and sends a technician. |
+| Technician | Their vendor | Inspects, quotes and repairs. |
+
+Living in a flat or owning it is a link on the flat, not a role. A resident can also own the
+flat they live in.
 
 ## Module 1 features
 
-| Member | Feature | Status |
-| --- | --- | --- |
-| Member-1 | Residents submit a maintenance request (property, unit, category, urgency, description, photos) and can edit or cancel it while it is still Submitted | Done |
-| Member-2 | Managers convert a request into a work order and assign a technician by skill and availability | In progress |
-| Member-3 | Managers register and manage property assets (AC units, lifts, pumps, generators) | In progress |
-| Member-4 | Managers keep a vendor directory, request quotations and compare costs | In progress |
+| Member | Feature |
+| --- | --- |
+| Member-1 | Residents report an issue in their flat or in a common area (area and floor), with category, priority, title, description, up to 5 photos, an optional preferred technician and who handles the quote. Edit or cancel while Submitted; edit and resend while Rejected. |
+| Member-2 | Managers approve or reject requests and send approved ones to a vendor; the vendor assigns one of its technicians. |
+| Member-3 | Managers register and manage assets in common areas or inside flats; warranty status and next service date are calculated. |
+| Member-4 | Vendor directory and vendor accounts; technicians post quotes; the handler accepts, rejects or counter-offers. |
+
+## Request statuses
+
+Submitted, Rejected, Cancelled, Approved, Vendor Requested, Inspection Scheduled, Quote Pending,
+Repair Scheduled, In Progress, Pending Verification, Completed, Reopened.
+
+A status changes only through `changeStatus()` in `server/modules/requests/request.status.js`.
+It blocks moves that are not in the lifecycle and writes the request's history.
 
 ## Tech stack
 
 - **Frontend (`client/`):** React, Vite, Tailwind CSS, React Router, Axios
-- **Backend (`server/`):** Node.js, Express, Mongoose, JWT authentication, bcrypt, express-validator
+- **Backend (`server/`):** Node.js, Express, Mongoose, JWT, bcrypt, express-validator
 - **Database:** MongoDB Atlas
 - **Photo storage:** Cloudinary
-- **Deployment:** Vercel (frontend), Render (backend)
 
 ## Run it on your computer
 
@@ -43,14 +69,18 @@ You need Node.js 22 or newer (`node -v`), a MongoDB Atlas connection string and 
 cd server
 npm install
 cp .env.example .env     # then fill in MONGO_URI, JWT_SECRET and the CLOUDINARY_ keys
-npm run seed             # wipes the database and creates the sample buildings, flats and accounts
+npm run seed             # wipes the database and creates the sample story
 npm run dev              # http://localhost:5001
 ```
 
 Check: open http://localhost:5001/api/health
 
-> **Why port 5001?** macOS AirPlay Receiver already uses port 5000. If you change `PORT`
-> in `server/.env`, change `VITE_API_URL` in `client/.env` to match.
+Each member uses their own database on the shared cluster. Only the database name at the end of
+`MONGO_URI` is different: `fixflow_abid`, `fixflow_kazi`, `fixflow_moriom`, `fixflow_kamal`,
+and `fixflow_demo` for the shared demo.
+
+Port 5001 is used because macOS AirPlay already uses 5000. If you change `PORT` in
+`server/.env`, change `VITE_API_URL` in `client/.env` to match.
 
 **2. Website** (second terminal)
 
@@ -58,7 +88,8 @@ Check: open http://localhost:5001/api/health
 cd client
 npm install
 cp .env.example .env
-npm run dev              # open http://localhost:5173
+npm run dev              # http://localhost:5173
+npm run build            # must pass before a pull request
 ```
 
 ## Test accounts
@@ -85,28 +116,66 @@ Created by `npm run seed`. Password for all: `Pass@1234`
 | Technician | Sohel Rana | sohel@fixflow.test | Volt |
 | Technician | Imran Kabir | imran@fixflow.test | LiftTech |
 
+The seed also creates Green View Residence (flats 2A to 9B), Lake Tower (no flats yet) and 11
+requests, FX-1039 to FX-1049, in different statuses.
+
 ## Project structure
 
-The backend follows MVC with a service layer: models define the MongoDB schemas,
-controllers handle requests and responses, and services hold the business rules.
+The backend is MVC with a service layer: models define the schemas, controllers read the
+request and send the response, services hold the rules.
 
 ```
 server/
   app.js            all routers are registered here
   config/           database, cloudinary
   middleware/       protect (login), allow (role), validate, upload, errorHandler
-  shared/           constants, AppError, uploadToCloudinary
-  modules/<name>/   one folder per feature: model, routes, controller, service
-  seed/             test data
+  shared/           constants, AppError, counter, uploadToCloudinary
+  modules/
+    auth/           login, profile, change password, the User model
+    users/          creating accounts top-down
+    buildings/      Building and Flat models, lists
+    notifications/  Notification model, notify() and notifyMany()
+    requests/       Member-1: the Request model, report, edit, cancel, resend
+  seed/             seed.js (common data) and one file per member
 client/src/
   App.jsx           all page routes are registered here
   api/              one file per module; pages call these, never axios directly
+  constants/        same values as server/shared/constants.js
   context/          AuthContext: user, login, logout
-  components/       shared UI: Button, Input, Select, Textarea, Modal, Card, Loader, EmptyState, StatusBadge
-  layouts/          DashboardLayout: navbar + menu per role
+  components/       Button, Input, Select, Textarea, Modal, Card, Loader, EmptyState, StatusBadge, NotificationBell
+  layouts/          DashboardLayout: navbar, bell and the menu per role
   pages/            one folder per feature
-postman/            Postman collections for testing the API
 ```
+
+## Adding your module
+
+Your code lives only in your own files:
+
+- `server/modules/<your module>/` with `<name>.model.js`, `<name>.routes.js`, `<name>.controller.js`, `<name>.service.js`
+- `client/src/pages/<your module>/`
+- `client/src/api/<your module>.js`
+- `server/seed/<your module>.seed.js`
+
+The only shared files you touch get one line each, under a `// Member-N` comment:
+
+| File | What you add |
+| --- | --- |
+| `server/app.js` | your router: `app.use('/api/assets', require('./modules/assets/asset.routes'));` |
+| `client/src/App.jsx` | your page routes, inside the role they belong to |
+| `client/src/layouts/DashboardLayout.jsx` | your menu link in `NAV_LINKS` |
+| `server/seed/seed.js` | your seed file: `await require('./assets.seed')(data);` |
+
+Your seed file exports one async function. It gets `data`, which holds everything the common
+seed created: `data.users.rahim`, `data.flats['5B']`, `data.buildings.greenView`,
+`data.requests['FX-1047']`.
+
+Rules everyone follows:
+
+- Enums come from `server/shared/constants.js` (and the client copy). Do not type the strings again.
+- Change a request's status only with `changeStatus()`.
+- When someone should hear about something, call `notify(userId, text, requestId)`.
+- Services throw `AppError(status, message)`; controllers have no try/catch.
+- Money is whole taka. Photos go to Cloudinary and only `{ url, publicId }` is stored.
 
 ## API response format
 
@@ -115,11 +184,12 @@ postman/            Postman collections for testing the API
 { "success": false, "message": "what went wrong", "errors": [{ "field": "email", "message": "..." }] }
 ```
 
-Protected routes need the login token: `Authorization: Bearer <token>`
+Status codes: 400 validation, 401 not logged in, 403 wrong role or not yours, 404 not found,
+409 blocked by a rule. Protected routes need `Authorization: Bearer <token>`.
 
 ## Contributing
 
 - `main` holds the final version, `dev` holds everyone's merged work. Nobody pushes to either directly.
-- Create your branch from `dev` as `<yourname>/<feature>`, push to it, and open a pull request into `dev`.
+- Pull `dev`, create your branch from it as `<yourname>/<feature>`, and open a pull request into `dev`.
 - Commit messages: `type(module): what it does`, e.g. `feat(requests): add cancel endpoint`.
 - Never commit `.env` files or `node_modules`.
