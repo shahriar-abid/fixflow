@@ -7,32 +7,44 @@ import NotificationBell from '../components/NotificationBell';
 
 // menu links per role
 const NAV_LINKS = {
+
   resident: [
     { to: '/resident', label: 'Home' },
     { to: '/resident/requests', label: 'My Requests' },
     { to: '/resident/requests/new', label: 'New Request' },
+    // Member-4
+    { to: '/resident/quotes', label: 'Quotes' },
     { to: '/profile', label: 'Profile' },
   ],
   admin: [
     { to: '/admin', label: 'Home' },
     { to: '/profile', label: 'Profile' },
   ],
-  manager: [
+manager: [
     { to: '/manager', label: 'Home' },
     // Member-3
     { to: '/manager/assets', label: 'Assets' },
+    // Member-4
+    { to: '/manager/vendors', label: 'Vendors' },
+    { to: '/manager/quotes', label: 'Quotes' },
     { to: '/profile', label: 'Profile' },
   ],
   owner: [
     { to: '/owner', label: 'Home' },
     { to: '/profile', label: 'Profile' },
   ],
-  vendor: [
+vendor: [
     { to: '/vendor', label: 'Home' },
+    // Member-4
+    { to: '/vendor/technicians', label: 'Technicians' },
+    { to: '/vendor/quotes', label: 'Quotes' },
     { to: '/profile', label: 'Profile' },
   ],
-  technician: [
+technician: [
     { to: '/technician', label: 'Home' },
+    // Member-4
+    { to: '/technician/jobs', label: 'Jobs to quote' },
+    { to: '/technician/quotes', label: 'Quotes' },
     { to: '/profile', label: 'Profile' },
   ],
 };

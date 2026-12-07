@@ -22,6 +22,14 @@ import AssetList from './pages/assets/AssetList';
 import AssetDetail from './pages/assets/AssetDetail';
 import AssetForm from './pages/assets/AssetForm';
 
+
+// Member-4
+import VendorDirectory from './pages/vendors/VendorDirectory';
+import MyTechnicians from './pages/vendors/MyTechnicians';
+import QuoteList from './pages/quotes/QuoteList';
+import QuoteCompare from './pages/quotes/QuoteCompare';
+import JobsToQuote from './pages/quotes/JobsToQuote';
+
 // the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
   const { user, loading } = useAuth();
@@ -64,6 +72,10 @@ export default function App() {
         <Route path="requests/new" element={<NewRequest />} />
         <Route path="requests/:id" element={<RequestDetail />} />
         <Route path="requests/:id/edit" element={<EditRequest />} />
+
+        {/* Member-4 */}
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
       </Route>
 
       {/* Manager pages */}
@@ -74,6 +86,11 @@ export default function App() {
         <Route path="assets/new" element={<AssetForm />} />
         <Route path="assets/:id" element={<AssetDetail />} />
         <Route path="assets/:id/edit" element={<AssetForm />} />
+        
+        {/* Member-4 */}
+        <Route path="vendors" element={<VendorDirectory />} />
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
       </Route>
 
       {/* Owner pages */}
@@ -84,11 +101,19 @@ export default function App() {
       {/* Vendor pages */}
       <Route path="/vendor" element={roleLayout('vendor')}>
         <Route index element={<RoleHome />} />
+        {/* Member-4 */}
+        <Route path="technicians" element={<MyTechnicians />} />
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
       </Route>
 
       {/* Technician pages */}
       <Route path="/technician" element={roleLayout('technician')}>
         <Route index element={<RoleHome />} />
+        {/* Member-4 */}
+        <Route path="jobs" element={<JobsToQuote />} />
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
       </Route>
 
       {/* Admin pages */}
