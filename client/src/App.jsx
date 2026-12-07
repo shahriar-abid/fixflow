@@ -9,6 +9,7 @@ import Loader from './components/Loader';
 import Login from './pages/auth/Login';
 import RoleHome from './pages/RoleHome';
 import NotFound from './pages/NotFound';
+import Profile from './pages/profile/Profile';
 
 // Member-1
 import MyRequests from './pages/requests/MyRequests';
@@ -44,6 +45,11 @@ export default function App() {
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
+
+      {/* any logged-in user */}
+      <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+        <Route path="/profile" element={<Profile />} />
+      </Route>
 
       {/* Resident pages */}
       <Route path="/resident" element={roleLayout('resident')}>

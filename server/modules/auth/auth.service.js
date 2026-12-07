@@ -44,4 +44,16 @@ async function updateMe(userId, { name, phone }) {
   return findUserForClient(userId);
 }
 
-module.exports = { login, getMe, updateMe };
+async function changePassword(userId, { currentPassword, newPassword }) {
+  const user = await User.findById(userId).select('+password');
+
+  if (!(await user.comparePassword(currentPassword))) {
+    throw new AppError(400, 'Validation failed', [{ field: 'currentPassword', message: 'Current password is wrong' }]);
+  }
+
+  // the model hashes it on save
+  user.password = newPassword;
+  await user.save();
+}
+
+module.exports = { login, getMe, updateMe, changePassword };

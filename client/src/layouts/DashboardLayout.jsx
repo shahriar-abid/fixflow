@@ -55,10 +55,10 @@ export default function DashboardLayout() {
           </div>
 
           <div className="hidden items-center gap-4 md:flex">
-            <div className="text-right">
+            <NavLink to="/profile" className="text-right hover:underline">
               <p className="text-sm font-semibold leading-tight">{user.name}</p>
               <p className="text-xs capitalize text-ink-3">{user.role}</p>
-            </div>
+            </NavLink>
             <Button variant="secondary" size="sm" onClick={handleLogout}>
               Log out
             </Button>
@@ -85,10 +85,10 @@ export default function DashboardLayout() {
               </NavLink>
             ))}
             <div className="mt-2 flex items-center justify-between border-t border-line pt-3">
-              <div>
+              <NavLink to="/profile" onClick={() => setMenuOpen(false)}>
                 <p className="text-sm font-semibold">{user.name}</p>
                 <p className="text-xs capitalize text-ink-3">{user.role}</p>
-              </div>
+              </NavLink>
               <Button variant="secondary" size="sm" onClick={handleLogout}>
                 Log out
               </Button>

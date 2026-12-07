@@ -15,4 +15,9 @@ async function updateMe(req, res) {
   res.json({ success: true, data: user, message: 'Profile updated' });
 }
 
-module.exports = { login, getMe, updateMe };
+async function changePassword(req, res) {
+  await authService.changePassword(req.user._id, req.body);
+  res.json({ success: true, message: 'Password changed' });
+}
+
+module.exports = { login, getMe, updateMe, changePassword };

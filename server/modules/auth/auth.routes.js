@@ -15,8 +15,14 @@ const updateMeRules = [
   body('phone').optional({ values: 'falsy' }).trim().isLength({ min: 6, max: 20 }).withMessage('Enter a valid phone number'),
 ];
 
+const passwordRules = [
+  body('currentPassword').notEmpty().withMessage('Enter your current password'),
+  body('newPassword').isLength({ min: 8 }).withMessage('New password must be at least 8 characters'),
+];
+
 router.post('/login', loginRules, validate, ctrl.login);
 router.get('/me', protect, ctrl.getMe);
 router.patch('/me', protect, updateMeRules, validate, ctrl.updateMe);
+router.patch('/password', protect, passwordRules, validate, ctrl.changePassword);
 
 module.exports = router;
