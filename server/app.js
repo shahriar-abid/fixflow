@@ -15,7 +15,7 @@ app.get('/api/health', (req, res) => {
 
 // Common
 app.use('/api/auth', require('./modules/auth/auth.routes'));
-app.use('/api/properties', require('./modules/properties/property.routes'));
+app.use('/api/buildings', require('./modules/buildings/building.routes'));
 
 // Member-1
 app.use('/api/requests', require('./modules/requests/request.routes'));

@@ -4,34 +4,19 @@ const mongoose = require('mongoose');
 
 const connectDB = require('../config/db');
 const User = require('../modules/auth/user.model');
-const Property = require('../modules/properties/property.model');
-const Unit = require('../modules/properties/unit.model');
+const Building = require('../modules/buildings/building.model');
+const Flat = require('../modules/buildings/flat.model');
 const Request = require('../modules/requests/request.model');
 const { Counter } = require('../shared/counter.model');
 
 const PASSWORD = 'Pass@1234';
 
-const properties = [
-  { name: 'Lakeview Heights', area: 'Gulshan', address: 'House 12, Road 55, Gulshan 2, Dhaka 1212', location: { lat: 23.7925, lng: 90.4078 } },
-  { name: 'Banani Park Residence', area: 'Banani', address: 'House 34, Road 11, Banani, Dhaka 1213', location: { lat: 23.7937, lng: 90.4066 } },
-  { name: 'Dhanmondi Lake Tower', area: 'Dhanmondi', address: 'House 7, Road 8/A, Dhanmondi, Dhaka 1209', location: { lat: 23.7461, lng: 90.3742 } },
-  { name: 'Uttara Garden View', area: 'Uttara', address: 'House 21, Road 14, Sector 7, Uttara, Dhaka 1230', location: { lat: 23.8759, lng: 90.3795 } },
-  { name: 'Mirpur Green Homes', area: 'Mirpur', address: 'House 5, Road 3, Block C, Mirpur 10, Dhaka 1216', location: { lat: 23.8069, lng: 90.3687 } },
-  { name: 'Bashundhara Sky Villa', area: 'Bashundhara', address: 'Plot 88, Block D, Bashundhara R/A, Dhaka 1229', location: { lat: 23.8193, lng: 90.4526 } },
+const buildings = [
+  { name: 'Green View Residence', area: 'Dhanmondi', address: 'House 14, Road 27, Dhanmondi, Dhaka 1209', serviceCharge: 3500 },
+  { name: 'Lake Tower', area: 'Gulshan', address: 'House 12, Road 55, Gulshan 2, Dhaka 1212', serviceCharge: 5000 },
 ];
 
-const staff = [
-  { name: 'System Admin', email: 'admin@fixflow.test', role: 'admin' },
-  { name: 'Farhana Rahman', email: 'manager@fixflow.test', role: 'manager' },
-  { name: 'Tanvir Ahmed', email: 'manager2@fixflow.test', role: 'manager' },
-  { name: 'Rafiq Mia', email: 'tech.plumbing@fixflow.test', role: 'technician', skills: ['Pipes'] },
-  { name: 'Sohel Rana', email: 'tech.electric@fixflow.test', role: 'technician', skills: ['Wiring', 'Lights'] },
-  { name: 'Jamal Uddin', email: 'tech.hvac@fixflow.test', role: 'technician', skills: ['AC servicing', 'Fridge'] },
-  { name: 'Kabir Hossain', email: 'tech.structural@fixflow.test', role: 'technician', skills: ['Masonry'] },
-  { name: 'Milon Sheikh', email: 'tech.general@fixflow.test', role: 'technician', skills: ['Wiring', 'Pipes'], isAvailable: false },
-];
-
-const residentNames = ['Nusrat Jahan', 'Imran Khan', 'Sadia Islam', 'Arif Chowdhury', 'Mehnaz Akter', 'Rakib Hasan', 'Tasnim Sultana', 'Shafiq Alam'];
+const residentNames = ['Rahim Uddin', 'Tania Sultana', 'Sabbir Ahmed', 'Mitu Das'];
 
 async function seed() {
   if (process.env.NODE_ENV === 'production') {
@@ -42,43 +27,54 @@ async function seed() {
   await connectDB();
   await Promise.all([
     User.deleteMany(),
-    Property.deleteMany(),
-    Unit.deleteMany(),
+    Building.deleteMany(),
+    Flat.deleteMany(),
     Request.deleteMany(),
     Counter.deleteMany(),
   ]);
 
-  // each property: 3 floors x 2 flats (A-1, B-1 ... B-3)
-  const createdProperties = await Property.insertMany(properties);
-  const unitDocs = [];
-  for (const property of createdProperties) {
-    for (let floor = 1; floor <= 3; floor++) {
+  // create, not insertMany: the model hashes the password on save
+  const admin = await User.create({ name: 'Shapla Properties Ltd.', email: 'admin@fixflow.test', password: PASSWORD, role: 'admin' });
+
+  let flatCount = 0;
+  for (let b = 0; b < buildings.length; b++) {
+    const building = await Building.create(buildings[b]);
+
+    const manager = await User.create({
+      name: `Manager ${b + 1}`,
+      email: `manager${b + 1}@fixflow.test`,
+      password: PASSWORD,
+      role: 'manager',
+      building: building._id,
+    });
+    building.manager = manager._id;
+    await building.save();
+
+    // 3 floors x 2 flats, all owned by the company for now
+    for (let floor = 2; floor <= 4; floor++) {
       for (const side of ['A', 'B']) {
-        unitDocs.push({ property: property._id, unitNo: `${side}-${floor}`, floor });
+        await Flat.create({ building: building._id, no: `${floor}${side}`, floor, owner: admin._id });
+        flatCount++;
       }
     }
   }
-  const createdUnits = await Unit.insertMany(unitDocs);
 
-  // create, not insertMany: the model hashes the password on save
-  for (const person of staff) {
-    await User.create({ ...person, password: PASSWORD, phone: '01700000000' });
-  }
-
-  // residents spread over different buildings
+  // residents move into the first flats of the first building
+  const firstBuilding = await Building.findOne({ name: buildings[0].name });
+  const flats = await Flat.find({ building: firstBuilding._id }).sort('no');
   for (let i = 0; i < residentNames.length; i++) {
-    const unit = createdUnits[(i * 5) % createdUnits.length];
-    await User.create({
+    const resident = await User.create({
       name: residentNames[i],
       email: `resident${i + 1}@fixflow.test`,
       password: PASSWORD,
-      phone: `0171000000${i + 1}`,
       role: 'resident',
-      unit: unit._id,
+      walletBalance: 50000,
     });
+    flats[i].occupant = resident._id;
+    await flats[i].save();
   }
 
-  console.log(`Seeded: ${createdProperties.length} properties, ${createdUnits.length} units, ${staff.length + residentNames.length} users`);
+  console.log(`Seeded: ${buildings.length} buildings, ${flatCount} flats, ${1 + buildings.length + residentNames.length} users`);
   console.log(`All test accounts use the password: ${PASSWORD}`);
   await mongoose.disconnect();
 }

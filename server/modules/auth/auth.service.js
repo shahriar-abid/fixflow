@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const AppError = require('../../shared/AppError');
 const User = require('./user.model');
+const Flat = require('../buildings/flat.model');
 
 function signToken(user) {
   return jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
@@ -8,9 +9,14 @@ function signToken(user) {
   });
 }
 
-// the user as the client gets it: unit and property filled in
-function findUserForClient(id) {
-  return User.findById(id).populate({ path: 'unit', populate: { path: 'property' } });
+// the user as the client gets it, with the flat they live in (null if none)
+async function findUserForClient(id) {
+  const user = await User.findById(id).populate('building', 'name').populate('vendor', 'name');
+  const flat = await Flat.findOne({ occupant: id }).populate('building', 'name area address');
+
+  const data = user.toObject();
+  data.flat = flat;
+  return data;
 }
 
 async function login({ email, password }) {

@@ -1,8 +1,8 @@
 const router = require('express').Router();
 const { protect } = require('../../middleware/auth');
-const ctrl = require('./property.controller');
+const ctrl = require('./building.controller');
 
 router.get('/', protect, ctrl.list);
-router.get('/:id/units', protect, ctrl.listUnits);
+router.get('/:id/flats', protect, ctrl.listFlats);
 
 module.exports = router;

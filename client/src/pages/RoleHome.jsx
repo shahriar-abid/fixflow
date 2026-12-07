@@ -9,10 +9,10 @@ export default function RoleHome() {
       <h1 className="text-xl font-bold">Welcome, {user.name}</h1>
       <p className="mt-1 text-sm capitalize text-ink-3">Signed in as {user.role}</p>
 
-      {user.unit && (
+      {user.flat && (
         <p className="mt-4 text-sm text-ink-2">
-          Your home: <span className="font-semibold">{user.unit.property?.name}</span>, unit{' '}
-          <span className="font-semibold">{user.unit.unitNo}</span>
+          Your home: <span className="font-semibold">{user.flat.building.name}</span>, flat{' '}
+          <span className="font-semibold">{user.flat.no}</span>
         </p>
       )}
 
