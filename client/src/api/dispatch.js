@@ -1,0 +1,18 @@
+import client from './client';
+
+// Member-2
+
+// manager
+export const getRequestsByStatus = (status) => client.get('/dispatch/requests', { params: { status } });
+// body: { priority, billTo, asset }
+export const approveRequest = (id, body) => client.patch(`/dispatch/requests/${id}/approve`, body);
+export const rejectRequest = (id, reason) => client.patch(`/dispatch/requests/${id}/reject`, { reason });
+// body: { vendor, note }
+export const sendToVendor = (id, body) => client.patch(`/dispatch/requests/${id}/send`, body);
+
+// vendor
+export const getVendorJobs = () => client.get('/dispatch/jobs');
+export const getVendorTechnicians = () => client.get('/dispatch/technicians');
+// body: { technician, at }  (at is an ISO date-time)
+export const assignTechnician = (id, body) => client.patch(`/dispatch/jobs/${id}/assign`, body);
+export const declineJob = (id, reason) => client.patch(`/dispatch/jobs/${id}/decline`, { reason });
