@@ -4,7 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
 
-// The menu each role sees. When you build a page, add its link here.
+// menu links per role
 const NAV_LINKS = {
   resident: [
     { to: '/resident', label: 'Home' },
@@ -13,15 +13,12 @@ const NAV_LINKS = {
   ],
   manager: [
     { to: '/manager', label: 'Home' },
-    // Member-2: work orders, schedule   Member-3: assets, inventory   Member-4: vendors, analytics
   ],
   technician: [
     { to: '/technician', label: 'Home' },
-    // Member-2: { to: '/technician/jobs', label: 'My Jobs' },
   ],
   admin: [
     { to: '/admin', label: 'Home' },
-    // Common: properties, units, users
   ],
 };
 
@@ -30,7 +27,7 @@ const linkClass = ({ isActive }) =>
     isActive ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-page'
   }`;
 
-// Navbar + page area. Pages render where <Outlet /> is.
+// navbar on top, the current page renders in <Outlet />
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -60,14 +57,14 @@ export default function DashboardLayout() {
           <div className="hidden items-center gap-4 md:flex">
             <div className="text-right">
               <p className="text-sm font-semibold leading-tight">{user.name}</p>
-              <p className="text-xs capitalize text-muted-foreground">{user.role}</p>
+              <p className="text-xs capitalize text-ink-3">{user.role}</p>
             </div>
             <Button variant="secondary" size="sm" onClick={handleLogout}>
               Log out
             </Button>
           </div>
 
-          {/* Phone: menu button */}
+          {/* phone: menu button */}
           <Button
             variant="secondary"
             size="icon"
@@ -75,11 +72,11 @@ export default function DashboardLayout() {
             className="md:hidden"
             aria-label="Toggle menu"
           >
-            {menuOpen ? <X /> : <Menu />}
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </Button>
         </div>
 
-        {/* Phone: dropdown menu */}
+        {/* phone: dropdown menu */}
         {menuOpen && (
           <div className="space-y-1 border-t border-line px-4 py-3 md:hidden">
             {links.map((l) => (
@@ -90,7 +87,7 @@ export default function DashboardLayout() {
             <div className="mt-2 flex items-center justify-between border-t border-line pt-3">
               <div>
                 <p className="text-sm font-semibold">{user.name}</p>
-                <p className="text-xs capitalize text-muted-foreground">{user.role}</p>
+                <p className="text-xs capitalize text-ink-3">{user.role}</p>
               </div>
               <Button variant="secondary" size="sm" onClick={handleLogout}>
                 Log out

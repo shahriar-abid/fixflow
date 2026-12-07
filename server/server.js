@@ -1,4 +1,3 @@
-// Entry point: load .env, connect to MongoDB, then start the server.
 require('dotenv').config();
 
 const app = require('./app');

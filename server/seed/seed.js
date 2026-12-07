@@ -1,5 +1,4 @@
-// Fills the database with test data:  npm run seed
-// WARNING: deletes existing users, properties, units and requests first.
+// npm run seed - wipes the database and fills it with test data
 require('dotenv').config();
 const mongoose = require('mongoose');
 
@@ -41,8 +40,6 @@ async function seed() {
   }
 
   await connectDB();
-  // Requests point at users and units, so they are wiped too (and the FX- counter
-  // restarts, so the first new request is FX-1001 again)
   await Promise.all([
     User.deleteMany(),
     Property.deleteMany(),
@@ -51,7 +48,7 @@ async function seed() {
     Counter.deleteMany(),
   ]);
 
-  // Properties, each with 3 floors x 2 flats: A-1, B-1, A-2, B-2, A-3, B-3
+  // each property: 3 floors x 2 flats (A-1, B-1 ... B-3)
   const createdProperties = await Property.insertMany(properties);
   const unitDocs = [];
   for (const property of createdProperties) {
@@ -63,12 +60,12 @@ async function seed() {
   }
   const createdUnits = await Unit.insertMany(unitDocs);
 
-  // User.create (not insertMany) so the password gets hashed by the model
+  // create, not insertMany: the model hashes the password on save
   for (const person of staff) {
     await User.create({ ...person, password: PASSWORD, phone: '01700000000' });
   }
 
-  // 8 residents spread over the first units of different buildings
+  // residents spread over different buildings
   for (let i = 0; i < residentNames.length; i++) {
     const unit = createdUnits[(i * 5) % createdUnits.length];
     await User.create({
@@ -80,9 +77,6 @@ async function seed() {
       unit: unit._id,
     });
   }
-
-  // Each member adds their own seed function here, for example:
-  // await require('./requests.seed')();
 
   console.log(`Seeded: ${createdProperties.length} properties, ${createdUnits.length} units, ${staff.length + residentNames.length} users`);
   console.log(`All test accounts use the password: ${PASSWORD}`);

@@ -1,10 +1,6 @@
 const mongoose = require('mongoose');
 
-// Gives out running numbers: 1, 2, 3 ...
-// Used for readable codes like "FX-1047" (requests). Other modules can use
-// their own name, e.g. nextNumber('workOrder').
-//
-// One document per name:  { name: 'request', seq: 47 }
+// running numbers for codes like FX-1047, one document per name
 const counterSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
   seq: { type: Number, default: 0 },
@@ -12,10 +8,8 @@ const counterSchema = new mongoose.Schema({
 
 const Counter = mongoose.model('Counter', counterSchema);
 
-// $inc adds 1 inside MongoDB in one step, so two requests submitted at the
-// same moment can never get the same number.
-// upsert: true creates the counter the first time it is used (it starts at 0,
-// so the first number handed out is 1).
+// $inc adds 1 inside MongoDB, so two requests at the same moment
+// cannot get the same number. upsert creates the counter on first use.
 async function nextNumber(name) {
   const counter = await Counter.findOneAndUpdate(
     { name },

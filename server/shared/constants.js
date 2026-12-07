@@ -1,5 +1,4 @@
-// One source of truth for fixed values.
-// client/src/constants/index.js holds the same values - change both together.
+// client/src/constants/index.js has the same values - change both together
 
 const ROLES = ['resident', 'manager', 'technician', 'admin'];
 

@@ -1,15 +1,10 @@
-// The ONLY place a request's status is changed.
-// Everyone (Member-1, Member-2, manager actions) calls changeStatus so that
-// 1) illegal moves are blocked and 2) statusHistory is always written.
-//
-// The request model (Member-1) must have:
-//   status:        String
-//   statusHistory: [{ status, by, note, at }]
+// The only place a request's status changes: blocks illegal moves
+// and writes statusHistory.
 
 const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS: S } = require('../../shared/constants');
 
-// current status -> statuses it may move to (same as the lifecycle diagram)
+// current status -> statuses it may move to
 const ALLOWED = {
   [S.SUBMITTED]: [S.UNDER_REVIEW, S.CANCELLED],
   [S.UNDER_REVIEW]: [S.ASSIGNED],

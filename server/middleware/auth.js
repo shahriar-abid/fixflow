@@ -2,8 +2,7 @@ const jwt = require('jsonwebtoken');
 const AppError = require('../shared/AppError');
 const User = require('../modules/auth/user.model');
 
-// Checks the "Authorization: Bearer <token>" header.
-// On success, req.user is the logged-in user (without the password).
+// reads "Authorization: Bearer <token>" and sets req.user
 async function protect(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.split(' ')[1] : null;

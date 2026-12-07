@@ -11,7 +11,4 @@ async function listUnits(propertyId) {
   return Unit.find({ property: propertyId }).sort('unitNo');
 }
 
-// TODO (common work): createProperty, updateProperty, deleteProperty,
-// createUnit, updateUnit, deleteUnit - admin only.
-
 module.exports = { listProperties, listUnits };

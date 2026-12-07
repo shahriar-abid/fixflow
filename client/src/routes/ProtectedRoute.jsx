@@ -3,9 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { HOME_PATH } from '../constants';
 import Loader from '../components/Loader';
 
-// Usage in App.jsx:
-//   <ProtectedRoute roles={['resident']}><MyRequests /></ProtectedRoute>
-// Not logged in -> login page. Wrong role -> that user's own home page.
+// not logged in -> login page, wrong role -> that user's own home
 export default function ProtectedRoute({ roles, children }) {
   const { user, loading } = useAuth();
 
