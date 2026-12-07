@@ -103,8 +103,37 @@ async function rejectRequest(manager, id, reason) {
   return populateRequest(Request.findById(request._id));
 }
 
+// manager: dispatch
+
+async function sendToVendor(manager, id, data) {
+  const request = await findBuildingRequest(manager, id);
+  if (request.status !== REQUEST_STATUS.APPROVED) {
+    throw new AppError(409, `Only an ${REQUEST_STATUS.APPROVED} request can be sent to a vendor`);
+  }
+
+  const vendor = await User.findById(data.vendor);
+  if (!vendor || vendor.role !== 'vendor' || !vendor.isActive) throw new AppError(404, 'Vendor not found');
+  // "Other" has no matching service, so any vendor may take it
+  if (request.category !== 'Other' && !vendor.services.includes(request.category)) {
+    throw new AppError(409, `${vendor.name} does not offer ${request.category}`);
+  }
+
+  request.vendor = vendor._id;
+  request.technician = null;
+
+  let note = `Sent to ${vendor.name}`;
+  if (data.note) note = `${note}; ${data.note}`;
+  await changeStatus(request, REQUEST_STATUS.VENDOR_REQUESTED, manager._id, note);
+
+  const building = await Building.findById(request.building);
+  await notify(vendor._id, `Job ${request.code} sent to you by ${building.name}.`, request._id);
+
+  return populateRequest(Request.findById(request._id));
+}
+
 module.exports = {
   listForManager,
   approveRequest,
   rejectRequest,
+  sendToVendor,
 };

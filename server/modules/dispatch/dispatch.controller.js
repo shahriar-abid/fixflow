@@ -20,4 +20,10 @@ async function reject(req, res) {
   res.json({ success: true, data: request, message: 'Request rejected' });
 }
 
-module.exports = { listForManager, approve, reject };
+// PATCH /api/dispatch/requests/:id/send  body: { vendor, note }
+async function send(req, res) {
+  const request = await dispatchService.sendToVendor(req.user, req.params.id, req.body);
+  res.json({ success: true, data: request, message: 'Job sent to the vendor' });
+}
+
+module.exports = { listForManager, approve, reject, send };
