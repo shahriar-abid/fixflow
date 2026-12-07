@@ -22,6 +22,11 @@ import AssetList from './pages/assets/AssetList';
 import AssetDetail from './pages/assets/AssetDetail';
 import AssetForm from './pages/assets/AssetForm';
 
+// Member-2
+import ReviewList from './pages/dispatch/ReviewList';
+import ReviewRequest from './pages/dispatch/ReviewRequest';
+import VendorJobs from './pages/dispatch/VendorJobs';
+
 // the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
   const { user, loading } = useAuth();
@@ -69,6 +74,9 @@ export default function App() {
       {/* Manager pages */}
       <Route path="/manager" element={roleLayout('manager')}>
         <Route index element={<RoleHome />} />
+        {/* Member-2 */}
+        <Route path="requests" element={<ReviewList />} />
+        <Route path="requests/:id" element={<ReviewRequest />} />
         {/* Member-3 */}
         <Route path="assets" element={<AssetList />} />
         <Route path="assets/new" element={<AssetForm />} />
@@ -84,6 +92,8 @@ export default function App() {
       {/* Vendor pages */}
       <Route path="/vendor" element={roleLayout('vendor')}>
         <Route index element={<RoleHome />} />
+        {/* Member-2 */}
+        <Route path="jobs" element={<VendorJobs />} />
       </Route>
 
       {/* Technician pages */}
