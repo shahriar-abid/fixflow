@@ -7,6 +7,7 @@ const User = require('../modules/auth/user.model');
 const Building = require('../modules/buildings/building.model');
 const Flat = require('../modules/buildings/flat.model');
 const Request = require('../modules/requests/request.model');
+const Notification = require('../modules/notifications/notification.model');
 const { Counter } = require('../shared/counter.model');
 
 const PASSWORD = 'Pass@1234';
@@ -30,6 +31,7 @@ async function seed() {
     Building.deleteMany(),
     Flat.deleteMany(),
     Request.deleteMany(),
+    Notification.deleteMany(),
     Counter.deleteMany(),
   ]);
 

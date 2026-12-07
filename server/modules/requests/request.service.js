@@ -2,7 +2,9 @@ const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS } = require('../../shared/constants');
 const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
+const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
+const { notify } = require('../notifications/notification.service');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
 
@@ -62,6 +64,11 @@ async function createRequest(user, data, files) {
     status: REQUEST_STATUS.SUBMITTED,
     statusHistory: [{ status: REQUEST_STATUS.SUBMITTED, by: user._id, note: 'Request submitted' }],
   });
+
+  const building = await Building.findById(flat.building);
+  if (building.manager) {
+    await notify(building.manager, `New request ${code} from ${user.name} (${flat.no}).`, request._id);
+  }
 
   return findRequestForClient(request._id);
 }
