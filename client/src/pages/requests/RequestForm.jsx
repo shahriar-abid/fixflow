@@ -2,30 +2,25 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Upload, X } from 'lucide-react';
 
+import { COMMON_AREAS } from '../../constants';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
 import Select from '../../components/Select';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { CATEGORY_OPTIONS, URGENCY_OPTIONS } from './requestOptions';
+import Textarea from '../../components/Textarea';
+import { CATEGORY_OPTIONS, HANDLER_OPTIONS, PRIORITY_OPTIONS, SCOPE_OPTIONS } from './requestOptions';
 
 const MAX_PHOTOS = 5;
-const MAX_SIZE = 5 * 1024 * 1024; // 5 MB, same limit as the server
+const MAX_SIZE = 5 * 1024 * 1024; // 5 MB, same as the server
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_DESCRIPTION = 1000;
 
-// The form used by both New Request (mockup 02) and Edit Request (mockup 05).
-// It only keeps what the user types and picks. The page decides what to send:
-//   onSubmit({ values, newFiles, removedPhotoIds })
-//
-// Props:
-//   location        { propertyId, propertyName, unitId, unitLabel }  (shown, not editable)
-//   initialValues   { category, urgency, title, description }
-//   existingPhotos  [{ url, publicId }]  - Edit only: photos already saved
-//   errors          { field: message }   - from the server
+// Shared by New Request and Edit Request. The page decides what to send:
+// onSubmit({ values, newFiles, removedPhotoIds })
+// scopeLocked: on edit the request stays in-flat or common-area
 export default function RequestForm({
-  location,
+  flatLabel,
   initialValues,
+  scopeLocked = false,
   existingPhotos = [],
   errors = {},
   submitting,
@@ -34,22 +29,22 @@ export default function RequestForm({
   onCancel,
 }) {
   const [values, setValues] = useState(initialValues);
-  const [keptPhotos, setKeptPhotos] = useState(existingPhotos); // saved photos still kept
-  const [newPhotos, setNewPhotos] = useState([]); // [{ file, preview }] picked now
+  const [keptPhotos, setKeptPhotos] = useState(existingPhotos); // saved photos not removed
+  const [newPhotos, setNewPhotos] = useState([]); // [{ file, preview }]
 
-  // Fields changed since the last submit. Their old server error is hidden,
-  // because the user is fixing it. Cleared again on every submit.
+  // fields edited since the last submit: their old server error is hidden
   const [changed, setChanged] = useState({});
   const errorFor = (field) => (changed[field] ? '' : errors[field]);
 
   const photoCount = keptPhotos.length + newPhotos.length;
+  const isCommon = values.scope === 'common';
 
   function setValue(name, value) {
     setValues({ ...values, [name]: value });
     setChanged({ ...changed, [name]: true });
   }
 
-  // Files from the file picker or from drag and drop
+  // from the file picker or drag and drop
   function addFiles(fileList) {
     const added = [];
     for (const file of fileList) {
@@ -61,7 +56,7 @@ export default function RequestForm({
         toast.error(`You can add at most ${MAX_PHOTOS} photos`);
         break;
       } else {
-        // A temporary browser URL so the photo can be shown before it is uploaded
+        // temporary browser URL to show the photo before upload
         added.push({ file, preview: URL.createObjectURL(file) });
       }
     }
@@ -70,7 +65,7 @@ export default function RequestForm({
   }
 
   function removeNewPhoto(index) {
-    URL.revokeObjectURL(newPhotos[index].preview); // free the temporary URL
+    URL.revokeObjectURL(newPhotos[index].preview);
     setNewPhotos(newPhotos.filter((_, i) => i !== index));
   }
 
@@ -80,69 +75,85 @@ export default function RequestForm({
 
   function handleSubmit(e) {
     e.preventDefault();
-    // Saved photos that are no longer in keptPhotos were removed by the user
+    // saved photos missing from keptPhotos were removed
     const removedPhotoIds = existingPhotos
       .filter((p) => !keptPhotos.some((k) => k.publicId === p.publicId))
       .map((p) => p.publicId);
-    setChanged({}); // show the server's next answer in full
+    setChanged({});
     onSubmit({ values, newFiles: newPhotos.map((p) => p.file), removedPhotoIds });
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-line bg-surface">
       <div className="space-y-8 p-5 sm:p-6">
-        {/* 1. Where - the resident's own flat, so it cannot be changed */}
         <section>
           <StepTitle number="1" title="Where is the problem?" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Select
-              label="Property"
-              name="property"
-              value={location.propertyId}
-              options={[{ value: location.propertyId, label: location.propertyName }]}
-              disabled
-            />
-            <Select
-              label="Unit"
-              name="unit"
-              value={location.unitId}
-              options={[{ value: location.unitId, label: location.unitLabel }]}
-              disabled
-            />
-          </div>
+
+          {!scopeLocked && (
+            <div className="mb-4 grid grid-cols-2 gap-2">
+              {SCOPE_OPTIONS.map((option) => (
+                <ChoiceButton key={option.value} selected={values.scope === option.value} onClick={() => setValue('scope', option.value)}>
+                  <span className="text-sm font-semibold">{option.label}</span>
+                </ChoiceButton>
+              ))}
+            </div>
+          )}
+
+          {isCommon ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select
+                label="Area *"
+                name="area"
+                value={values.area}
+                onChange={(e) => setValue('area', e.target.value)}
+                placeholder="Select an area"
+                options={COMMON_AREAS.map((area) => ({ value: area, label: area }))}
+                error={errorFor('area')}
+              />
+              <Input
+                label="Floor (if it matters)"
+                name="floor"
+                type="number"
+                min="0"
+                value={values.floor}
+                onChange={(e) => setValue('floor', e.target.value)}
+                error={errorFor('floor')}
+              />
+            </div>
+          ) : (
+            <Input label="Your flat" name="flat" value={flatLabel} disabled />
+          )}
         </section>
 
-        {/* 2. What kind */}
         <section className="border-t border-line pt-8">
           <StepTitle number="2" title="What kind of issue is it?" />
 
-          <Label className="mb-2 text-ink-2">Category *</Label>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {CATEGORY_OPTIONS.map(({ value, label, icon: Icon }) => (
+          <p className="mb-2 text-sm font-medium text-ink-2">Category *</p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {CATEGORY_OPTIONS.map(({ value, icon: Icon }) => (
               <ChoiceButton key={value} selected={values.category === value} onClick={() => setValue('category', value)}>
                 <Icon className="mx-auto mb-1.5 size-5" />
-                <span className="text-sm">{label}</span>
+                <span className="text-sm">{value}</span>
               </ChoiceButton>
             ))}
           </div>
           <FieldError message={errorFor('category')} />
 
-          <Label className="mb-2 mt-5 text-ink-2">Urgency *</Label>
+          <p className="mb-2 mt-5 text-sm font-medium text-ink-2">Priority *</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {URGENCY_OPTIONS.map(({ value, label, hint, dot }) => (
-              <ChoiceButton key={value} selected={values.urgency === value} onClick={() => setValue('urgency', value)} className="text-left">
+            {PRIORITY_OPTIONS.map(({ value, hint, dot }) => (
+              <ChoiceButton key={value} selected={values.priority === value} onClick={() => setValue('priority', value)} className="text-left">
                 <span className="flex items-center gap-1.5 text-sm font-semibold">
                   <span className={`size-2 rounded-full ${dot}`} />
-                  {label}
+                  {value}
                 </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+                <span className="mt-0.5 block text-xs text-ink-3">{hint}</span>
               </ChoiceButton>
             ))}
           </div>
-          <FieldError message={errorFor('urgency')} />
+          <FieldError message={errorFor('priority')} />
         </section>
 
-        {/* 3. Describe */}
         <section className="border-t border-line pt-8">
           <StepTitle number="3" title="Describe the problem" />
           <div className="space-y-4">
@@ -157,33 +168,29 @@ export default function RequestForm({
             />
 
             <div>
-              <Label htmlFor="description" className="mb-2 text-ink-2">Description *</Label>
               <Textarea
-                id="description"
+                label="Description *"
+                name="description"
                 rows={5}
                 maxLength={MAX_DESCRIPTION}
                 placeholder="What is wrong, where exactly, and since when?"
                 value={values.description}
                 onChange={(e) => setValue('description', e.target.value)}
-                aria-invalid={errorFor('description') ? true : undefined}
+                error={errorFor('description')}
               />
-              <div className="mt-1 flex justify-between text-xs">
-                <span className="text-danger">{errorFor('description')}</span>
-                <span className="text-muted-foreground">
-                  {values.description.length}/{MAX_DESCRIPTION}
-                </span>
-              </div>
+              <p className="mt-1 text-right text-xs text-ink-3">
+                {values.description.length}/{MAX_DESCRIPTION}
+              </p>
             </div>
 
-            {/* Photos: a dashed drop area that is also a file picker */}
             <div>
-              <Label className="mb-2 text-ink-2">
-                Photos <span className="font-normal text-muted-foreground">(up to {MAX_PHOTOS})</span>
-              </Label>
+              <p className="mb-2 text-sm font-medium text-ink-2">
+                Photos <span className="font-normal text-ink-3">(up to {MAX_PHOTOS})</span>
+              </p>
               {photoCount < MAX_PHOTOS && (
                 <label
                   className="flex cursor-pointer flex-col items-center rounded-lg border border-dashed border-line bg-page px-4 py-6 text-center hover:border-primary"
-                  onDragOver={(e) => e.preventDefault()} // needed so the browser allows a drop
+                  onDragOver={(e) => e.preventDefault()} // without this the browser refuses the drop
                   onDrop={(e) => {
                     e.preventDefault();
                     addFiles(e.dataTransfer.files);
@@ -193,7 +200,7 @@ export default function RequestForm({
                   <span className="text-sm">
                     <span className="font-semibold text-primary">Click to upload</span> or drag and drop
                   </span>
-                  <span className="mt-1 text-xs text-muted-foreground">JPG, PNG or WEBP, max 5 MB each</span>
+                  <span className="mt-1 text-xs text-ink-3">JPG, PNG or WEBP, max 5 MB each</span>
                   <input
                     type="file"
                     accept={PHOTO_TYPES.join(',')}
@@ -201,7 +208,7 @@ export default function RequestForm({
                     className="sr-only"
                     onChange={(e) => {
                       addFiles(e.target.files);
-                      e.target.value = ''; // so picking the same file again still works
+                      e.target.value = ''; // lets the same file be picked again
                     }}
                   />
                 </label>
@@ -221,11 +228,41 @@ export default function RequestForm({
             </div>
           </div>
         </section>
+
+        <section className="border-t border-line pt-8">
+          <StepTitle number="4" title="The repair" />
+          <div className="space-y-4">
+            <Input
+              label="Preferred technician (optional)"
+              name="preferredTech"
+              placeholder="e.g. Karim from CoolAir fixed it well last time"
+              maxLength={200}
+              value={values.preferredTech}
+              onChange={(e) => setValue('preferredTech', e.target.value)}
+              error={errorFor('preferredTech')}
+            />
+
+            {/* common-area repairs are always handled by the manager */}
+            {!isCommon && (
+              <div>
+                <p className="mb-2 text-sm font-medium text-ink-2">Who handles the repair quote?</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {HANDLER_OPTIONS.map((option) => (
+                    <ChoiceButton key={option.value} selected={values.handler === option.value} onClick={() => setValue('handler', option.value)} className="text-left">
+                      <span className="block text-sm font-semibold">{option.label}</span>
+                      <span className="mt-0.5 block text-xs text-ink-3">{option.hint}</span>
+                    </ChoiceButton>
+                  ))}
+                </div>
+                <FieldError message={errorFor('handler')} />
+              </div>
+            )}
+          </div>
+        </section>
       </div>
 
-      {/* Footer */}
       <div className="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <span className="text-xs text-muted-foreground">Fields marked * are required</span>
+        <span className="text-xs text-ink-3">Fields marked * are required</span>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button type="button" variant="secondary" onClick={onCancel}>
             Cancel
@@ -239,8 +276,6 @@ export default function RequestForm({
   );
 }
 
-// ---------- small pieces used only by this form ----------
-
 function StepTitle({ number, title }) {
   return (
     <h2 className="mb-4 flex items-center gap-3 font-semibold">
@@ -250,7 +285,7 @@ function StepTitle({ number, title }) {
   );
 }
 
-// A big clickable tile (category or urgency). Blue border when selected.
+// clickable tile for scope, category, priority and handler
 function ChoiceButton({ selected, onClick, className = '', children }) {
   return (
     <button

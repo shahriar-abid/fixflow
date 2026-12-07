@@ -7,17 +7,17 @@ import DashboardLayout from './layouts/DashboardLayout';
 import Loader from './components/Loader';
 
 import Login from './pages/auth/Login';
-import Signup from './pages/auth/Signup';
 import RoleHome from './pages/RoleHome';
 import NotFound from './pages/NotFound';
+import Profile from './pages/profile/Profile';
 
-// Member-1: maintenance requests
+// Member-1
 import MyRequests from './pages/requests/MyRequests';
 import NewRequest from './pages/requests/NewRequest';
 import RequestDetail from './pages/requests/RequestDetail';
 import EditRequest from './pages/requests/EditRequest';
 
-// Login/Signup are only for visitors. A logged-in user is sent to their home.
+// the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <Loader fullPage />;
@@ -25,14 +25,13 @@ function GuestOnly({ children }) {
   return children;
 }
 
-// "/" sends everyone to the right place
 function RootRedirect() {
   const { user, loading } = useAuth();
   if (loading) return <Loader fullPage />;
   return <Navigate to={user ? HOME_PATH[user.role] : '/login'} replace />;
 }
 
-// Wraps a role's pages with the login + role check and the navbar layout
+// login check + role check + navbar around a role's pages
 function roleLayout(role) {
   return (
     <ProtectedRoute roles={[role]}>
@@ -41,19 +40,21 @@ function roleLayout(role) {
   );
 }
 
-// ALL routes of the app live in this file.
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
-      <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />
+
+      {/* any logged-in user */}
+      <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+        <Route path="/profile" element={<Profile />} />
+      </Route>
 
       {/* Resident pages */}
       <Route path="/resident" element={roleLayout('resident')}>
         <Route index element={<RoleHome />} />
-        {/* Member-1. React Router picks the most specific match, so
-            /requests/new opens NewRequest, not RequestDetail with id "new" */}
+        {/* Member-1 */}
         <Route path="requests" element={<MyRequests />} />
         <Route path="requests/new" element={<NewRequest />} />
         <Route path="requests/:id" element={<RequestDetail />} />
@@ -62,6 +63,16 @@ export default function App() {
 
       {/* Manager pages */}
       <Route path="/manager" element={roleLayout('manager')}>
+        <Route index element={<RoleHome />} />
+      </Route>
+
+      {/* Owner pages */}
+      <Route path="/owner" element={roleLayout('owner')}>
+        <Route index element={<RoleHome />} />
+      </Route>
+
+      {/* Vendor pages */}
+      <Route path="/vendor" element={roleLayout('vendor')}>
         <Route index element={<RoleHome />} />
       </Route>
 

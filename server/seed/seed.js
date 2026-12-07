@@ -1,38 +1,97 @@
-// Fills the database with test data:  npm run seed
-// WARNING: deletes existing users, properties, units and requests first.
+// npm run seed - wipes the database and fills it with the sample story
 require('dotenv').config();
 const mongoose = require('mongoose');
 
 const connectDB = require('../config/db');
 const User = require('../modules/auth/user.model');
-const Property = require('../modules/properties/property.model');
-const Unit = require('../modules/properties/unit.model');
+const Building = require('../modules/buildings/building.model');
+const Flat = require('../modules/buildings/flat.model');
 const Request = require('../modules/requests/request.model');
+const Notification = require('../modules/notifications/notification.model');
 const { Counter } = require('../shared/counter.model');
 
 const PASSWORD = 'Pass@1234';
 
-const properties = [
-  { name: 'Lakeview Heights', area: 'Gulshan', address: 'House 12, Road 55, Gulshan 2, Dhaka 1212', location: { lat: 23.7925, lng: 90.4078 } },
-  { name: 'Banani Park Residence', area: 'Banani', address: 'House 34, Road 11, Banani, Dhaka 1213', location: { lat: 23.7937, lng: 90.4066 } },
-  { name: 'Dhanmondi Lake Tower', area: 'Dhanmondi', address: 'House 7, Road 8/A, Dhanmondi, Dhaka 1209', location: { lat: 23.7461, lng: 90.3742 } },
-  { name: 'Uttara Garden View', area: 'Uttara', address: 'House 21, Road 14, Sector 7, Uttara, Dhaka 1230', location: { lat: 23.8759, lng: 90.3795 } },
-  { name: 'Mirpur Green Homes', area: 'Mirpur', address: 'House 5, Road 3, Block C, Mirpur 10, Dhaka 1216', location: { lat: 23.8069, lng: 90.3687 } },
-  { name: 'Bashundhara Sky Villa', area: 'Bashundhara', address: 'Plot 88, Block D, Bashundhara R/A, Dhaka 1229', location: { lat: 23.8193, lng: 90.4526 } },
+// everything created here, by key: data.users.rahim, data.flats['5B'],
+// data.buildings.greenView, data.requests['FX-1047']
+const data = { users: {}, buildings: {}, flats: {}, requests: {} };
+
+// the key is also the email: rahim -> rahim@fixflow.test
+// create, not insertMany: the model hashes the password on save
+async function addUser(key, fields) {
+  data.users[key] = await User.create({ ...fields, email: `${key}@fixflow.test`, password: PASSWORD });
+}
+
+async function seedBuildings() {
+  data.buildings.greenView = await Building.create({
+    name: 'Green View Residence',
+    area: 'Dhanmondi',
+    address: 'House 14, Road 27, Dhanmondi, Dhaka 1209',
+    serviceCharge: 3500,
+  });
+  data.buildings.lakeTower = await Building.create({
+    name: 'Lake Tower',
+    area: 'Gulshan',
+    address: 'House 12, Road 55, Gulshan 2, Dhaka 1212',
+    serviceCharge: 5000,
+  });
+}
+
+async function seedPeople() {
+  // the admin account is the company itself
+  await addUser('admin', { name: 'Shapla Properties Ltd.', role: 'admin' });
+
+  await addUser('farhana', { name: 'Farhana Akter', role: 'manager', phone: '01711-480220', building: data.buildings.greenView._id });
+  data.buildings.greenView.manager = data.users.farhana._id;
+  await data.buildings.greenView.save();
+
+  await addUser('rahim', { name: 'Rahim Uddin', role: 'resident', phone: '01712-334455', walletBalance: 60000 });
+  await addUser('tania', { name: 'Tania Sultana', role: 'resident', phone: '01819-201030', walletBalance: 48000 });
+  await addUser('sabbir', { name: 'Sabbir Ahmed', role: 'resident', phone: '01913-775500', committee: 'Secretary', walletBalance: 40000 });
+  await addUser('hasan', { name: 'Mahmud Hasan', role: 'resident', committee: 'Treasurer', walletBalance: 30000 });
+  await addUser('mitu', { name: 'Mitu Das', role: 'resident', walletBalance: 45000 });
+  await addUser('nusrat', { name: 'Nusrat Jahan', role: 'owner', phone: '01715-600700', committee: 'President', walletBalance: 20000 });
+}
+
+async function seedVendors() {
+  await addUser('coolair', { name: 'CoolAir Solutions', role: 'vendor', phone: '01711-234567', services: ['HVAC', 'Appliance'] });
+  await addUser('pipefix', { name: 'PipeFix BD', role: 'vendor', phone: '01819-456123', services: ['Plumbing'] });
+  await addUser('volt', { name: 'Volt Electric Services', role: 'vendor', phone: '01912-778899', services: ['Electrical'] });
+  await addUser('lifttech', { name: 'LiftTech Engineering', role: 'vendor', phone: '01755-102030', services: ['Lift', 'Electrical'] });
+
+  await addUser('karim', { name: 'Karim Hossain', role: 'technician', vendor: data.users.coolair._id, skills: ['AC repair', 'Gas refill'] });
+  await addUser('jamal', { name: 'Jamal Uddin', role: 'technician', vendor: data.users.coolair._id, skills: ['AC servicing', 'Fridge'] });
+  await addUser('rana', { name: 'Rana Mia', role: 'technician', vendor: data.users.pipefix._id, skills: ['Pipes', 'Bathroom fittings'] });
+  await addUser('sohel', { name: 'Sohel Rana', role: 'technician', vendor: data.users.volt._id, skills: ['Wiring', 'Lights'] });
+  await addUser('imran', { name: 'Imran Kabir', role: 'technician', vendor: data.users.lifttech._id, skills: ['Lift motors', 'Door sensors'] });
+}
+
+// owner and occupant are keys of data.users; occupant null = vacant
+const greenViewFlats = [
+  { no: '2A', floor: 2, owner: 'admin', occupant: null },
+  { no: '3A', floor: 3, owner: 'sabbir', occupant: 'sabbir' },
+  { no: '4A', floor: 4, owner: 'hasan', occupant: 'hasan' },
+  { no: '5B', floor: 5, owner: 'nusrat', occupant: 'rahim' },
+  { no: '6B', floor: 6, owner: 'admin', occupant: 'tania' },
+  { no: '7A', floor: 7, owner: 'nusrat', occupant: null },
+  { no: '8A', floor: 8, owner: 'admin', occupant: null },
+  { no: '9B', floor: 9, owner: 'admin', occupant: 'mitu' },
 ];
 
-const staff = [
-  { name: 'System Admin', email: 'admin@fixflow.test', role: 'admin' },
-  { name: 'Farhana Rahman', email: 'manager@fixflow.test', role: 'manager' },
-  { name: 'Tanvir Ahmed', email: 'manager2@fixflow.test', role: 'manager' },
-  { name: 'Rafiq Mia', email: 'tech.plumbing@fixflow.test', role: 'technician', skills: ['plumbing'] },
-  { name: 'Sohel Rana', email: 'tech.electric@fixflow.test', role: 'technician', skills: ['electrical', 'appliance'] },
-  { name: 'Jamal Uddin', email: 'tech.hvac@fixflow.test', role: 'technician', skills: ['hvac', 'appliance'] },
-  { name: 'Kabir Hossain', email: 'tech.structural@fixflow.test', role: 'technician', skills: ['structural', 'plumbing'] },
-  { name: 'Milon Sheikh', email: 'tech.general@fixflow.test', role: 'technician', skills: ['electrical', 'plumbing'], isAvailable: false },
-];
+async function seedFlats() {
+  for (const flat of greenViewFlats) {
+    let occupantId = null;
+    if (flat.occupant) occupantId = data.users[flat.occupant]._id;
 
-const residentNames = ['Nusrat Jahan', 'Imran Khan', 'Sadia Islam', 'Arif Chowdhury', 'Mehnaz Akter', 'Rakib Hasan', 'Tasnim Sultana', 'Shafiq Alam'];
+    data.flats[flat.no] = await Flat.create({
+      building: data.buildings.greenView._id,
+      no: flat.no,
+      floor: flat.floor,
+      owner: data.users[flat.owner]._id,
+      occupant: occupantId,
+    });
+  }
+}
 
 async function seed() {
   if (process.env.NODE_ENV === 'production') {
@@ -41,51 +100,31 @@ async function seed() {
   }
 
   await connectDB();
-  // Requests point at users and units, so they are wiped too (and the FX- counter
-  // restarts, so the first new request is FX-1001 again)
   await Promise.all([
     User.deleteMany(),
-    Property.deleteMany(),
-    Unit.deleteMany(),
+    Building.deleteMany(),
+    Flat.deleteMany(),
     Request.deleteMany(),
+    Notification.deleteMany(),
     Counter.deleteMany(),
   ]);
 
-  // Properties, each with 3 floors x 2 flats: A-1, B-1, A-2, B-2, A-3, B-3
-  const createdProperties = await Property.insertMany(properties);
-  const unitDocs = [];
-  for (const property of createdProperties) {
-    for (let floor = 1; floor <= 3; floor++) {
-      for (const side of ['A', 'B']) {
-        unitDocs.push({ property: property._id, unitNo: `${side}-${floor}`, floor });
-      }
-    }
-  }
-  const createdUnits = await Unit.insertMany(unitDocs);
+  await seedBuildings();
+  await seedPeople();
+  await seedVendors();
+  await seedFlats();
 
-  // User.create (not insertMany) so the password gets hashed by the model
-  for (const person of staff) {
-    await User.create({ ...person, password: PASSWORD, phone: '01700000000' });
-  }
+  // each member's seed file gets the common data
+  // Member-1
+  await require('./requests.seed')(data);
+  // Member-3
+  // await require('./assets.seed')(data);
 
-  // 8 residents spread over the first units of different buildings
-  for (let i = 0; i < residentNames.length; i++) {
-    const unit = createdUnits[(i * 5) % createdUnits.length];
-    await User.create({
-      name: residentNames[i],
-      email: `resident${i + 1}@fixflow.test`,
-      password: PASSWORD,
-      phone: `0171000000${i + 1}`,
-      role: 'resident',
-      unit: unit._id,
-    });
-  }
-
-  // Each member adds their own seed function here, for example:
-  // await require('./requests.seed')();
-
-  console.log(`Seeded: ${createdProperties.length} properties, ${createdUnits.length} units, ${staff.length + residentNames.length} users`);
-  console.log(`All test accounts use the password: ${PASSWORD}`);
+  const userCount = Object.keys(data.users).length;
+  const flatCount = Object.keys(data.flats).length;
+  const requestCount = Object.keys(data.requests).length;
+  console.log(`Seeded: 2 buildings, ${flatCount} flats, ${userCount} users, ${requestCount} requests`);
+  console.log(`All accounts use the password: ${PASSWORD}`);
   await mongoose.disconnect();
 }
 

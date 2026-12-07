@@ -1,8 +1,7 @@
 const { validationResult } = require('express-validator');
 const AppError = require('../shared/AppError');
 
-// Put after the express-validator rules in a route.
-// If any rule failed, responds 400 with [{ field, message }].
+// runs after the rules: 400 with [{ field, message }] if any failed
 module.exports = (req, res, next) => {
   const result = validationResult(req);
   if (result.isEmpty()) return next();

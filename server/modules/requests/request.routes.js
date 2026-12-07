@@ -5,38 +5,43 @@ const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const upload = require('../../middleware/upload');
 const validate = require('../../middleware/validate');
-const { CATEGORIES, URGENCY } = require('../../shared/constants');
+const { CATEGORIES, PRIORITIES, COMMON_AREAS, REQUEST_SCOPES, HANDLERS } = require('../../shared/constants');
 const ctrl = require('./request.controller');
 
-// ---------- validation rules ----------
-// With photos the body is multipart/form-data, so upload.array() must run
-// BEFORE these rules: multer is what fills req.body for multipart forms.
+// upload.array() runs before the rules: multer fills req.body for multipart
 
 const idRule = [param('id').isMongoId().withMessage('Invalid request id')];
 
+// falsy: an empty string from the form counts as "not sent"
+const placeRules = [
+  body('area').optional({ values: 'falsy' }).isIn(COMMON_AREAS).withMessage('Select an area'),
+  body('floor').optional({ values: 'falsy' }).isInt({ min: 0, max: 99 }).withMessage('Floor must be a number').toInt(),
+  body('handler').optional({ values: 'falsy' }).isIn(HANDLERS).withMessage('Choose who handles the quote'),
+  body('preferredTech').optional().trim().isLength({ max: 200 }).withMessage('Preferred technician can be at most 200 characters'),
+];
+
 const createRules = [
-  body('property').isMongoId().withMessage('Select a property'),
-  body('unit').isMongoId().withMessage('Select a unit'),
+  body('scope').isIn(REQUEST_SCOPES).withMessage('Choose "In my flat" or "Common area"'),
+  ...placeRules,
   body('category').isIn(CATEGORIES).withMessage('Select a category'),
-  body('urgency').isIn(URGENCY).withMessage('Select an urgency'),
+  body('priority').isIn(PRIORITIES).withMessage('Select a priority'),
   body('title').trim().notEmpty().withMessage('Title is required')
     .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
   body('description').trim().notEmpty().withMessage('Description is required')
     .isLength({ max: 1000 }).withMessage('Description can be at most 1000 characters'),
 ];
 
-// Same fields as create, but every one is optional (send only what changed).
-// Property and unit cannot be changed: a resident only has one unit.
+// same fields as create, all optional; scope cannot change
 const updateRules = [
   ...idRule,
+  ...placeRules,
   body('category').optional().isIn(CATEGORIES).withMessage('Select a category'),
-  body('urgency').optional().isIn(URGENCY).withMessage('Select an urgency'),
+  body('priority').optional().isIn(PRIORITIES).withMessage('Select a priority'),
   body('title').optional().trim().notEmpty().withMessage('Title cannot be empty')
     .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
   body('description').optional().trim().notEmpty().withMessage('Description cannot be empty')
     .isLength({ max: 1000 }).withMessage('Description can be at most 1000 characters'),
-  // publicIds of photos to delete. One value arrives as a string, several as
-  // an array, so toArray() makes it always an array.
+  // one publicId arrives as a string, several as an array
   body('removePhotos').optional().toArray(),
   body('removePhotos.*').isString().withMessage('Invalid photo id'),
 ];
@@ -52,13 +57,11 @@ const listRules = [
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50'),
 ];
 
-// ---------- routes ----------
-// Every route needs a logged-in user
 router.use(protect);
 
 router.post('/', allow('resident'), upload.array('photos', 5), createRules, validate, ctrl.create);
 
-// "/mine" must come before "/:id", otherwise Express reads "mine" as an id
+// before "/:id", or Express reads "mine" as an id
 router.get('/mine', allow('resident'), listRules, validate, ctrl.listMine);
 
 router.get('/:id', allow('resident', 'manager', 'admin'), idRule, validate, ctrl.getOne);

@@ -1,27 +1,40 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { ROLES, SKILLS } = require('../../shared/constants');
+const { ROLES, CATEGORIES } = require('../../shared/constants');
+
+const { ObjectId } = mongoose.Schema.Types;
 
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    password: { type: String, required: true, minlength: 8, select: false },
     phone: { type: String, trim: true },
-    role: { type: String, enum: ROLES, default: 'resident' },
+    password: { type: String, required: true, minlength: 8, select: false },
+    role: { type: String, enum: ROLES, required: true },
     isActive: { type: Boolean, default: true },
 
-    // Residents only: the flat they live in
-    unit: { type: mongoose.Schema.Types.ObjectId, ref: 'Unit' },
+    // managers: the building they run
+    building: { type: ObjectId, ref: 'Building' },
 
-    // Technicians only
-    skills: [{ type: String, enum: SKILLS }],
-    isAvailable: { type: Boolean, default: true },
+    // vendors: what kinds of repair they do
+    services: [{ type: String, enum: CATEGORIES }],
+
+    // technicians: the vendor account they work for, and free-text skills
+    vendor: { type: ObjectId, ref: 'User' },
+    skills: [{ type: String, trim: true }],
+    googleCalendarToken: { type: String, select: false },
+
+    // owners on the committee: their title, e.g. "Secretary"
+    committee: { type: String, trim: true },
+
+    telegramChatId: { type: String },
+    // demo money, whole taka
+    walletBalance: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );
 
-// Hash the password whenever it is set or changed
+// hash the password when it is set or changed
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);

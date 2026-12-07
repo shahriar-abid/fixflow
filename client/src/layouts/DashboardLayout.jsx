@@ -3,25 +3,35 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
+import NotificationBell from '../components/NotificationBell';
 
-// The menu each role sees. When you build a page, add its link here.
+// menu links per role
 const NAV_LINKS = {
   resident: [
     { to: '/resident', label: 'Home' },
     { to: '/resident/requests', label: 'My Requests' },
     { to: '/resident/requests/new', label: 'New Request' },
-  ],
-  manager: [
-    { to: '/manager', label: 'Home' },
-    // Member-2: work orders, schedule   Member-3: assets, inventory   Member-4: vendors, analytics
-  ],
-  technician: [
-    { to: '/technician', label: 'Home' },
-    // Member-2: { to: '/technician/jobs', label: 'My Jobs' },
+    { to: '/profile', label: 'Profile' },
   ],
   admin: [
     { to: '/admin', label: 'Home' },
-    // Common: properties, units, users
+    { to: '/profile', label: 'Profile' },
+  ],
+  manager: [
+    { to: '/manager', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
+  ],
+  owner: [
+    { to: '/owner', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
+  ],
+  vendor: [
+    { to: '/vendor', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
+  ],
+  technician: [
+    { to: '/technician', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
   ],
 };
 
@@ -30,7 +40,7 @@ const linkClass = ({ isActive }) =>
     isActive ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-page'
   }`;
 
-// Navbar + page area. Pages render where <Outlet /> is.
+// navbar on top, the current page renders in <Outlet />
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -57,29 +67,33 @@ export default function DashboardLayout() {
             </nav>
           </div>
 
-          <div className="hidden items-center gap-4 md:flex">
-            <div className="text-right">
-              <p className="text-sm font-semibold leading-tight">{user.name}</p>
-              <p className="text-xs capitalize text-muted-foreground">{user.role}</p>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+
+            <div className="hidden items-center gap-4 md:flex">
+              <NavLink to="/profile" className="text-right hover:underline">
+                <p className="text-sm font-semibold leading-tight">{user.name}</p>
+                <p className="text-xs capitalize text-ink-3">{user.role}</p>
+              </NavLink>
+              <Button variant="secondary" size="sm" onClick={handleLogout}>
+                Log out
+              </Button>
             </div>
-            <Button variant="secondary" size="sm" onClick={handleLogout}>
-              Log out
+
+            {/* phone: menu button */}
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="md:hidden"
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </Button>
           </div>
-
-          {/* Phone: menu button */}
-          <Button
-            variant="secondary"
-            size="icon"
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden"
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X /> : <Menu />}
-          </Button>
         </div>
 
-        {/* Phone: dropdown menu */}
+        {/* phone: dropdown menu */}
         {menuOpen && (
           <div className="space-y-1 border-t border-line px-4 py-3 md:hidden">
             {links.map((l) => (
@@ -88,10 +102,10 @@ export default function DashboardLayout() {
               </NavLink>
             ))}
             <div className="mt-2 flex items-center justify-between border-t border-line pt-3">
-              <div>
+              <NavLink to="/profile" onClick={() => setMenuOpen(false)}>
                 <p className="text-sm font-semibold">{user.name}</p>
-                <p className="text-xs capitalize text-muted-foreground">{user.role}</p>
-              </div>
+                <p className="text-xs capitalize text-ink-3">{user.role}</p>
+              </NavLink>
               <Button variant="secondary" size="sm" onClick={handleLogout}>
                 Log out
               </Button>

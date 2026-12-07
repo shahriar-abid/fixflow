@@ -1,0 +1,27 @@
+const router = require('express').Router();
+const { body } = require('express-validator');
+
+const { protect } = require('../../middleware/auth');
+const { allow } = require('../../middleware/role');
+const validate = require('../../middleware/validate');
+const { ROLES, CATEGORIES } = require('../../shared/constants');
+const ctrl = require('./user.controller');
+
+const createRules = [
+  body('name').trim().notEmpty().withMessage('Name is required'),
+  body('email').trim().isEmail().withMessage('Enter a valid email').toLowerCase(),
+  body('phone').optional({ values: 'falsy' }).trim().isLength({ min: 6, max: 20 }).withMessage('Enter a valid phone number'),
+  body('password').isLength({ min: 8 }).withMessage('Starting password must be at least 8 characters'),
+  body('role').isIn(ROLES).withMessage('Select a role'),
+  // which of these is needed depends on the role, the service checks that
+  body('building').optional().isMongoId().withMessage('Invalid building'),
+  body('flat').optional().isMongoId().withMessage('Invalid flat'),
+  body('services').optional().isArray().withMessage('Services must be a list'),
+  body('services.*').isIn(CATEGORIES).withMessage('Unknown service'),
+  body('skills').optional().isArray().withMessage('Skills must be a list'),
+  body('skills.*').trim().notEmpty().withMessage('A skill cannot be empty'),
+];
+
+router.post('/', protect, allow('admin', 'manager', 'vendor'), createRules, validate, ctrl.create);
+
+module.exports = router;

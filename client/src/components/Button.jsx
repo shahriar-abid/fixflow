@@ -1,26 +1,28 @@
 import { Loader2 } from 'lucide-react';
-import { Button as UiButton } from '@/components/ui/button';
 
-// Our app's button. It wraps the shadcn/ui button and adds a `loading` state.
-//   <Button>Save</Button>
-//   <Button variant="secondary">Back</Button>
-//   <Button variant="danger" loading={saving}>Delete</Button>
-//
-// Our variant names -> shadcn's variant names
 const VARIANTS = {
-  primary: 'default',
-  secondary: 'outline',
-  danger: 'destructive',
-  ghost: 'ghost',
-  link: 'link',
+  primary: 'bg-primary text-white hover:bg-primary-dark',
+  secondary: 'border border-line bg-surface text-ink-2 hover:bg-page',
+  danger: 'bg-danger text-white hover:opacity-90',
+  ghost: 'text-ink-2 hover:bg-page',
+  link: 'text-primary hover:underline',
 };
 
-export default function Button({ variant = 'primary', loading = false, children, ...props }) {
+const SIZES = {
+  md: 'h-9 px-4',
+  sm: 'h-8 px-3',
+  icon: 'h-9 w-9',
+};
+
+export default function Button({ variant = 'primary', size = 'md', loading = false, disabled = false, className = '', children, ...props }) {
   return (
-    <UiButton variant={VARIANTS[variant]} disabled={loading || props.disabled} {...props}>
-      {/* While loading, show a spinning icon and keep the button disabled */}
-      {loading && <Loader2 className="animate-spin" />}
+    <button
+      className={`inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      disabled={loading || disabled}
+      {...props}
+    >
+      {loading && <Loader2 className="size-4 animate-spin" />}
       {children}
-    </UiButton>
+    </button>
   );
 }

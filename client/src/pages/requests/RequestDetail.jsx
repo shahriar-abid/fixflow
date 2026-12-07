@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MapPin, Pencil, Trash2 } from 'lucide-react';
 
+import { useAuth } from '../../context/AuthContext';
 import { getRequest } from '../../api/requests';
 import { formatDateTime } from '../../lib/format';
 import { REQUEST_STATUS } from '../../constants';
@@ -10,13 +11,12 @@ import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import CancelRequestModal from './CancelRequestModal';
-import { CategoryIcon, UrgencyLabel } from './RequestBits';
-import { categoryLabel } from './requestOptions';
+import { CategoryIcon, PriorityLabel } from './RequestBits';
+import { handlerLabel, placeLabel } from './requestOptions';
 
-// Mockups 04 and 07: one request with its details and photos.
-// Module 2 adds the status timeline and comments to this page.
 export default function RequestDetail() {
-  const { id } = useParams(); // from the URL /resident/requests/:id
+  const { id } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [request, setRequest] = useState(null);
@@ -44,8 +44,10 @@ export default function RequestDetail() {
     );
   }
 
-  // Edit and cancel are only possible before the manager starts the review
-  const canChange = request.status === REQUEST_STATUS.SUBMITTED;
+  // a common-area request can be someone else's: then it is read-only
+  const isMine = request.reportedBy._id === user._id;
+  const canChange = isMine && request.status === REQUEST_STATUS.SUBMITTED;
+  const canResend = isMine && request.status === REQUEST_STATUS.REJECTED;
 
   return (
     <div>
@@ -54,37 +56,39 @@ export default function RequestDetail() {
       </Link>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
-        {/* Left: the request itself */}
         <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-xs text-muted-foreground">{request.code}</p>
+              <p className="font-mono text-xs text-ink-3">{request.code}</p>
               <h1 className="mt-1 text-xl font-bold sm:text-2xl">{request.title}</h1>
             </div>
             <StatusBadge status={request.status} />
           </div>
 
           <dl className="mt-6 grid gap-5 border-b border-line pb-6 text-sm sm:grid-cols-2">
+            <Detail label="Where">
+              <span className="flex items-center gap-2">
+                <MapPin className="size-4 text-ink-3" />
+                {request.building.name} · {placeLabel(request)}
+              </span>
+            </Detail>
+            <Detail label="Reported by">{isMine ? 'You' : request.reportedBy.name}</Detail>
             <Detail label="Category">
               <span className="flex items-center gap-2">
                 <CategoryIcon category={request.category} />
-                {categoryLabel(request.category)}
+                {request.category}
               </span>
             </Detail>
-            <Detail label="Urgency">
-              <UrgencyLabel urgency={request.urgency} />
+            <Detail label="Priority">
+              <PriorityLabel priority={request.priority} />
             </Detail>
-            <Detail label="Property / Unit">
-              <span className="flex items-center gap-2">
-                <MapPin className="size-4 text-muted-foreground" />
-                {request.property.name} · Unit {request.unit.unitNo}
-              </span>
-            </Detail>
+            <Detail label="Quote handled by">{handlerLabel(request.handler)}</Detail>
             <Detail label="Submitted">{formatDateTime(request.createdAt)}</Detail>
+            {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}
           </dl>
 
           <h2 className="mt-6 text-sm font-semibold">Description</h2>
-          {/* whitespace-pre-line keeps the line breaks the resident typed */}
+          {/* pre-line keeps the typed line breaks */}
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-2">{request.description}</p>
 
           {request.photos.length > 0 && (
@@ -92,7 +96,6 @@ export default function RequestDetail() {
               <h2 className="mt-6 text-sm font-semibold">Photos ({request.photos.length})</h2>
               <div className="mt-2 flex flex-wrap gap-3">
                 {request.photos.map((photo) => (
-                  // Opens the full-size photo in a new tab
                   <a key={photo.publicId} href={photo.url} target="_blank" rel="noreferrer">
                     <img src={photo.url} alt="Request photo" className="size-28 rounded-lg border border-line object-cover hover:opacity-90" />
                   </a>
@@ -102,39 +105,48 @@ export default function RequestDetail() {
           )}
         </section>
 
-        {/* Right: what the resident can do now */}
-        <aside className="space-y-4">
-          {canChange ? (
-            <div className="rounded-xl border border-line bg-surface p-5">
+        <aside className="rounded-xl border border-line bg-surface p-5 lg:self-start">
+          {canChange && (
+            <>
               <h2 className="font-semibold">Actions</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                This request hasn't been reviewed yet, so you can still change it.
-              </p>
+              <p className="mt-1 text-sm text-ink-3">The manager has not reviewed this yet, so you can still change it.</p>
               <div className="mt-4 space-y-2">
                 <Button variant="secondary" className="w-full" onClick={() => navigate(`/resident/requests/${id}/edit`)}>
-                  <Pencil /> Edit request
+                  <Pencil className="size-4" /> Edit request
                 </Button>
-                <Button
-                  variant="secondary"
-                  className="w-full border-danger/40 text-danger hover:bg-danger-soft hover:text-danger"
-                  onClick={() => setShowCancel(true)}
-                >
-                  <Trash2 /> Cancel request
+                <Button variant="danger" className="w-full" onClick={() => setShowCancel(true)}>
+                  <Trash2 className="size-4" /> Cancel request
                 </Button>
               </div>
-            </div>
-          ) : request.status === REQUEST_STATUS.CANCELLED ? (
-            <div className="rounded-xl border border-line bg-surface p-5">
+            </>
+          )}
+
+          {request.status === REQUEST_STATUS.REJECTED && (
+            <>
+              <h2 className="font-semibold text-danger">Rejected</h2>
+              <p className="mt-1 text-sm text-ink-2">{request.rejectReason}</p>
+              {canResend && (
+                <Button className="mt-4 w-full" onClick={() => navigate(`/resident/requests/${id}/edit`)}>
+                  <Pencil className="size-4" /> Edit and resend
+                </Button>
+              )}
+            </>
+          )}
+
+          {request.status === REQUEST_STATUS.CANCELLED && (
+            <>
               <h2 className="font-semibold">Cancelled</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Reason: {request.cancelReason}</p>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-line bg-surface p-5">
-              <h2 className="font-semibold">Being handled</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Your manager has started on this request, so it can no longer be edited or cancelled.
-              </p>
-            </div>
+              <p className="mt-1 text-sm text-ink-3">Reason: {request.cancelReason}</p>
+            </>
+          )}
+
+          {!canChange && request.status !== REQUEST_STATUS.REJECTED && request.status !== REQUEST_STATUS.CANCELLED && (
+            <>
+              <h2 className="font-semibold">{request.status}</h2>
+              <p className="mt-1 text-sm text-ink-3">This request can no longer be edited or cancelled.</p>
+              {request.vendor && <p className="mt-3 text-sm">Vendor: {request.vendor.name}</p>}
+              {request.technician && <p className="text-sm">Technician: {request.technician.name}</p>}
+            </>
           )}
         </aside>
       </div>
@@ -146,7 +158,7 @@ export default function RequestDetail() {
           onClose={() => setShowCancel(false)}
           onCancelled={(updated) => {
             setShowCancel(false);
-            setRequest(updated); // the page now shows "Cancelled"
+            setRequest(updated);
           }}
         />
       )}
@@ -154,11 +166,10 @@ export default function RequestDetail() {
   );
 }
 
-// One label + value pair in the details grid
 function Detail({ label, children }) {
   return (
     <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-ink-3">{label}</dt>
       <dd className="mt-1 font-medium">{children}</dd>
     </div>
   );

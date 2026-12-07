@@ -10,44 +10,41 @@ import EmptyState from '../../components/EmptyState';
 import RequestForm from './RequestForm';
 import RequestSubmitted from './RequestSubmitted';
 
-const EMPTY_FORM = { category: '', urgency: '', title: '', description: '' };
+const EMPTY_FORM = {
+  scope: 'flat',
+  area: '',
+  floor: '',
+  category: '',
+  priority: '',
+  title: '',
+  description: '',
+  preferredTech: '',
+  handler: 'manager',
+};
 
-// Mockup 02 (the form) and mockup 03 (the "Request submitted" screen after it).
 export default function NewRequest() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [created, setCreated] = useState(null); // the saved request, once submitted
+  const [created, setCreated] = useState(null); // the saved request
 
-  // Residents report problems in their own flat only (the server checks this too)
-  if (!user.unit) {
-    return <EmptyState title="No unit linked" text="Your account is not linked to a flat, so you cannot submit requests." />;
+  if (!user.flat) {
+    return <EmptyState title="No flat linked" text="Your account is not linked to a flat, so you cannot submit requests." />;
   }
 
-  // After a successful submit, show the summary instead of the form
   if (created) {
     return <RequestSubmitted request={created} onSubmitAnother={() => setCreated(null)} />;
   }
 
-  const location = {
-    propertyId: user.unit.property._id,
-    propertyName: user.unit.property.name,
-    unitId: user.unit._id,
-    unitLabel: `Unit ${user.unit.unitNo} · floor ${user.unit.floor}`,
-  };
-
   async function handleSubmit({ values, newFiles }) {
-    // Photos are files, so the body must be FormData (multipart), not JSON
+    // photos are files, so FormData instead of JSON
     const formData = new FormData();
-    formData.append('property', location.propertyId);
-    formData.append('unit', location.unitId);
-    formData.append('category', values.category);
-    formData.append('urgency', values.urgency);
-    formData.append('title', values.title);
-    formData.append('description', values.description);
-    newFiles.forEach((file) => formData.append('photos', file)); // same key for every photo
+    for (const name of Object.keys(values)) {
+      formData.append(name, values[name]);
+    }
+    newFiles.forEach((file) => formData.append('photos', file));
 
     setErrors({});
     setSubmitting(true);
@@ -66,15 +63,15 @@ export default function NewRequest() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">New Maintenance Request</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Tell us what's wrong. Your property manager will review it and assign a technician.
+        <h1 className="text-2xl font-bold">Report an issue</h1>
+        <p className="mt-1 text-sm text-ink-3">
+          In your flat or in a common area of {user.flat.building.name}. Your building manager will review it.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <RequestForm
-          location={location}
+          flatLabel={`${user.flat.building.name} · Flat ${user.flat.no}`}
           initialValues={EMPTY_FORM}
           errors={errors}
           submitting={submitting}
@@ -83,14 +80,13 @@ export default function NewRequest() {
           onCancel={() => navigate('/resident/requests')}
         />
 
-        {/* Side panel: what happens after submitting */}
         <aside className="space-y-4">
           <div className="rounded-xl border border-line bg-surface p-5">
             <h2 className="mb-3 font-semibold">What happens next?</h2>
             <ol className="space-y-3 text-sm">
               <NextStep title="You submit" text="You can still edit or cancel at this stage" active />
-              <NextStep title="Manager reviews" text="A work order is created" />
-              <NextStep title="Visit scheduled" text="A technician is given a time" />
+              <NextStep title="Manager reviews" text="Approved, or rejected with a reason" />
+              <NextStep title="Vendor inspects" text="A technician visits and posts a quote" />
               <NextStep title="Repair and verify" text="You confirm the fix and rate it" />
             </ol>
           </div>
@@ -112,8 +108,8 @@ function NextStep({ title, text, active = false }) {
     <li className="flex gap-3">
       <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${active ? 'bg-primary' : 'bg-line'}`} />
       <div>
-        <p className={active ? 'font-semibold' : 'text-muted-foreground'}>{title}</p>
-        <p className="text-xs text-muted-foreground">{text}</p>
+        <p className={active ? 'font-semibold' : 'text-ink-3'}>{title}</p>
+        <p className="text-xs text-ink-3">{text}</p>
       </div>
     </li>
   );
