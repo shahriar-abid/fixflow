@@ -13,8 +13,6 @@ import { categoryLabel } from './requestOptions';
 
 const PAGE_SIZE = 10;
 
-// Mockups 01, 08, 09: the resident's own requests, newest first.
-// Module 2 adds the status tabs, search and date filter above the list.
 export default function MyRequests() {
   const navigate = useNavigate();
 
@@ -23,9 +21,8 @@ export default function MyRequests() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [reloadCount, setReloadCount] = useState(0); // "Try again" adds 1 to load again
+  const [reloadCount, setReloadCount] = useState(0); // changing it reloads the list
 
-  // Load (again) whenever the page number changes or "Try again" is clicked
   useEffect(() => {
     setLoading(true);
     setError('');
@@ -45,24 +42,22 @@ export default function MyRequests() {
 
   const newRequestButton = (
     <Button onClick={() => navigate('/resident/requests/new')}>
-      <Plus /> New Request
+      <Plus className="size-4" /> New Request
     </Button>
   );
 
   return (
     <div>
-      {/* Page header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">My Requests</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-ink-3">
             Track every maintenance request you've submitted and see what's happening next.
           </p>
         </div>
         {newRequestButton}
       </div>
 
-      {/* Loading, error, empty, or the list */}
       {loading ? (
         <Loader />
       ) : error ? (
@@ -79,36 +74,36 @@ export default function MyRequests() {
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-line bg-surface">
-          {/* Phone: one card per request (mockup 09) */}
+          {/* phone: one card per request */}
           <ul className="divide-y divide-line md:hidden">
             {requests.map((r) => (
               <li key={r._id}>
                 <Link to={`/resident/requests/${r._id}`} className="block p-4 hover:bg-page">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs text-muted-foreground">{r.code}</span>
+                    <span className="font-mono text-xs text-ink-3">{r.code}</span>
                     <StatusBadge status={r.status} />
                   </div>
                   <div className="mt-2 flex items-center gap-3">
                     <CategoryIcon category={r.category} />
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{r.title}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-ink-3">
                         {categoryLabel(r.category)} · Unit {r.unit?.unitNo}
                       </p>
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <UrgencyLabel urgency={r.urgency} />
-                    <span className="text-xs text-muted-foreground">Updated {formatDate(r.updatedAt)}</span>
+                    <span className="text-xs text-ink-3">Updated {formatDate(r.updatedAt)}</span>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
 
-          {/* Tablet and up: a table (mockup 01) */}
+          {/* wider screens: a table */}
           <table className="hidden w-full text-sm md:table">
-            <thead className="bg-page text-left text-xs font-semibold text-muted-foreground">
+            <thead className="bg-page text-left text-xs font-semibold text-ink-3">
               <tr>
                 <th className="px-5 py-3">Request</th>
                 <th className="px-3 py-3">Category</th>
@@ -121,7 +116,7 @@ export default function MyRequests() {
             </thead>
             <tbody className="divide-y divide-line">
               {requests.map((r) => (
-                // The whole row opens the request; the title is also a real link for keyboards
+                // the row is clickable, the title link is for keyboard users
                 <tr
                   key={r._id}
                   onClick={() => navigate(`/resident/requests/${r._id}`)}
@@ -134,7 +129,7 @@ export default function MyRequests() {
                         <Link to={`/resident/requests/${r._id}`} className="font-semibold hover:underline">
                           {r.title}
                         </Link>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-ink-3">
                           <span className="font-mono">{r.code}</span> · {r.property?.name}, Unit {r.unit?.unitNo}
                         </p>
                       </div>
@@ -144,27 +139,26 @@ export default function MyRequests() {
                   <td className="px-3 py-4"><UrgencyLabel urgency={r.urgency} /></td>
                   <td className="px-3 py-4"><StatusBadge status={r.status} /></td>
                   <td className="px-3 py-4">{formatDate(r.createdAt)}</td>
-                  <td className="px-3 py-4 text-muted-foreground">{formatDate(r.updatedAt)}</td>
-                  <td className="pr-4 text-muted-foreground"><ChevronRight className="size-4" /></td>
+                  <td className="px-3 py-4 text-ink-3">{formatDate(r.updatedAt)}</td>
+                  <td className="pr-4 text-ink-3"><ChevronRight className="size-4" /></td>
                 </tr>
               ))}
             </tbody>
           </table>
 
-          {/* Footer: count and page buttons */}
-          <div className="flex items-center justify-between border-t border-line px-5 py-3 text-sm text-muted-foreground">
+          <div className="flex items-center justify-between border-t border-line px-5 py-3 text-sm text-ink-3">
             <span>
               Showing {first}-{last} of {meta.total} requests
             </span>
             <div className="flex items-center gap-2">
               <Button variant="secondary" size="icon" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                <ChevronLeft />
+                <ChevronLeft className="size-4" />
               </Button>
               <span>
                 {page} / {totalPages}
               </span>
               <Button variant="secondary" size="icon" aria-label="Next page" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
-                <ChevronRight />
+                <ChevronRight className="size-4" />
               </Button>
             </div>
           </div>

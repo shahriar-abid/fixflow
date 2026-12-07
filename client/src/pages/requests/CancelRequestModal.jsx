@@ -7,20 +7,17 @@ import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
 import Select from '../../components/Select';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import Textarea from '../../components/Textarea';
 import { CANCEL_REASONS } from './requestOptions';
 
-// Mockup 06: "Cancel this request?" pop-up on the detail page.
-// The resident must pick a reason (or type one under "Other").
-// onCancelled(updatedRequest) lets the detail page show the new status.
+// onCancelled gets the updated request so the detail page can show it
 export default function CancelRequestModal({ request, open, onClose, onCancelled }) {
   const [choice, setChoice] = useState('');
   const [otherText, setOtherText] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // The reason sent to the server: the picked option, or the typed text for "Other"
+  // "Other" sends the typed text instead of the option
   const reason = choice === 'Other' ? otherText.trim() : choice;
 
   async function handleConfirm() {
@@ -75,18 +72,15 @@ export default function CancelRequestModal({ request, open, onClose, onCancelled
           error={choice === 'Other' ? '' : error}
         />
         {choice === 'Other' && (
-          <div>
-            <Label htmlFor="otherReason" className="mb-2 text-ink-2">Tell us why</Label>
-            <Textarea
-              id="otherReason"
-              rows={3}
-              maxLength={500}
-              value={otherText}
-              onChange={(e) => setOtherText(e.target.value)}
-              aria-invalid={error ? true : undefined}
-            />
-            {error && <p className="mt-1 text-xs text-danger">{error}</p>}
-          </div>
+          <Textarea
+            label="Tell us why"
+            name="otherReason"
+            rows={3}
+            maxLength={500}
+            value={otherText}
+            onChange={(e) => setOtherText(e.target.value)}
+            error={error}
+          />
         )}
       </div>
     </Modal>

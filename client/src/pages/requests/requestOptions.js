@@ -1,8 +1,7 @@
 import { Building2, Droplet, Ellipsis, Refrigerator, Wind, Zap } from 'lucide-react';
 import { CATEGORIES, URGENCY } from '../../constants';
 
-// How categories and urgency levels are SHOWN on the request pages.
-// The allowed values themselves come from src/constants (same as the server).
+// labels, icons and colours for the values in src/constants
 
 const CATEGORY_INFO = {
   plumbing: { label: 'Plumbing', icon: Droplet },
@@ -20,7 +19,7 @@ const URGENCY_INFO = {
   emergency: { label: 'Emergency', hint: 'Safety risk, now', dot: 'bg-danger' },
 };
 
-// [{ value: 'plumbing', label: 'Plumbing', icon: Droplet }, ...] in the constants' order
+// [{ value, label, icon }] in the constants' order
 export const CATEGORY_OPTIONS = CATEGORIES.map((value) => ({ value, ...CATEGORY_INFO[value] }));
 export const URGENCY_OPTIONS = URGENCY.map((value) => ({ value, ...URGENCY_INFO[value] }));
 
@@ -28,7 +27,7 @@ export const categoryLabel = (value) => CATEGORY_INFO[value]?.label || value;
 export const categoryIcon = (value) => CATEGORY_INFO[value]?.icon || Ellipsis;
 export const urgencyInfo = (value) => URGENCY_INFO[value] || { label: value, dot: 'bg-slate-400' };
 
-// Reasons offered in the cancel pop-up ("Other" lets the resident type one)
+// "Other" lets the resident type a reason
 export const CANCEL_REASONS = [
   'Problem fixed itself',
   'Submitted by mistake',

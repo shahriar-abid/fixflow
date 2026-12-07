@@ -1,19 +1,9 @@
 @import "tailwindcss";
-/* Fade/zoom animations used by shadcn/ui (e.g. the Dialog opening) */
-@import "tw-animate-css";
 
-/* All colours live here. Each --color-NAME becomes Tailwind classes:
-   --color-primary -> bg-primary, text-primary, border-primary ...
-
-   Two groups:
-   1. FixFlow colours, taken from the Figma mockups. Use these in our pages.
-   2. shadcn/ui names. The components in src/components/ui/ use these names,
-      so we point each one at a FixFlow colour. Change a colour in group 1 and
-      the shadcn components follow. */
+/* Each --color-NAME becomes Tailwind classes: bg-NAME, text-NAME, border-NAME */
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* ---- 1. FixFlow colours ---- */
   --color-primary: #2563eb;
   --color-primary-dark: #1d4ed8;
   --color-primary-soft: #eff6ff;
@@ -23,6 +13,7 @@
   --color-line: #e4e7ec;     /* borders */
   --color-ink: #0f172a;      /* main text */
   --color-ink-2: #344054;    /* labels */
+  --color-ink-3: #667085;    /* grey helper text */
 
   --color-success: #16a34a;
   --color-success-soft: #ecfdf3;
@@ -30,31 +21,12 @@
   --color-warning-soft: #fffaeb;
   --color-danger: #d92d20;
   --color-danger-soft: #fef3f2;
-
-  /* ---- 2. shadcn/ui names, pointing at FixFlow colours ---- */
-  --color-background: var(--color-surface);      /* inside inputs, outline buttons */
-  --color-foreground: var(--color-ink);
-  --color-card: var(--color-surface);
-  --color-card-foreground: var(--color-ink);
-  --color-popover: var(--color-surface);
-  --color-popover-foreground: var(--color-ink);
-  --color-primary-foreground: #ffffff;           /* text on a primary button */
-  --color-secondary: #f2f4f7;
-  --color-secondary-foreground: var(--color-ink-2);
-  --color-muted: #f2f4f7;                        /* light grey BACKGROUND */
-  --color-muted-foreground: #667085;             /* grey secondary TEXT */
-  --color-accent: #f2f4f7;                       /* hover background */
-  --color-accent-foreground: var(--color-ink);
-  --color-destructive: var(--color-danger);
-  --color-border: var(--color-line);
-  --color-input: var(--color-line);              /* input borders */
-  --color-ring: var(--color-primary);            /* focus ring */
 }
 
 @layer base {
-  /* A plain `border` class uses our line colour (shadcn components rely on this) */
+  /* a plain `border` class gets our line colour */
   * {
-    border-color: var(--color-border);
+    border-color: var(--color-line);
   }
 
   body {

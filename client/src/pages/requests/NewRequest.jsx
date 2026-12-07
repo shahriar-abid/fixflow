@@ -12,21 +12,18 @@ import RequestSubmitted from './RequestSubmitted';
 
 const EMPTY_FORM = { category: '', urgency: '', title: '', description: '' };
 
-// Mockup 02 (the form) and mockup 03 (the "Request submitted" screen after it).
 export default function NewRequest() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [created, setCreated] = useState(null); // the saved request, once submitted
+  const [created, setCreated] = useState(null); // the saved request
 
-  // Residents report problems in their own flat only (the server checks this too)
   if (!user.unit) {
     return <EmptyState title="No unit linked" text="Your account is not linked to a flat, so you cannot submit requests." />;
   }
 
-  // After a successful submit, show the summary instead of the form
   if (created) {
     return <RequestSubmitted request={created} onSubmitAnother={() => setCreated(null)} />;
   }
@@ -39,7 +36,7 @@ export default function NewRequest() {
   };
 
   async function handleSubmit({ values, newFiles }) {
-    // Photos are files, so the body must be FormData (multipart), not JSON
+    // photos are files, so FormData instead of JSON
     const formData = new FormData();
     formData.append('property', location.propertyId);
     formData.append('unit', location.unitId);
@@ -47,7 +44,7 @@ export default function NewRequest() {
     formData.append('urgency', values.urgency);
     formData.append('title', values.title);
     formData.append('description', values.description);
-    newFiles.forEach((file) => formData.append('photos', file)); // same key for every photo
+    newFiles.forEach((file) => formData.append('photos', file));
 
     setErrors({});
     setSubmitting(true);
@@ -67,7 +64,7 @@ export default function NewRequest() {
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold">New Maintenance Request</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm text-ink-3">
           Tell us what's wrong. Your property manager will review it and assign a technician.
         </p>
       </div>
@@ -83,7 +80,6 @@ export default function NewRequest() {
           onCancel={() => navigate('/resident/requests')}
         />
 
-        {/* Side panel: what happens after submitting */}
         <aside className="space-y-4">
           <div className="rounded-xl border border-line bg-surface p-5">
             <h2 className="mb-3 font-semibold">What happens next?</h2>
@@ -112,8 +108,8 @@ function NextStep({ title, text, active = false }) {
     <li className="flex gap-3">
       <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${active ? 'bg-primary' : 'bg-line'}`} />
       <div>
-        <p className={active ? 'font-semibold' : 'text-muted-foreground'}>{title}</p>
-        <p className="text-xs text-muted-foreground">{text}</p>
+        <p className={active ? 'font-semibold' : 'text-ink-3'}>{title}</p>
+        <p className="text-xs text-ink-3">{text}</p>
       </div>
     </li>
   );

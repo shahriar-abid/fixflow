@@ -12,9 +12,8 @@ import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import RequestForm from './RequestForm';
 
-// Mockup 05: change a request while it is still Submitted.
 export default function EditRequest() {
-  const { id } = useParams(); // from the URL /resident/requests/:id/edit
+  const { id } = useParams();
   const navigate = useNavigate();
 
   const [request, setRequest] = useState(null);
@@ -42,7 +41,7 @@ export default function EditRequest() {
     );
   }
 
-  // The server also refuses (409), but there is no point showing the form
+  // the server refuses too (409)
   if (request.status !== REQUEST_STATUS.SUBMITTED) {
     return (
       <EmptyState
@@ -83,9 +82,9 @@ export default function EditRequest() {
       </Link>
 
       <div className="mb-6 mt-3">
-        <p className="font-mono text-xs text-muted-foreground">{request.code}</p>
+        <p className="font-mono text-xs text-ink-3">{request.code}</p>
         <h1 className="text-2xl font-bold">Edit Request</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Update the details before your manager reviews it.</p>
+        <p className="mt-1 text-sm text-ink-3">Update the details before your manager reviews it.</p>
       </div>
 
       <div className="mb-6 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary-soft p-4 text-sm">

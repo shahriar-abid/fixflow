@@ -13,10 +13,8 @@ import CancelRequestModal from './CancelRequestModal';
 import { CategoryIcon, UrgencyLabel } from './RequestBits';
 import { categoryLabel } from './requestOptions';
 
-// Mockups 04 and 07: one request with its details and photos.
-// Module 2 adds the status timeline and comments to this page.
 export default function RequestDetail() {
-  const { id } = useParams(); // from the URL /resident/requests/:id
+  const { id } = useParams();
   const navigate = useNavigate();
 
   const [request, setRequest] = useState(null);
@@ -44,7 +42,7 @@ export default function RequestDetail() {
     );
   }
 
-  // Edit and cancel are only possible before the manager starts the review
+  // edit and cancel only before the manager reviews it
   const canChange = request.status === REQUEST_STATUS.SUBMITTED;
 
   return (
@@ -54,11 +52,10 @@ export default function RequestDetail() {
       </Link>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
-        {/* Left: the request itself */}
         <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-xs text-muted-foreground">{request.code}</p>
+              <p className="font-mono text-xs text-ink-3">{request.code}</p>
               <h1 className="mt-1 text-xl font-bold sm:text-2xl">{request.title}</h1>
             </div>
             <StatusBadge status={request.status} />
@@ -76,7 +73,7 @@ export default function RequestDetail() {
             </Detail>
             <Detail label="Property / Unit">
               <span className="flex items-center gap-2">
-                <MapPin className="size-4 text-muted-foreground" />
+                <MapPin className="size-4 text-ink-3" />
                 {request.property.name} · Unit {request.unit.unitNo}
               </span>
             </Detail>
@@ -84,7 +81,7 @@ export default function RequestDetail() {
           </dl>
 
           <h2 className="mt-6 text-sm font-semibold">Description</h2>
-          {/* whitespace-pre-line keeps the line breaks the resident typed */}
+          {/* pre-line keeps the typed line breaks */}
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-2">{request.description}</p>
 
           {request.photos.length > 0 && (
@@ -92,7 +89,6 @@ export default function RequestDetail() {
               <h2 className="mt-6 text-sm font-semibold">Photos ({request.photos.length})</h2>
               <div className="mt-2 flex flex-wrap gap-3">
                 {request.photos.map((photo) => (
-                  // Opens the full-size photo in a new tab
                   <a key={photo.publicId} href={photo.url} target="_blank" rel="noreferrer">
                     <img src={photo.url} alt="Request photo" className="size-28 rounded-lg border border-line object-cover hover:opacity-90" />
                   </a>
@@ -102,36 +98,31 @@ export default function RequestDetail() {
           )}
         </section>
 
-        {/* Right: what the resident can do now */}
         <aside className="space-y-4">
           {canChange ? (
             <div className="rounded-xl border border-line bg-surface p-5">
               <h2 className="font-semibold">Actions</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-ink-3">
                 This request hasn't been reviewed yet, so you can still change it.
               </p>
               <div className="mt-4 space-y-2">
                 <Button variant="secondary" className="w-full" onClick={() => navigate(`/resident/requests/${id}/edit`)}>
-                  <Pencil /> Edit request
+                  <Pencil className="size-4" /> Edit request
                 </Button>
-                <Button
-                  variant="secondary"
-                  className="w-full border-danger/40 text-danger hover:bg-danger-soft hover:text-danger"
-                  onClick={() => setShowCancel(true)}
-                >
-                  <Trash2 /> Cancel request
+                <Button variant="danger" className="w-full" onClick={() => setShowCancel(true)}>
+                  <Trash2 className="size-4" /> Cancel request
                 </Button>
               </div>
             </div>
           ) : request.status === REQUEST_STATUS.CANCELLED ? (
             <div className="rounded-xl border border-line bg-surface p-5">
               <h2 className="font-semibold">Cancelled</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Reason: {request.cancelReason}</p>
+              <p className="mt-1 text-sm text-ink-3">Reason: {request.cancelReason}</p>
             </div>
           ) : (
             <div className="rounded-xl border border-line bg-surface p-5">
               <h2 className="font-semibold">Being handled</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-ink-3">
                 Your manager has started on this request, so it can no longer be edited or cancelled.
               </p>
             </div>
@@ -146,7 +137,7 @@ export default function RequestDetail() {
           onClose={() => setShowCancel(false)}
           onCancelled={(updated) => {
             setShowCancel(false);
-            setRequest(updated); // the page now shows "Cancelled"
+            setRequest(updated);
           }}
         />
       )}
@@ -154,11 +145,10 @@ export default function RequestDetail() {
   );
 }
 
-// One label + value pair in the details grid
 function Detail({ label, children }) {
   return (
     <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-ink-3">{label}</dt>
       <dd className="mt-1 font-medium">{children}</dd>
     </div>
   );

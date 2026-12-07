@@ -1,7 +1,6 @@
 import { REQUEST_STATUS as S } from '../constants';
 
-// The ONLY place that decides a status colour, so it looks the same everywhere.
-// <StatusBadge status={request.status} />
+// status colours are decided only here
 const COLOURS = {
   [S.SUBMITTED]: 'bg-primary-soft text-primary',
   [S.UNDER_REVIEW]: 'bg-indigo-50 text-indigo-600',

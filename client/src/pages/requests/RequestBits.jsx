@@ -1,8 +1,6 @@
 import { categoryIcon, categoryLabel, urgencyInfo } from './requestOptions';
 
-// Small display pieces used on several request pages.
-
-// "● Medium" - a coloured dot and the urgency name
+// coloured dot + urgency name
 export function UrgencyLabel({ urgency }) {
   const info = urgencyInfo(urgency);
   return (
@@ -13,7 +11,6 @@ export function UrgencyLabel({ urgency }) {
   );
 }
 
-// The grey square with the category's icon
 export function CategoryIcon({ category }) {
   const Icon = categoryIcon(category);
   return (
