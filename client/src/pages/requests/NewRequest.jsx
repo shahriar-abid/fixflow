@@ -85,8 +85,8 @@ export default function NewRequest() {
             <h2 className="mb-3 font-semibold">What happens next?</h2>
             <ol className="space-y-3 text-sm">
               <NextStep title="You submit" text="You can still edit or cancel at this stage" active />
-              <NextStep title="Manager reviews" text="A work order is created" />
-              <NextStep title="Visit scheduled" text="A technician is given a time" />
+              <NextStep title="Manager reviews" text="Approved, or rejected with a reason" />
+              <NextStep title="Vendor inspects" text="A technician visits and posts a quote" />
               <NextStep title="Repair and verify" text="You confirm the fix and rate it" />
             </ol>
           </div>

@@ -24,11 +24,11 @@ const staff = [
   { name: 'System Admin', email: 'admin@fixflow.test', role: 'admin' },
   { name: 'Farhana Rahman', email: 'manager@fixflow.test', role: 'manager' },
   { name: 'Tanvir Ahmed', email: 'manager2@fixflow.test', role: 'manager' },
-  { name: 'Rafiq Mia', email: 'tech.plumbing@fixflow.test', role: 'technician', skills: ['plumbing'] },
-  { name: 'Sohel Rana', email: 'tech.electric@fixflow.test', role: 'technician', skills: ['electrical', 'appliance'] },
-  { name: 'Jamal Uddin', email: 'tech.hvac@fixflow.test', role: 'technician', skills: ['hvac', 'appliance'] },
-  { name: 'Kabir Hossain', email: 'tech.structural@fixflow.test', role: 'technician', skills: ['structural', 'plumbing'] },
-  { name: 'Milon Sheikh', email: 'tech.general@fixflow.test', role: 'technician', skills: ['electrical', 'plumbing'], isAvailable: false },
+  { name: 'Rafiq Mia', email: 'tech.plumbing@fixflow.test', role: 'technician', skills: ['Pipes'] },
+  { name: 'Sohel Rana', email: 'tech.electric@fixflow.test', role: 'technician', skills: ['Wiring', 'Lights'] },
+  { name: 'Jamal Uddin', email: 'tech.hvac@fixflow.test', role: 'technician', skills: ['AC servicing', 'Fridge'] },
+  { name: 'Kabir Hossain', email: 'tech.structural@fixflow.test', role: 'technician', skills: ['Masonry'] },
+  { name: 'Milon Sheikh', email: 'tech.general@fixflow.test', role: 'technician', skills: ['Wiring', 'Pipes'], isAvailable: false },
 ];
 
 const residentNames = ['Nusrat Jahan', 'Imran Khan', 'Sadia Islam', 'Arif Chowdhury', 'Mehnaz Akter', 'Rakib Hasan', 'Tasnim Sultana', 'Shafiq Alam'];

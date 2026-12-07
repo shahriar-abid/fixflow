@@ -5,7 +5,7 @@ const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const upload = require('../../middleware/upload');
 const validate = require('../../middleware/validate');
-const { CATEGORIES, URGENCY } = require('../../shared/constants');
+const { CATEGORIES, PRIORITIES } = require('../../shared/constants');
 const ctrl = require('./request.controller');
 
 // upload.array() runs before the rules: multer fills req.body for multipart
@@ -16,7 +16,7 @@ const createRules = [
   body('property').isMongoId().withMessage('Select a property'),
   body('unit').isMongoId().withMessage('Select a unit'),
   body('category').isIn(CATEGORIES).withMessage('Select a category'),
-  body('urgency').isIn(URGENCY).withMessage('Select an urgency'),
+  body('urgency').isIn(PRIORITIES).withMessage('Select an urgency'),
   body('title').trim().notEmpty().withMessage('Title is required')
     .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
   body('description').trim().notEmpty().withMessage('Description is required')
@@ -27,7 +27,7 @@ const createRules = [
 const updateRules = [
   ...idRule,
   body('category').optional().isIn(CATEGORIES).withMessage('Select a category'),
-  body('urgency').optional().isIn(URGENCY).withMessage('Select an urgency'),
+  body('urgency').optional().isIn(PRIORITIES).withMessage('Select an urgency'),
   body('title').optional().trim().notEmpty().withMessage('Title cannot be empty')
     .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
   body('description').optional().trim().notEmpty().withMessage('Description cannot be empty')

@@ -1,25 +1,31 @@
-// Same values as server/shared/constants.js - change both together.
+// same values as server/shared/constants.js - change both together
 
-export const ROLES = ['resident', 'manager', 'technician', 'admin'];
+export const ROLES = ['admin', 'manager', 'resident', 'owner', 'vendor', 'technician'];
 
 export const REQUEST_STATUS = {
   SUBMITTED: 'Submitted',
-  UNDER_REVIEW: 'Under Review',
-  ASSIGNED: 'Assigned',
-  SCHEDULED: 'Scheduled',
+  REJECTED: 'Rejected',
+  CANCELLED: 'Cancelled',
+  APPROVED: 'Approved',
+  VENDOR_REQUESTED: 'Vendor Requested',
+  INSPECTION_SCHEDULED: 'Inspection Scheduled',
+  QUOTE_PENDING: 'Quote Pending',
+  REPAIR_SCHEDULED: 'Repair Scheduled',
   IN_PROGRESS: 'In Progress',
   PENDING_VERIFICATION: 'Pending Verification',
   COMPLETED: 'Completed',
   REOPENED: 'Reopened',
-  CANCELLED: 'Cancelled',
 };
 
-export const CATEGORIES = ['plumbing', 'electrical', 'hvac', 'appliance', 'structural', 'other'];
-export const URGENCY = ['low', 'medium', 'high', 'emergency'];
-export const PRIORITY = ['low', 'medium', 'high', 'critical'];
-export const SKILLS = CATEGORIES.filter((c) => c !== 'other');
+export const CATEGORIES = ['Plumbing', 'Electrical', 'HVAC', 'Appliance', 'Lift', 'Structural', 'Other'];
+export const PRIORITIES = ['Low', 'Medium', 'High', 'Emergency'];
+export const COMMON_AREAS = ['Lift', 'Generator', 'Stairs', 'Roof', 'Lobby', 'Parking', 'Gate', 'Water tank', 'Other'];
 
-// Where each role lands after login
+export const ASSET_TYPES = ['AC', 'Lift', 'Generator', 'Pump', 'Fire safety', 'CCTV', 'Water heater', 'Appliance', 'Other'];
+export const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired'];
+export const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
+
+// where each role lands after login
 export const HOME_PATH = {
   resident: '/resident',
   manager: '/manager',

@@ -107,7 +107,7 @@ export default function RequestForm({
           <StepTitle number="2" title="What kind of issue is it?" />
 
           <p className="mb-2 text-sm font-medium text-ink-2">Category *</p>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {CATEGORY_OPTIONS.map(({ value, label, icon: Icon }) => (
               <ChoiceButton key={value} selected={values.category === value} onClick={() => setValue('category', value)}>
                 <Icon className="mx-auto mb-1.5 size-5" />

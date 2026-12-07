@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { REQUEST_STATUS, CATEGORIES, URGENCY } = require('../../shared/constants');
+const { REQUEST_STATUS, CATEGORIES, PRIORITIES } = require('../../shared/constants');
 
 const { ObjectId } = mongoose.Schema.Types;
 
@@ -14,7 +14,7 @@ const requestSchema = new mongoose.Schema(
     unit: { type: ObjectId, ref: 'Unit', required: true },
 
     category: { type: String, enum: CATEGORIES, required: true },
-    urgency: { type: String, enum: URGENCY, required: true },
+    urgency: { type: String, enum: PRIORITIES, required: true },
     title: { type: String, required: true, trim: true, maxlength: 120 },
     description: { type: String, required: true, trim: true, maxlength: 1000 },
 

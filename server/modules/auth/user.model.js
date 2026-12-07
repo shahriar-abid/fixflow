@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { ROLES, SKILLS } = require('../../shared/constants');
+const { ROLES } = require('../../shared/constants');
 
 const userSchema = new mongoose.Schema(
   {
@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema(
     unit: { type: mongoose.Schema.Types.ObjectId, ref: 'Unit' },
 
     // technicians
-    skills: [{ type: String, enum: SKILLS }],
+    skills: [{ type: String, trim: true }],
     isAvailable: { type: Boolean, default: true },
   },
   { timestamps: true }

@@ -26,7 +26,7 @@ export default function RequestSubmitted({ request, onSubmitAnother }) {
       </div>
       <h1 className="text-xl font-bold">Request submitted</h1>
       <p className="mt-2 text-sm text-ink-3">
-        Your property manager can see it now. You'll get an update when a work order is created.
+        Your property manager can see it now. You'll get an update when it is approved.
       </p>
 
       <dl className="mt-6 divide-y divide-line rounded-lg border border-line text-left text-sm">

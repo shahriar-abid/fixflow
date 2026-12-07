@@ -6,15 +6,18 @@ const { REQUEST_STATUS: S } = require('../../shared/constants');
 
 // current status -> statuses it may move to
 const ALLOWED = {
-  [S.SUBMITTED]: [S.UNDER_REVIEW, S.CANCELLED],
-  [S.UNDER_REVIEW]: [S.ASSIGNED],
-  [S.ASSIGNED]: [S.SCHEDULED, S.UNDER_REVIEW],
-  [S.SCHEDULED]: [S.IN_PROGRESS, S.SCHEDULED, S.UNDER_REVIEW],
+  [S.SUBMITTED]: [S.APPROVED, S.REJECTED, S.CANCELLED],
+  [S.REJECTED]: [S.SUBMITTED], // edited and resent
+  [S.CANCELLED]: [],
+  [S.APPROVED]: [S.VENDOR_REQUESTED],
+  [S.VENDOR_REQUESTED]: [S.INSPECTION_SCHEDULED, S.APPROVED], // back to Approved: pick another vendor
+  [S.INSPECTION_SCHEDULED]: [S.QUOTE_PENDING],
+  [S.QUOTE_PENDING]: [S.REPAIR_SCHEDULED, S.APPROVED], // back to Approved: quote rejected
+  [S.REPAIR_SCHEDULED]: [S.IN_PROGRESS],
   [S.IN_PROGRESS]: [S.PENDING_VERIFICATION],
   [S.PENDING_VERIFICATION]: [S.COMPLETED, S.REOPENED],
   [S.COMPLETED]: [S.REOPENED],
-  [S.REOPENED]: [S.UNDER_REVIEW],
-  [S.CANCELLED]: [],
+  [S.REOPENED]: [S.APPROVED], // back to the manager
 };
 
 function canMove(from, to) {
