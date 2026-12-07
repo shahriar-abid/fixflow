@@ -22,6 +22,9 @@ app.use('/api/notifications', require('./modules/notifications/notification.rout
 // Member-1
 app.use('/api/requests', require('./modules/requests/request.routes'));
 
+// Member-3
+app.use('/api/assets', require('./modules/assets/asset.routes'));
+
 // unknown URL
 app.use((req, res, next) => {
   next(new AppError(404, `Route not found: ${req.method} ${req.originalUrl}`));
