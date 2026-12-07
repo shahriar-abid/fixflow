@@ -5,27 +5,38 @@ const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const upload = require('../../middleware/upload');
 const validate = require('../../middleware/validate');
-const { CATEGORIES, PRIORITIES } = require('../../shared/constants');
+const { CATEGORIES, PRIORITIES, COMMON_AREAS, REQUEST_SCOPES, HANDLERS } = require('../../shared/constants');
 const ctrl = require('./request.controller');
 
 // upload.array() runs before the rules: multer fills req.body for multipart
 
 const idRule = [param('id').isMongoId().withMessage('Invalid request id')];
 
+// falsy: an empty string from the form counts as "not sent"
+const placeRules = [
+  body('area').optional({ values: 'falsy' }).isIn(COMMON_AREAS).withMessage('Select an area'),
+  body('floor').optional({ values: 'falsy' }).isInt({ min: 0, max: 99 }).withMessage('Floor must be a number').toInt(),
+  body('handler').optional({ values: 'falsy' }).isIn(HANDLERS).withMessage('Choose who handles the quote'),
+  body('preferredTech').optional().trim().isLength({ max: 200 }).withMessage('Preferred technician can be at most 200 characters'),
+];
+
 const createRules = [
+  body('scope').isIn(REQUEST_SCOPES).withMessage('Choose "In my flat" or "Common area"'),
+  ...placeRules,
   body('category').isIn(CATEGORIES).withMessage('Select a category'),
-  body('urgency').isIn(PRIORITIES).withMessage('Select an urgency'),
+  body('priority').isIn(PRIORITIES).withMessage('Select a priority'),
   body('title').trim().notEmpty().withMessage('Title is required')
     .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
   body('description').trim().notEmpty().withMessage('Description is required')
     .isLength({ max: 1000 }).withMessage('Description can be at most 1000 characters'),
 ];
 
-// same fields as create, all optional
+// same fields as create, all optional; scope cannot change
 const updateRules = [
   ...idRule,
+  ...placeRules,
   body('category').optional().isIn(CATEGORIES).withMessage('Select a category'),
-  body('urgency').optional().isIn(PRIORITIES).withMessage('Select an urgency'),
+  body('priority').optional().isIn(PRIORITIES).withMessage('Select a priority'),
   body('title').optional().trim().notEmpty().withMessage('Title cannot be empty')
     .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
   body('description').optional().trim().notEmpty().withMessage('Description cannot be empty')

@@ -8,8 +8,8 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
-import { CategoryIcon, UrgencyLabel } from './RequestBits';
-import { categoryLabel } from './requestOptions';
+import { CategoryIcon, PriorityLabel } from './RequestBits';
+import { placeLabel } from './requestOptions';
 
 const PAGE_SIZE = 10;
 
@@ -52,7 +52,7 @@ export default function MyRequests() {
         <div>
           <h1 className="text-2xl font-bold">My Requests</h1>
           <p className="mt-1 text-sm text-ink-3">
-            Track every maintenance request you've submitted and see what's happening next.
+            Your own requests, and the common-area issues reported in your building.
           </p>
         </div>
         {newRequestButton}
@@ -69,7 +69,7 @@ export default function MyRequests() {
       ) : requests.length === 0 ? (
         <EmptyState
           title="No requests yet"
-          text="When something in your flat needs fixing, submit a request and track it here."
+          text="When something in your flat or building needs fixing, report it and track it here."
           action={newRequestButton}
         />
       ) : (
@@ -88,12 +88,12 @@ export default function MyRequests() {
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{r.title}</p>
                       <p className="text-xs text-ink-3">
-                        {categoryLabel(r.category)} · Flat {r.flat?.no}
+                        {r.category} · {placeLabel(r)}
                       </p>
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between text-sm">
-                    <UrgencyLabel urgency={r.urgency} />
+                    <PriorityLabel priority={r.priority} />
                     <span className="text-xs text-ink-3">Updated {formatDate(r.updatedAt)}</span>
                   </div>
                 </Link>
@@ -107,7 +107,7 @@ export default function MyRequests() {
               <tr>
                 <th className="px-5 py-3">Request</th>
                 <th className="px-3 py-3">Category</th>
-                <th className="px-3 py-3">Urgency</th>
+                <th className="px-3 py-3">Priority</th>
                 <th className="px-3 py-3">Status</th>
                 <th className="px-3 py-3">Submitted</th>
                 <th className="px-3 py-3">Last update</th>
@@ -130,13 +130,13 @@ export default function MyRequests() {
                           {r.title}
                         </Link>
                         <p className="text-xs text-ink-3">
-                          <span className="font-mono">{r.code}</span> · {r.building?.name}, Flat {r.flat?.no}
+                          <span className="font-mono">{r.code}</span> · {placeLabel(r)}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-4">{categoryLabel(r.category)}</td>
-                  <td className="px-3 py-4"><UrgencyLabel urgency={r.urgency} /></td>
+                  <td className="px-3 py-4">{r.category}</td>
+                  <td className="px-3 py-4"><PriorityLabel priority={r.priority} /></td>
                   <td className="px-3 py-4"><StatusBadge status={r.status} /></td>
                   <td className="px-3 py-4">{formatDate(r.createdAt)}</td>
                   <td className="px-3 py-4 text-ink-3">{formatDate(r.updatedAt)}</td>

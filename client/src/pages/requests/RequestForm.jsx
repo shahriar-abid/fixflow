@@ -2,10 +2,12 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Upload, X } from 'lucide-react';
 
+import { COMMON_AREAS } from '../../constants';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
+import Select from '../../components/Select';
 import Textarea from '../../components/Textarea';
-import { CATEGORY_OPTIONS, URGENCY_OPTIONS } from './requestOptions';
+import { CATEGORY_OPTIONS, HANDLER_OPTIONS, PRIORITY_OPTIONS, SCOPE_OPTIONS } from './requestOptions';
 
 const MAX_PHOTOS = 5;
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB, same as the server
@@ -14,9 +16,11 @@ const MAX_DESCRIPTION = 1000;
 
 // Shared by New Request and Edit Request. The page decides what to send:
 // onSubmit({ values, newFiles, removedPhotoIds })
+// scopeLocked: on edit the request stays in-flat or common-area
 export default function RequestForm({
-  location,
+  flatLabel,
   initialValues,
+  scopeLocked = false,
   existingPhotos = [],
   errors = {},
   submitting,
@@ -33,6 +37,7 @@ export default function RequestForm({
   const errorFor = (field) => (changed[field] ? '' : errors[field]);
 
   const photoCount = keptPhotos.length + newPhotos.length;
+  const isCommon = values.scope === 'common';
 
   function setValue(name, value) {
     setValues({ ...values, [name]: value });
@@ -81,13 +86,43 @@ export default function RequestForm({
   return (
     <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-line bg-surface">
       <div className="space-y-8 p-5 sm:p-6">
-        {/* own flat, cannot be changed */}
         <section>
           <StepTitle number="1" title="Where is the problem?" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Building" name="building" value={location.buildingName} disabled />
-            <Input label="Flat" name="flat" value={location.flatLabel} disabled />
-          </div>
+
+          {!scopeLocked && (
+            <div className="mb-4 grid grid-cols-2 gap-2">
+              {SCOPE_OPTIONS.map((option) => (
+                <ChoiceButton key={option.value} selected={values.scope === option.value} onClick={() => setValue('scope', option.value)}>
+                  <span className="text-sm font-semibold">{option.label}</span>
+                </ChoiceButton>
+              ))}
+            </div>
+          )}
+
+          {isCommon ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select
+                label="Area *"
+                name="area"
+                value={values.area}
+                onChange={(e) => setValue('area', e.target.value)}
+                placeholder="Select an area"
+                options={COMMON_AREAS.map((area) => ({ value: area, label: area }))}
+                error={errorFor('area')}
+              />
+              <Input
+                label="Floor (if it matters)"
+                name="floor"
+                type="number"
+                min="0"
+                value={values.floor}
+                onChange={(e) => setValue('floor', e.target.value)}
+                error={errorFor('floor')}
+              />
+            </div>
+          ) : (
+            <Input label="Your flat" name="flat" value={flatLabel} disabled />
+          )}
         </section>
 
         <section className="border-t border-line pt-8">
@@ -95,28 +130,28 @@ export default function RequestForm({
 
           <p className="mb-2 text-sm font-medium text-ink-2">Category *</p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {CATEGORY_OPTIONS.map(({ value, label, icon: Icon }) => (
+            {CATEGORY_OPTIONS.map(({ value, icon: Icon }) => (
               <ChoiceButton key={value} selected={values.category === value} onClick={() => setValue('category', value)}>
                 <Icon className="mx-auto mb-1.5 size-5" />
-                <span className="text-sm">{label}</span>
+                <span className="text-sm">{value}</span>
               </ChoiceButton>
             ))}
           </div>
           <FieldError message={errorFor('category')} />
 
-          <p className="mb-2 mt-5 text-sm font-medium text-ink-2">Urgency *</p>
+          <p className="mb-2 mt-5 text-sm font-medium text-ink-2">Priority *</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {URGENCY_OPTIONS.map(({ value, label, hint, dot }) => (
-              <ChoiceButton key={value} selected={values.urgency === value} onClick={() => setValue('urgency', value)} className="text-left">
+            {PRIORITY_OPTIONS.map(({ value, hint, dot }) => (
+              <ChoiceButton key={value} selected={values.priority === value} onClick={() => setValue('priority', value)} className="text-left">
                 <span className="flex items-center gap-1.5 text-sm font-semibold">
                   <span className={`size-2 rounded-full ${dot}`} />
-                  {label}
+                  {value}
                 </span>
                 <span className="mt-0.5 block text-xs text-ink-3">{hint}</span>
               </ChoiceButton>
             ))}
           </div>
-          <FieldError message={errorFor('urgency')} />
+          <FieldError message={errorFor('priority')} />
         </section>
 
         <section className="border-t border-line pt-8">
@@ -193,6 +228,37 @@ export default function RequestForm({
             </div>
           </div>
         </section>
+
+        <section className="border-t border-line pt-8">
+          <StepTitle number="4" title="The repair" />
+          <div className="space-y-4">
+            <Input
+              label="Preferred technician (optional)"
+              name="preferredTech"
+              placeholder="e.g. Karim from CoolAir fixed it well last time"
+              maxLength={200}
+              value={values.preferredTech}
+              onChange={(e) => setValue('preferredTech', e.target.value)}
+              error={errorFor('preferredTech')}
+            />
+
+            {/* common-area repairs are always handled by the manager */}
+            {!isCommon && (
+              <div>
+                <p className="mb-2 text-sm font-medium text-ink-2">Who handles the repair quote?</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {HANDLER_OPTIONS.map((option) => (
+                    <ChoiceButton key={option.value} selected={values.handler === option.value} onClick={() => setValue('handler', option.value)} className="text-left">
+                      <span className="block text-sm font-semibold">{option.label}</span>
+                      <span className="mt-0.5 block text-xs text-ink-3">{option.hint}</span>
+                    </ChoiceButton>
+                  ))}
+                </div>
+                <FieldError message={errorFor('handler')} />
+              </div>
+            )}
+          </div>
+        </section>
       </div>
 
       <div className="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -219,7 +285,7 @@ function StepTitle({ number, title }) {
   );
 }
 
-// clickable tile for category and urgency
+// clickable tile for scope, category, priority and handler
 function ChoiceButton({ selected, onClick, className = '', children }) {
   return (
     <button

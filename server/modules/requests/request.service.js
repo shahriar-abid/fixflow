@@ -10,13 +10,17 @@ const { changeStatus } = require('./request.status');
 
 const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
+// a request in one of these is finished, the rest are open
+const CLOSED_STATUSES = [REQUEST_STATUS.CANCELLED, REQUEST_STATUS.REJECTED, REQUEST_STATUS.COMPLETED];
 
 // a request with the names the pages show
 function findRequestForClient(id) {
   return Request.findById(id)
     .populate('building', 'name area address')
     .populate('flat', 'no floor')
-    .populate('resident', 'name email phone')
+    .populate('reportedBy', 'name phone')
+    .populate('vendor', 'name')
+    .populate('technician', 'name')
     .populate('statusHistory.by', 'name role');
 }
 
@@ -33,48 +37,82 @@ async function uploadPhotos(files = []) {
 async function findOwnRequest(user, id) {
   const request = await Request.findById(id);
   if (!request) throw new AppError(404, 'Request not found');
-  if (!request.resident.equals(user._id)) {
+  if (!request.reportedBy.equals(user._id)) {
     throw new AppError(403, 'You can only change your own requests');
   }
   return request;
 }
 
-async function createRequest(user, data, files) {
-  const { category, urgency, title, description } = data;
+async function notifyManager(buildingId, text, requestId) {
+  const building = await Building.findById(buildingId);
+  if (building.manager) {
+    await notify(building.manager, text, requestId);
+  }
+}
 
-  // the request is always for the flat they live in
+async function createRequest(user, data, files) {
+  // the building comes from the flat they live in, for common areas too
   const flat = await Flat.findOne({ occupant: user._id });
   if (!flat) throw new AppError(403, 'Your account is not linked to a flat');
 
-  const photos = await uploadPhotos(files);
-  // 1 -> FX-1001
-  const code = `FX-${1000 + (await nextNumber('request'))}`;
-
-  // first history entry is written here: there is no status to move from yet
-  const request = await Request.create({
-    code,
-    resident: user._id,
+  const fields = {
+    reportedBy: user._id,
     building: flat.building,
-    flat: flat._id,
-    category,
-    urgency,
-    title,
-    description,
-    photos,
-    status: REQUEST_STATUS.SUBMITTED,
-    statusHistory: [{ status: REQUEST_STATUS.SUBMITTED, by: user._id, note: 'Request submitted' }],
-  });
+    scope: data.scope,
+    category: data.category,
+    priority: data.priority,
+    title: data.title,
+    description: data.description,
+    preferredTech: data.preferredTech,
+  };
 
-  const building = await Building.findById(flat.building);
-  if (building.manager) {
-    await notify(building.manager, `New request ${code} from ${user.name} (${flat.no}).`, request._id);
+  if (data.scope === 'flat') {
+    fields.flat = flat._id;
+    // the occupant pays by default, so they may handle the quote themselves
+    fields.handler = data.handler || 'manager';
+    fields.billTo = 'occupant';
+  } else {
+    if (!data.area) {
+      throw new AppError(400, 'Validation failed', [{ field: 'area', message: 'Select an area' }]);
+    }
+    fields.area = data.area;
+    fields.floor = data.floor || null;
+    // common areas are always handled by the manager and paid from the building fund
+    fields.handler = 'manager';
+    fields.billTo = 'fund';
   }
+
+  fields.photos = await uploadPhotos(files);
+  // 1 -> FX-1001
+  fields.code = `FX-${1000 + (await nextNumber('request'))}`;
+  // first history entry is written here: there is no status to move from yet
+  fields.status = REQUEST_STATUS.SUBMITTED;
+  fields.statusHistory = [{ status: REQUEST_STATUS.SUBMITTED, by: user._id, note: 'Request submitted' }];
+
+  const request = await Request.create(fields);
+
+  let text = `New request ${request.code} from ${user.name} (${flat.no}).`;
+  if (request.scope === 'common') {
+    text = `New common-area request ${request.code}: ${request.area}.`;
+  }
+  await notifyManager(request.building, text, request._id);
 
   return findRequestForClient(request._id);
 }
 
+// the resident's own requests plus the open common-area requests of their building
 async function listMyRequests(user, { page, limit }) {
-  const filter = { resident: user._id };
+  let filter = { reportedBy: user._id };
+
+  const flat = await Flat.findOne({ occupant: user._id });
+  if (flat) {
+    filter = {
+      $or: [
+        { reportedBy: user._id },
+        { building: flat.building, scope: 'common', status: { $nin: CLOSED_STATUSES } },
+      ],
+    };
+  }
 
   // one page of requests and the total count, at the same time
   const [requests, total] = await Promise.all([
@@ -83,7 +121,8 @@ async function listMyRequests(user, { page, limit }) {
       .skip((page - 1) * limit)
       .limit(limit)
       .populate('building', 'name')
-      .populate('flat', 'no'),
+      .populate('flat', 'no')
+      .populate('reportedBy', 'name'),
     Request.countDocuments(filter),
   ]);
 
@@ -94,24 +133,37 @@ async function getRequestById(user, id) {
   const request = await findRequestForClient(id);
   if (!request) throw new AppError(404, 'Request not found');
 
-  // residents see only their own
-  if (user.role === 'resident' && !request.resident._id.equals(user._id)) {
-    throw new AppError(403, 'You can only view your own requests');
+  // residents see their own, and the common-area requests of their building
+  if (user.role === 'resident' && !request.reportedBy._id.equals(user._id)) {
+    const flat = await Flat.findOne({ occupant: user._id });
+    const sameBuilding = flat && flat.building.equals(request.building._id);
+    if (request.scope !== 'common' || !sameBuilding) {
+      throw new AppError(403, 'You can only view your own requests');
+    }
   }
   return request;
 }
 
-// data: category, urgency, title, description, removePhotos (publicIds)
+// Submitted: plain edit. Rejected: edit and resend, the status goes back to Submitted.
+// Returns { request, resent }.
 async function updateRequest(user, id, data, files = []) {
   const request = await findOwnRequest(user, id);
 
-  if (request.status !== REQUEST_STATUS.SUBMITTED) {
-    throw new AppError(409, `You can only edit a request while it is ${REQUEST_STATUS.SUBMITTED}`);
+  const isRejected = request.status === REQUEST_STATUS.REJECTED;
+  if (request.status !== REQUEST_STATUS.SUBMITTED && !isRejected) {
+    throw new AppError(409, `You can only edit a request while it is ${REQUEST_STATUS.SUBMITTED} or ${REQUEST_STATUS.REJECTED}`);
   }
 
   // only the fields that were sent
-  for (const field of ['category', 'urgency', 'title', 'description']) {
+  for (const field of ['category', 'priority', 'title', 'description', 'preferredTech']) {
     if (data[field] !== undefined) request[field] = data[field];
+  }
+  if (request.scope === 'flat' && data.handler) {
+    request.handler = data.handler;
+  }
+  if (request.scope === 'common') {
+    if (data.area) request.area = data.area;
+    if (data.floor !== undefined) request.floor = data.floor || null;
   }
 
   const removeIds = data.removePhotos || [];
@@ -126,14 +178,20 @@ async function updateRequest(user, id, data, files = []) {
   const newPhotos = await uploadPhotos(files);
   request.photos = [...keptPhotos, ...newPhotos];
 
-  await request.save();
+  if (isRejected) {
+    // changeStatus saves the request with the edits
+    await changeStatus(request, REQUEST_STATUS.SUBMITTED, user._id, 'Edited and resent');
+    await notifyManager(request.building, `Request ${request.code} was edited and resent by ${user.name}.`, request._id);
+  } else {
+    await request.save();
+  }
 
   // after the save; if Cloudinary fails the request is still correct
   for (const photo of removedPhotos) {
     deleteFromCloudinary(photo.publicId).catch((err) => console.error('Cloudinary delete failed:', err.message));
   }
 
-  return findRequestForClient(request._id);
+  return { request: await findRequestForClient(request._id), resent: isRejected };
 }
 
 async function cancelRequest(user, id, reason) {
@@ -146,6 +204,7 @@ async function cancelRequest(user, id, reason) {
 
   request.cancelReason = reason;
   await changeStatus(request, REQUEST_STATUS.CANCELLED, user._id, reason);
+  await notifyManager(request.building, `Request ${request.code} was cancelled by ${user.name}.`, request._id);
 
   return findRequestForClient(request._id);
 }

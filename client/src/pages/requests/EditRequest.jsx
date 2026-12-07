@@ -3,17 +3,18 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Info } from 'lucide-react';
 
+import { useAuth } from '../../context/AuthContext';
 import { getRequest, updateRequest } from '../../api/requests';
 import { toFieldErrors } from '../../lib/errors';
 import { REQUEST_STATUS } from '../../constants';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
-import StatusBadge from '../../components/StatusBadge';
 import RequestForm from './RequestForm';
 
 export default function EditRequest() {
   const { id } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [request, setRequest] = useState(null);
@@ -41,12 +42,16 @@ export default function EditRequest() {
     );
   }
 
-  // the server refuses too (409)
-  if (request.status !== REQUEST_STATUS.SUBMITTED) {
+  const isMine = request.reportedBy._id === user._id;
+  const isRejected = request.status === REQUEST_STATUS.REJECTED;
+  const canEdit = isMine && (request.status === REQUEST_STATUS.SUBMITTED || isRejected);
+
+  // the server refuses too (403 or 409)
+  if (!canEdit) {
     return (
       <EmptyState
-        title="This request can no longer be edited"
-        text={`It is ${request.status}. Requests can only be edited while they are ${REQUEST_STATUS.SUBMITTED}.`}
+        title="This request cannot be edited"
+        text={`Only your own requests can be edited, and only while they are ${REQUEST_STATUS.SUBMITTED} or ${REQUEST_STATUS.REJECTED}.`}
         action={<Button variant="secondary" onClick={() => navigate(`/resident/requests/${id}`)}>View request</Button>}
       />
     );
@@ -54,10 +59,9 @@ export default function EditRequest() {
 
   async function handleSubmit({ values, newFiles, removedPhotoIds }) {
     const formData = new FormData();
-    formData.append('category', values.category);
-    formData.append('urgency', values.urgency);
-    formData.append('title', values.title);
-    formData.append('description', values.description);
+    for (const name of Object.keys(values)) {
+      formData.append(name, values[name]);
+    }
     newFiles.forEach((file) => formData.append('photos', file));
     removedPhotoIds.forEach((publicId) => formData.append('removePhotos', publicId));
 
@@ -83,34 +87,40 @@ export default function EditRequest() {
 
       <div className="mb-6 mt-3">
         <p className="font-mono text-xs text-ink-3">{request.code}</p>
-        <h1 className="text-2xl font-bold">Edit Request</h1>
-        <p className="mt-1 text-sm text-ink-3">Update the details before your manager reviews it.</p>
+        <h1 className="text-2xl font-bold">{isRejected ? 'Edit and resend' : 'Edit Request'}</h1>
       </div>
 
       <div className="mb-6 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary-soft p-4 text-sm">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" />
-        <p>
-          You can edit this request only while it is <StatusBadge status={REQUEST_STATUS.SUBMITTED} />. Once the
-          manager starts reviewing it, editing is locked.
-        </p>
+        {isRejected ? (
+          <p>
+            The manager rejected this request: <span className="font-semibold">{request.rejectReason}</span> Fix it
+            here and it goes back to the manager with the same code.
+          </p>
+        ) : (
+          <p>You can edit this request until the manager approves or rejects it.</p>
+        )}
       </div>
 
       <div className="max-w-3xl">
         <RequestForm
-          location={{
-            buildingName: request.building.name,
-            flatLabel: `Flat ${request.flat.no} · floor ${request.flat.floor}`,
-          }}
+          flatLabel={request.flat ? `${request.building.name} · Flat ${request.flat.no}` : ''}
           initialValues={{
+            scope: request.scope,
+            area: request.area || '',
+            floor: request.floor || '',
             category: request.category,
-            urgency: request.urgency,
+            priority: request.priority,
             title: request.title,
             description: request.description,
+            preferredTech: request.preferredTech || '',
+            handler: request.handler,
           }}
+          scopeLocked
           existingPhotos={request.photos}
           errors={errors}
           submitting={saving}
-          submitLabel="Save changes"
+          submitLabel={isRejected ? 'Save and resend' : 'Save changes'}
           onSubmit={handleSubmit}
           onCancel={() => navigate(`/resident/requests/${id}`)}
         />

@@ -24,8 +24,9 @@ async function getOne(req, res) {
 
 // PATCH /api/requests/:id  (JSON, or multipart when adding photos)
 async function update(req, res) {
-  const request = await requestService.updateRequest(req.user, req.params.id, req.body, req.files);
-  res.json({ success: true, data: request, message: 'Request updated' });
+  const { request, resent } = await requestService.updateRequest(req.user, req.params.id, req.body, req.files);
+  const message = resent ? 'Request resent' : 'Request updated';
+  res.json({ success: true, data: request, message });
 }
 
 // PATCH /api/requests/:id/cancel  body: { reason }

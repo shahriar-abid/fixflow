@@ -10,7 +10,17 @@ import EmptyState from '../../components/EmptyState';
 import RequestForm from './RequestForm';
 import RequestSubmitted from './RequestSubmitted';
 
-const EMPTY_FORM = { category: '', urgency: '', title: '', description: '' };
+const EMPTY_FORM = {
+  scope: 'flat',
+  area: '',
+  floor: '',
+  category: '',
+  priority: '',
+  title: '',
+  description: '',
+  preferredTech: '',
+  handler: 'manager',
+};
 
 export default function NewRequest() {
   const { user } = useAuth();
@@ -28,18 +38,12 @@ export default function NewRequest() {
     return <RequestSubmitted request={created} onSubmitAnother={() => setCreated(null)} />;
   }
 
-  const location = {
-    buildingName: user.flat.building.name,
-    flatLabel: `Flat ${user.flat.no} · floor ${user.flat.floor}`,
-  };
-
   async function handleSubmit({ values, newFiles }) {
     // photos are files, so FormData instead of JSON
     const formData = new FormData();
-    formData.append('category', values.category);
-    formData.append('urgency', values.urgency);
-    formData.append('title', values.title);
-    formData.append('description', values.description);
+    for (const name of Object.keys(values)) {
+      formData.append(name, values[name]);
+    }
     newFiles.forEach((file) => formData.append('photos', file));
 
     setErrors({});
@@ -59,15 +63,15 @@ export default function NewRequest() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">New Maintenance Request</h1>
+        <h1 className="text-2xl font-bold">Report an issue</h1>
         <p className="mt-1 text-sm text-ink-3">
-          Tell us what's wrong. Your building manager will review it and assign a technician.
+          In your flat or in a common area of {user.flat.building.name}. Your building manager will review it.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <RequestForm
-          location={location}
+          flatLabel={`${user.flat.building.name} · Flat ${user.flat.no}`}
           initialValues={EMPTY_FORM}
           errors={errors}
           submitting={submitting}

@@ -3,8 +3,8 @@ import { Check, ChevronRight, Plus } from 'lucide-react';
 
 import Button from '../../components/Button';
 import StatusBadge from '../../components/StatusBadge';
-import { UrgencyLabel } from './RequestBits';
-import { categoryLabel } from './requestOptions';
+import { PriorityLabel } from './RequestBits';
+import { placeLabel } from './requestOptions';
 
 // shown by NewRequest right after saving
 export default function RequestSubmitted({ request, onSubmitAnother }) {
@@ -13,9 +13,9 @@ export default function RequestSubmitted({ request, onSubmitAnother }) {
   const rows = [
     ['Request ID', <span className="font-mono font-semibold">{request.code}</span>],
     ['Issue', request.title],
-    ['Location', `${request.building.name} · Flat ${request.flat.no}`],
-    ['Category', categoryLabel(request.category)],
-    ['Urgency', <UrgencyLabel urgency={request.urgency} />],
+    ['Location', `${request.building.name} · ${placeLabel(request)}`],
+    ['Category', request.category],
+    ['Priority', <PriorityLabel priority={request.priority} />],
     ['Status', <StatusBadge status={request.status} />],
   ];
 

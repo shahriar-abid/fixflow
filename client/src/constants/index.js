@@ -21,6 +21,15 @@ export const CATEGORIES = ['Plumbing', 'Electrical', 'HVAC', 'Appliance', 'Lift'
 export const PRIORITIES = ['Low', 'Medium', 'High', 'Emergency'];
 export const COMMON_AREAS = ['Lift', 'Generator', 'Stairs', 'Roof', 'Lobby', 'Parking', 'Gate', 'Water tank', 'Other'];
 
+// a request is about the reporter's flat or a common area of the building
+export const REQUEST_SCOPES = ['flat', 'common'];
+// who negotiates the quote: the person who pays, or the manager
+export const HANDLERS = ['payer', 'manager'];
+// who pays for the repair
+export const BILL_TO = ['occupant', 'owner', 'fund'];
+// a resident's request to move a visit
+export const RESCHEDULE_STATUSES = ['Pending', 'Accepted', 'Changed'];
+
 export const ASSET_TYPES = ['AC', 'Lift', 'Generator', 'Pump', 'Fire safety', 'CCTV', 'Water heater', 'Appliance', 'Other'];
 export const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired'];
 export const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];

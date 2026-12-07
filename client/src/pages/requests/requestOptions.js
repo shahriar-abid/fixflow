@@ -3,30 +3,49 @@ import { CATEGORIES, PRIORITIES } from '../../constants';
 
 // labels, icons and colours for the values in src/constants
 
-const CATEGORY_INFO = {
-  Plumbing: { label: 'Plumbing', icon: Droplet },
-  Electrical: { label: 'Electrical', icon: Zap },
-  HVAC: { label: 'HVAC', icon: Wind },
-  Appliance: { label: 'Appliance', icon: Refrigerator },
-  Lift: { label: 'Lift', icon: ArrowUpDown },
-  Structural: { label: 'Structural', icon: Building2 },
-  Other: { label: 'Other', icon: Ellipsis },
+const CATEGORY_ICON = {
+  Plumbing: Droplet,
+  Electrical: Zap,
+  HVAC: Wind,
+  Appliance: Refrigerator,
+  Lift: ArrowUpDown,
+  Structural: Building2,
+  Other: Ellipsis,
 };
 
-const URGENCY_INFO = {
-  Low: { label: 'Low', hint: 'Can wait a week', dot: 'bg-slate-400' },
-  Medium: { label: 'Medium', hint: 'Within 2-3 days', dot: 'bg-orange-400' },
-  High: { label: 'High', hint: 'Within 24 hours', dot: 'bg-orange-600' },
-  Emergency: { label: 'Emergency', hint: 'Safety risk, now', dot: 'bg-danger' },
+const PRIORITY_INFO = {
+  Low: { hint: 'Can wait a week', dot: 'bg-slate-400' },
+  Medium: { hint: 'Within 2-3 days', dot: 'bg-orange-400' },
+  High: { hint: 'Within 24 hours', dot: 'bg-orange-600' },
+  Emergency: { hint: 'Safety risk, now', dot: 'bg-danger' },
 };
 
-// [{ value, label, icon }] in the constants' order
-export const CATEGORY_OPTIONS = CATEGORIES.map((value) => ({ value, ...CATEGORY_INFO[value] }));
-export const URGENCY_OPTIONS = PRIORITIES.map((value) => ({ value, ...URGENCY_INFO[value] }));
+export const CATEGORY_OPTIONS = CATEGORIES.map((value) => ({ value, icon: CATEGORY_ICON[value] }));
+export const PRIORITY_OPTIONS = PRIORITIES.map((value) => ({ value, hint: PRIORITY_INFO[value].hint, dot: PRIORITY_INFO[value].dot }));
 
-export const categoryLabel = (value) => CATEGORY_INFO[value]?.label || value;
-export const categoryIcon = (value) => CATEGORY_INFO[value]?.icon || Ellipsis;
-export const urgencyInfo = (value) => URGENCY_INFO[value] || { label: value, dot: 'bg-slate-400' };
+export const categoryIcon = (value) => CATEGORY_ICON[value] || Ellipsis;
+export const priorityDot = (value) => (PRIORITY_INFO[value] ? PRIORITY_INFO[value].dot : 'bg-slate-400');
+
+export const SCOPE_OPTIONS = [
+  { value: 'flat', label: 'In my flat' },
+  { value: 'common', label: 'Common area' },
+];
+
+// who negotiates the quote for an in-flat repair
+export const HANDLER_OPTIONS = [
+  { value: 'manager', label: 'Let the manager handle it', hint: 'The manager deals with the vendor and the quote' },
+  { value: 'payer', label: "I'll handle it", hint: 'You accept, reject or counter the quote yourself' },
+];
+
+export const handlerLabel = (value) => (value === 'payer' ? 'The resident' : 'The manager');
+
+// "Flat 5B"  or  "Common area: Lift, floor 4"
+export function placeLabel(request) {
+  if (request.scope === 'common') {
+    return request.floor ? `Common area: ${request.area}, floor ${request.floor}` : `Common area: ${request.area}`;
+  }
+  return `Flat ${request.flat.no}`;
+}
 
 // "Other" lets the resident type a reason
 export const CANCEL_REASONS = [

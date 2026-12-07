@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MapPin, Pencil, Trash2 } from 'lucide-react';
 
+import { useAuth } from '../../context/AuthContext';
 import { getRequest } from '../../api/requests';
 import { formatDateTime } from '../../lib/format';
 import { REQUEST_STATUS } from '../../constants';
@@ -10,11 +11,12 @@ import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import CancelRequestModal from './CancelRequestModal';
-import { CategoryIcon, UrgencyLabel } from './RequestBits';
-import { categoryLabel } from './requestOptions';
+import { CategoryIcon, PriorityLabel } from './RequestBits';
+import { handlerLabel, placeLabel } from './requestOptions';
 
 export default function RequestDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [request, setRequest] = useState(null);
@@ -42,8 +44,10 @@ export default function RequestDetail() {
     );
   }
 
-  // edit and cancel only before the manager reviews it
-  const canChange = request.status === REQUEST_STATUS.SUBMITTED;
+  // a common-area request can be someone else's: then it is read-only
+  const isMine = request.reportedBy._id === user._id;
+  const canChange = isMine && request.status === REQUEST_STATUS.SUBMITTED;
+  const canResend = isMine && request.status === REQUEST_STATUS.REJECTED;
 
   return (
     <div>
@@ -62,22 +66,25 @@ export default function RequestDetail() {
           </div>
 
           <dl className="mt-6 grid gap-5 border-b border-line pb-6 text-sm sm:grid-cols-2">
+            <Detail label="Where">
+              <span className="flex items-center gap-2">
+                <MapPin className="size-4 text-ink-3" />
+                {request.building.name} · {placeLabel(request)}
+              </span>
+            </Detail>
+            <Detail label="Reported by">{isMine ? 'You' : request.reportedBy.name}</Detail>
             <Detail label="Category">
               <span className="flex items-center gap-2">
                 <CategoryIcon category={request.category} />
-                {categoryLabel(request.category)}
+                {request.category}
               </span>
             </Detail>
-            <Detail label="Urgency">
-              <UrgencyLabel urgency={request.urgency} />
+            <Detail label="Priority">
+              <PriorityLabel priority={request.priority} />
             </Detail>
-            <Detail label="Building / Flat">
-              <span className="flex items-center gap-2">
-                <MapPin className="size-4 text-ink-3" />
-                {request.building.name} · Flat {request.flat.no}
-              </span>
-            </Detail>
+            <Detail label="Quote handled by">{handlerLabel(request.handler)}</Detail>
             <Detail label="Submitted">{formatDateTime(request.createdAt)}</Detail>
+            {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}
           </dl>
 
           <h2 className="mt-6 text-sm font-semibold">Description</h2>
@@ -98,13 +105,11 @@ export default function RequestDetail() {
           )}
         </section>
 
-        <aside className="space-y-4">
-          {canChange ? (
-            <div className="rounded-xl border border-line bg-surface p-5">
+        <aside className="rounded-xl border border-line bg-surface p-5 lg:self-start">
+          {canChange && (
+            <>
               <h2 className="font-semibold">Actions</h2>
-              <p className="mt-1 text-sm text-ink-3">
-                This request hasn't been reviewed yet, so you can still change it.
-              </p>
+              <p className="mt-1 text-sm text-ink-3">The manager has not reviewed this yet, so you can still change it.</p>
               <div className="mt-4 space-y-2">
                 <Button variant="secondary" className="w-full" onClick={() => navigate(`/resident/requests/${id}/edit`)}>
                   <Pencil className="size-4" /> Edit request
@@ -113,19 +118,35 @@ export default function RequestDetail() {
                   <Trash2 className="size-4" /> Cancel request
                 </Button>
               </div>
-            </div>
-          ) : request.status === REQUEST_STATUS.CANCELLED ? (
-            <div className="rounded-xl border border-line bg-surface p-5">
+            </>
+          )}
+
+          {request.status === REQUEST_STATUS.REJECTED && (
+            <>
+              <h2 className="font-semibold text-danger">Rejected</h2>
+              <p className="mt-1 text-sm text-ink-2">{request.rejectReason}</p>
+              {canResend && (
+                <Button className="mt-4 w-full" onClick={() => navigate(`/resident/requests/${id}/edit`)}>
+                  <Pencil className="size-4" /> Edit and resend
+                </Button>
+              )}
+            </>
+          )}
+
+          {request.status === REQUEST_STATUS.CANCELLED && (
+            <>
               <h2 className="font-semibold">Cancelled</h2>
               <p className="mt-1 text-sm text-ink-3">Reason: {request.cancelReason}</p>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-line bg-surface p-5">
-              <h2 className="font-semibold">Being handled</h2>
-              <p className="mt-1 text-sm text-ink-3">
-                Your manager has started on this request, so it can no longer be edited or cancelled.
-              </p>
-            </div>
+            </>
+          )}
+
+          {!canChange && request.status !== REQUEST_STATUS.REJECTED && request.status !== REQUEST_STATUS.CANCELLED && (
+            <>
+              <h2 className="font-semibold">{request.status}</h2>
+              <p className="mt-1 text-sm text-ink-3">This request can no longer be edited or cancelled.</p>
+              {request.vendor && <p className="mt-3 text-sm">Vendor: {request.vendor.name}</p>}
+              {request.technician && <p className="text-sm">Technician: {request.technician.name}</p>}
+            </>
           )}
         </aside>
       </div>
