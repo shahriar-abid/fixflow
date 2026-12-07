@@ -90,7 +90,21 @@ async function approveRequest(manager, id, data) {
   return populateRequest(Request.findById(request._id));
 }
 
+async function rejectRequest(manager, id, reason) {
+  const request = await findBuildingRequest(manager, id);
+  if (request.status !== REQUEST_STATUS.SUBMITTED) {
+    throw new AppError(409, `Only a ${REQUEST_STATUS.SUBMITTED} request can be rejected`);
+  }
+
+  request.rejectReason = reason;
+  await changeStatus(request, REQUEST_STATUS.REJECTED, manager._id, reason);
+  await notify(request.reportedBy, `${request.code}: your request was rejected. Reason: ${reason}`, request._id);
+
+  return populateRequest(Request.findById(request._id));
+}
+
 module.exports = {
   listForManager,
   approveRequest,
+  rejectRequest,
 };

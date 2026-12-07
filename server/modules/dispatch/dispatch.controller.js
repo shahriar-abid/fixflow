@@ -14,4 +14,10 @@ async function approve(req, res) {
   res.json({ success: true, data: request, message: 'Request approved' });
 }
 
-module.exports = { listForManager, approve };
+// PATCH /api/dispatch/requests/:id/reject  body: { reason }
+async function reject(req, res) {
+  const request = await dispatchService.rejectRequest(req.user, req.params.id, req.body.reason);
+  res.json({ success: true, data: request, message: 'Request rejected' });
+}
+
+module.exports = { listForManager, approve, reject };
