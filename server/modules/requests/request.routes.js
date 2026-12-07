@@ -13,8 +13,6 @@ const ctrl = require('./request.controller');
 const idRule = [param('id').isMongoId().withMessage('Invalid request id')];
 
 const createRules = [
-  body('property').isMongoId().withMessage('Select a property'),
-  body('unit').isMongoId().withMessage('Select a unit'),
   body('category').isIn(CATEGORIES).withMessage('Select a category'),
   body('urgency').isIn(PRIORITIES).withMessage('Select an urgency'),
   body('title').trim().notEmpty().withMessage('Title is required')

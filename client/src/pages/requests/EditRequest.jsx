@@ -98,10 +98,8 @@ export default function EditRequest() {
       <div className="max-w-3xl">
         <RequestForm
           location={{
-            propertyId: request.property._id,
-            propertyName: request.property.name,
-            unitId: request.unit._id,
-            unitLabel: `Unit ${request.unit.unitNo} · floor ${request.unit.floor}`,
+            buildingName: request.building.name,
+            flatLabel: `Flat ${request.flat.no} · floor ${request.flat.floor}`,
           }}
           initialValues={{
             category: request.category,

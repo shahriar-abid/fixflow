@@ -13,7 +13,7 @@ export default function RequestSubmitted({ request, onSubmitAnother }) {
   const rows = [
     ['Request ID', <span className="font-mono font-semibold">{request.code}</span>],
     ['Issue', request.title],
-    ['Location', `${request.property.name} · Unit ${request.unit.unitNo}`],
+    ['Location', `${request.building.name} · Flat ${request.flat.no}`],
     ['Category', categoryLabel(request.category)],
     ['Urgency', <UrgencyLabel urgency={request.urgency} />],
     ['Status', <StatusBadge status={request.status} />],
@@ -26,7 +26,7 @@ export default function RequestSubmitted({ request, onSubmitAnother }) {
       </div>
       <h1 className="text-xl font-bold">Request submitted</h1>
       <p className="mt-2 text-sm text-ink-3">
-        Your property manager can see it now. You'll get an update when it is approved.
+        Your building manager can see it now. You'll get an update when it is approved.
       </p>
 
       <dl className="mt-6 divide-y divide-line rounded-lg border border-line text-left text-sm">

@@ -88,7 +88,7 @@ export default function MyRequests() {
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{r.title}</p>
                       <p className="text-xs text-ink-3">
-                        {categoryLabel(r.category)} · Unit {r.unit?.unitNo}
+                        {categoryLabel(r.category)} · Flat {r.flat?.no}
                       </p>
                     </div>
                   </div>
@@ -130,7 +130,7 @@ export default function MyRequests() {
                           {r.title}
                         </Link>
                         <p className="text-xs text-ink-3">
-                          <span className="font-mono">{r.code}</span> · {r.property?.name}, Unit {r.unit?.unitNo}
+                          <span className="font-mono">{r.code}</span> · {r.building?.name}, Flat {r.flat?.no}
                         </p>
                       </div>
                     </div>

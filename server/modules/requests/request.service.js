@@ -2,7 +2,7 @@ const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS } = require('../../shared/constants');
 const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
-const Unit = require('../properties/unit.model');
+const Flat = require('../buildings/flat.model');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
 
@@ -12,8 +12,8 @@ const PHOTO_FOLDER = 'fixflow/requests';
 // a request with the names the pages show
 function findRequestForClient(id) {
   return Request.findById(id)
-    .populate('property', 'name area address')
-    .populate('unit', 'unitNo floor')
+    .populate('building', 'name area address')
+    .populate('flat', 'no floor')
     .populate('resident', 'name email phone')
     .populate('statusHistory.by', 'name role');
 }
@@ -38,17 +38,11 @@ async function findOwnRequest(user, id) {
 }
 
 async function createRequest(user, data, files) {
-  const { property, unit, category, urgency, title, description } = data;
+  const { category, urgency, title, description } = data;
 
-  // only for the flat they live in
-  if (!user.unit) throw new AppError(403, 'Your account is not linked to a unit');
-  if (String(unit) !== String(user.unit)) {
-    throw new AppError(403, 'You can only submit requests for your own unit');
-  }
-  const unitDoc = await Unit.findById(user.unit);
-  if (String(property) !== String(unitDoc.property)) {
-    throw new AppError(403, 'Your unit is not in the selected property');
-  }
+  // the request is always for the flat they live in
+  const flat = await Flat.findOne({ occupant: user._id });
+  if (!flat) throw new AppError(403, 'Your account is not linked to a flat');
 
   const photos = await uploadPhotos(files);
   // 1 -> FX-1001
@@ -58,8 +52,8 @@ async function createRequest(user, data, files) {
   const request = await Request.create({
     code,
     resident: user._id,
-    property,
-    unit,
+    building: flat.building,
+    flat: flat._id,
     category,
     urgency,
     title,
@@ -81,8 +75,8 @@ async function listMyRequests(user, { page, limit }) {
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .populate('property', 'name')
-      .populate('unit', 'unitNo'),
+      .populate('building', 'name')
+      .populate('flat', 'no'),
     Request.countDocuments(filter),
   ]);
 

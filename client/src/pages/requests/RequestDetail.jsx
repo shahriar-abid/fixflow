@@ -71,10 +71,10 @@ export default function RequestDetail() {
             <Detail label="Urgency">
               <UrgencyLabel urgency={request.urgency} />
             </Detail>
-            <Detail label="Property / Unit">
+            <Detail label="Building / Flat">
               <span className="flex items-center gap-2">
                 <MapPin className="size-4 text-ink-3" />
-                {request.property.name} · Unit {request.unit.unitNo}
+                {request.building.name} · Flat {request.flat.no}
               </span>
             </Detail>
             <Detail label="Submitted">{formatDateTime(request.createdAt)}</Detail>

@@ -4,7 +4,6 @@ import { Upload, X } from 'lucide-react';
 
 import Button from '../../components/Button';
 import Input from '../../components/Input';
-import Select from '../../components/Select';
 import Textarea from '../../components/Textarea';
 import { CATEGORY_OPTIONS, URGENCY_OPTIONS } from './requestOptions';
 
@@ -86,20 +85,8 @@ export default function RequestForm({
         <section>
           <StepTitle number="1" title="Where is the problem?" />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select
-              label="Property"
-              name="property"
-              value={location.propertyId}
-              options={[{ value: location.propertyId, label: location.propertyName }]}
-              disabled
-            />
-            <Select
-              label="Unit"
-              name="unit"
-              value={location.unitId}
-              options={[{ value: location.unitId, label: location.unitLabel }]}
-              disabled
-            />
+            <Input label="Building" name="building" value={location.buildingName} disabled />
+            <Input label="Flat" name="flat" value={location.flatLabel} disabled />
           </div>
         </section>
 

@@ -20,8 +20,8 @@ export default function NewRequest() {
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState(null); // the saved request
 
-  if (!user.unit) {
-    return <EmptyState title="No unit linked" text="Your account is not linked to a flat, so you cannot submit requests." />;
+  if (!user.flat) {
+    return <EmptyState title="No flat linked" text="Your account is not linked to a flat, so you cannot submit requests." />;
   }
 
   if (created) {
@@ -29,17 +29,13 @@ export default function NewRequest() {
   }
 
   const location = {
-    propertyId: user.unit.property._id,
-    propertyName: user.unit.property.name,
-    unitId: user.unit._id,
-    unitLabel: `Unit ${user.unit.unitNo} · floor ${user.unit.floor}`,
+    buildingName: user.flat.building.name,
+    flatLabel: `Flat ${user.flat.no} · floor ${user.flat.floor}`,
   };
 
   async function handleSubmit({ values, newFiles }) {
     // photos are files, so FormData instead of JSON
     const formData = new FormData();
-    formData.append('property', location.propertyId);
-    formData.append('unit', location.unitId);
     formData.append('category', values.category);
     formData.append('urgency', values.urgency);
     formData.append('title', values.title);
@@ -65,7 +61,7 @@ export default function NewRequest() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold">New Maintenance Request</h1>
         <p className="mt-1 text-sm text-ink-3">
-          Tell us what's wrong. Your property manager will review it and assign a technician.
+          Tell us what's wrong. Your building manager will review it and assign a technician.
         </p>
       </div>
 

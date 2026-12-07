@@ -10,8 +10,8 @@ const requestSchema = new mongoose.Schema(
     code: { type: String, required: true, unique: true },
 
     resident: { type: ObjectId, ref: 'User', required: true },
-    property: { type: ObjectId, ref: 'Property', required: true },
-    unit: { type: ObjectId, ref: 'Unit', required: true },
+    building: { type: ObjectId, ref: 'Building', required: true },
+    flat: { type: ObjectId, ref: 'Flat', required: true },
 
     category: { type: String, enum: CATEGORIES, required: true },
     urgency: { type: String, enum: PRIORITIES, required: true },
