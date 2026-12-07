@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
 import { HOME_PATH } from '../../constants';
+import { toFieldErrors } from '../../lib/errors';
 import AuthCard from './AuthCard';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
@@ -13,7 +14,7 @@ export default function Login() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({}); // { email: 'message', ... }
+  const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
@@ -29,10 +30,7 @@ export default function Login() {
       toast.success(`Welcome back, ${user.name}`);
       navigate(HOME_PATH[user.role]);
     } catch (err) {
-      // err is the server's body: { message, errors: [{ field, message }] }
-      const fieldErrors = {};
-      (err.errors || []).forEach((e) => (fieldErrors[e.field] = e.message));
-      setErrors(fieldErrors);
+      setErrors(toFieldErrors(err));
       toast.error(err.message);
     } finally {
       setSubmitting(false);
@@ -48,11 +46,8 @@ export default function Login() {
           Log in
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        New resident?{' '}
-        <Link to="/signup" className="font-semibold text-primary hover:underline">
-          Create an account
-        </Link>
+      <p className="mt-6 text-center text-sm text-ink-3">
+        No account? Ask your building manager to create one.
       </p>
     </AuthCard>
   );

@@ -11,17 +11,17 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ROLES, default: 'resident' },
     isActive: { type: Boolean, default: true },
 
-    // Residents only: the flat they live in
+    // residents: the flat they live in
     unit: { type: mongoose.Schema.Types.ObjectId, ref: 'Unit' },
 
-    // Technicians only
+    // technicians
     skills: [{ type: String, enum: SKILLS }],
     isAvailable: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
 
-// Hash the password whenever it is set or changed
+// hash the password when it is set or changed
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);

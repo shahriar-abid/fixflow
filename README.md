@@ -27,7 +27,7 @@ technicians fix them, and everyone can follow the progress until the issue is re
 
 ## Tech stack
 
-- **Frontend (`client/`):** React, Vite, Tailwind CSS, shadcn/ui, React Router, Axios
+- **Frontend (`client/`):** React, Vite, Tailwind CSS, React Router, Axios
 - **Backend (`server/`):** Node.js, Express, Mongoose, JWT authentication, bcrypt, express-validator
 - **Database:** MongoDB Atlas
 - **Photo storage:** Cloudinary
@@ -88,8 +88,8 @@ server/
 client/src/
   App.jsx           all page routes are registered here
   api/              one file per module; pages call these, never axios directly
-  context/          AuthContext: user, login, signup, logout
-  components/       shared UI: Button, Input, Select, Modal, Loader, EmptyState, StatusBadge
+  context/          AuthContext: user, login, logout
+  components/       shared UI: Button, Input, Select, Textarea, Modal, Card, Loader, EmptyState, StatusBadge
   layouts/          DashboardLayout: navbar + menu per role
   pages/            one folder per feature
 postman/            Postman collections for testing the API
