@@ -76,7 +76,15 @@ async function seed() {
     await flats[i].save();
   }
 
-  console.log(`Seeded: ${buildings.length} buildings, ${flatCount} flats, ${1 + buildings.length + residentNames.length} users`);
+  // one account for each of the other roles
+  const owner = await User.create({ name: 'Nusrat Jahan', email: 'owner1@fixflow.test', password: PASSWORD, role: 'owner' });
+  flats[5].owner = owner._id;
+  await flats[5].save();
+
+  const vendor = await User.create({ name: 'CoolAir Solutions', email: 'vendor1@fixflow.test', password: PASSWORD, role: 'vendor', services: ['HVAC', 'Appliance'] });
+  await User.create({ name: 'Karim Hossain', email: 'tech1@fixflow.test', password: PASSWORD, role: 'technician', vendor: vendor._id, skills: ['AC repair', 'Gas refill'] });
+
+  console.log(`Seeded: ${buildings.length} buildings, ${flatCount} flats, ${4 + buildings.length + residentNames.length} users`);
   console.log(`All test accounts use the password: ${PASSWORD}`);
   await mongoose.disconnect();
 }

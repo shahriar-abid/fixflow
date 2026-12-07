@@ -66,6 +66,16 @@ export default function App() {
         <Route index element={<RoleHome />} />
       </Route>
 
+      {/* Owner pages */}
+      <Route path="/owner" element={roleLayout('owner')}>
+        <Route index element={<RoleHome />} />
+      </Route>
+
+      {/* Vendor pages */}
+      <Route path="/vendor" element={roleLayout('vendor')}>
+        <Route index element={<RoleHome />} />
+      </Route>
+
       {/* Technician pages */}
       <Route path="/technician" element={roleLayout('technician')}>
         <Route index element={<RoleHome />} />

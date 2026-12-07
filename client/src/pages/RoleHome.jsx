@@ -7,16 +7,7 @@ export default function RoleHome() {
   return (
     <div className="rounded-xl border border-line bg-surface p-6">
       <h1 className="text-xl font-bold">Welcome, {user.name}</h1>
-      <p className="mt-1 text-sm capitalize text-ink-3">Signed in as {user.role}</p>
-
-      {user.flat && (
-        <p className="mt-4 text-sm text-ink-2">
-          Your home: <span className="font-semibold">{user.flat.building.name}</span>, flat{' '}
-          <span className="font-semibold">{user.flat.no}</span>
-        </p>
-      )}
-
-      <p className="mt-4 text-sm text-ink-3">Your dashboard will appear here as features are added.</p>
+      <p className="mt-1 text-sm text-ink-3">You are signed in as {user.role}.</p>
     </div>
   );
 }

@@ -27,8 +27,10 @@ export const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 
 // where each role lands after login
 export const HOME_PATH = {
-  resident: '/resident',
-  manager: '/manager',
-  technician: '/technician',
   admin: '/admin',
+  manager: '/manager',
+  resident: '/resident',
+  owner: '/owner',
+  vendor: '/vendor',
+  technician: '/technician',
 };

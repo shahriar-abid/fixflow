@@ -11,15 +11,27 @@ const NAV_LINKS = {
     { to: '/resident', label: 'Home' },
     { to: '/resident/requests', label: 'My Requests' },
     { to: '/resident/requests/new', label: 'New Request' },
-  ],
-  manager: [
-    { to: '/manager', label: 'Home' },
-  ],
-  technician: [
-    { to: '/technician', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
   ],
   admin: [
     { to: '/admin', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
+  ],
+  manager: [
+    { to: '/manager', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
+  ],
+  owner: [
+    { to: '/owner', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
+  ],
+  vendor: [
+    { to: '/vendor', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
+  ],
+  technician: [
+    { to: '/technician', label: 'Home' },
+    { to: '/profile', label: 'Profile' },
   ],
 };
 
