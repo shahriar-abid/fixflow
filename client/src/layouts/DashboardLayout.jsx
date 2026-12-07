@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
+import NotificationBell from '../components/NotificationBell';
 
 // menu links per role
 const NAV_LINKS = {
@@ -54,26 +55,30 @@ export default function DashboardLayout() {
             </nav>
           </div>
 
-          <div className="hidden items-center gap-4 md:flex">
-            <NavLink to="/profile" className="text-right hover:underline">
-              <p className="text-sm font-semibold leading-tight">{user.name}</p>
-              <p className="text-xs capitalize text-ink-3">{user.role}</p>
-            </NavLink>
-            <Button variant="secondary" size="sm" onClick={handleLogout}>
-              Log out
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+
+            <div className="hidden items-center gap-4 md:flex">
+              <NavLink to="/profile" className="text-right hover:underline">
+                <p className="text-sm font-semibold leading-tight">{user.name}</p>
+                <p className="text-xs capitalize text-ink-3">{user.role}</p>
+              </NavLink>
+              <Button variant="secondary" size="sm" onClick={handleLogout}>
+                Log out
+              </Button>
+            </div>
+
+            {/* phone: menu button */}
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="md:hidden"
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </Button>
           </div>
-
-          {/* phone: menu button */}
-          <Button
-            variant="secondary"
-            size="icon"
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden"
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </Button>
         </div>
 
         {/* phone: dropdown menu */}
