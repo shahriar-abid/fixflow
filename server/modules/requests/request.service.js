@@ -9,9 +9,7 @@ const { changeStatus } = require('./request.status');
 const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
 
-// ---------- helpers ----------
-
-// Loads a request with the names the website shows (property, unit, people).
+// a request with the names the pages show
 function findRequestForClient(id) {
   return Request.findById(id)
     .populate('property', 'name area address')
@@ -20,17 +18,16 @@ function findRequestForClient(id) {
     .populate('statusHistory.by', 'name role');
 }
 
-// Uploads the files multer gave us, one by one, and returns [{ url, publicId }].
+// returns [{ url, publicId }]
 async function uploadPhotos(files = []) {
   const photos = [];
   for (const file of files) {
-    photos.push(await uploadToCloudinary(file.buffer, PHOTO_FOLDER));
+    photos.push(await uploadToCloudinary(file, PHOTO_FOLDER));
   }
   return photos;
 }
 
-// Loads a request the logged-in resident wants to CHANGE (edit or cancel).
-// 404 if it does not exist, 403 if it belongs to someone else.
+// for edit and cancel: 404 if missing, 403 if someone else's
 async function findOwnRequest(user, id) {
   const request = await Request.findById(id);
   if (!request) throw new AppError(404, 'Request not found');
@@ -40,13 +37,10 @@ async function findOwnRequest(user, id) {
   return request;
 }
 
-// ---------- Module 1: submit, view, edit, cancel ----------
-
-// POST /api/requests
 async function createRequest(user, data, files) {
   const { property, unit, category, urgency, title, description } = data;
 
-  // A resident can only report problems in the flat they live in
+  // only for the flat they live in
   if (!user.unit) throw new AppError(403, 'Your account is not linked to a unit');
   if (String(unit) !== String(user.unit)) {
     throw new AppError(403, 'You can only submit requests for your own unit');
@@ -57,11 +51,10 @@ async function createRequest(user, data, files) {
   }
 
   const photos = await uploadPhotos(files);
-  // 1 -> FX-1001, 2 -> FX-1002 ... (starting at 1000 keeps codes 4 digits long)
+  // 1 -> FX-1001
   const code = `FX-${1000 + (await nextNumber('request'))}`;
 
-  // The first timeline entry is written here, not with changeStatus(),
-  // because a new request has no "previous" status to move from.
+  // first history entry is written here: there is no status to move from yet
   const request = await Request.create({
     code,
     resident: user._id,
@@ -79,14 +72,13 @@ async function createRequest(user, data, files) {
   return findRequestForClient(request._id);
 }
 
-// GET /api/requests/mine?page=1&limit=10
 async function listMyRequests(user, { page, limit }) {
   const filter = { resident: user._id };
 
-  // Run both queries at the same time: one page of requests + the total count
+  // one page of requests and the total count, at the same time
   const [requests, total] = await Promise.all([
     Request.find(filter)
-      .sort({ createdAt: -1 }) // newest first
+      .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .populate('property', 'name')
@@ -97,39 +89,33 @@ async function listMyRequests(user, { page, limit }) {
   return { requests, meta: { page, limit, total } };
 }
 
-// GET /api/requests/:id
 async function getRequestById(user, id) {
   const request = await findRequestForClient(id);
   if (!request) throw new AppError(404, 'Request not found');
 
-  // Residents see only their own. Managers and admins see all.
-  // (Member-2 will let the assigned technician see it through the work order.)
+  // residents see only their own
   if (user.role === 'resident' && !request.resident._id.equals(user._id)) {
     throw new AppError(403, 'You can only view your own requests');
   }
   return request;
 }
 
-// PATCH /api/requests/:id
-// data: any of category, urgency, title, description, removePhotos (publicIds)
-// files: new photos to add
+// data: category, urgency, title, description, removePhotos (publicIds)
 async function updateRequest(user, id, data, files = []) {
   const request = await findOwnRequest(user, id);
 
-  // Edit is locked once the manager starts the review
   if (request.status !== REQUEST_STATUS.SUBMITTED) {
     throw new AppError(409, `You can only edit a request while it is ${REQUEST_STATUS.SUBMITTED}`);
   }
 
-  // Only change the fields that were sent
+  // only the fields that were sent
   for (const field of ['category', 'urgency', 'title', 'description']) {
     if (data[field] !== undefined) request[field] = data[field];
   }
 
-  // Photos: drop the removed ones, then check the total before uploading new ones
   const removeIds = data.removePhotos || [];
   const keptPhotos = request.photos.filter((p) => !removeIds.includes(p.publicId));
-  // Only photos that really belong to THIS request may be deleted from Cloudinary
+  // only this request's own photos may be deleted
   const removedPhotos = request.photos.filter((p) => removeIds.includes(p.publicId));
   if (keptPhotos.length + files.length > MAX_PHOTOS) {
     throw new AppError(400, 'Validation failed', [
@@ -141,8 +127,7 @@ async function updateRequest(user, id, data, files = []) {
 
   await request.save();
 
-  // Delete the removed photos from Cloudinary only after the save worked.
-  // If Cloudinary fails here, the request is still correct, so we just log it.
+  // after the save; if Cloudinary fails the request is still correct
   for (const photo of removedPhotos) {
     deleteFromCloudinary(photo.publicId).catch((err) => console.error('Cloudinary delete failed:', err.message));
   }
@@ -150,18 +135,16 @@ async function updateRequest(user, id, data, files = []) {
   return findRequestForClient(request._id);
 }
 
-// PATCH /api/requests/:id/cancel
 async function cancelRequest(user, id, reason) {
   const request = await findOwnRequest(user, id);
 
-  // Only a Submitted request can be cancelled (the ALLOWED map in
-  // request.status.js also blocks it, but this message is clearer)
+  // changeStatus blocks this too, but this message is clearer
   if (request.status !== REQUEST_STATUS.SUBMITTED) {
     throw new AppError(409, `You can only cancel a request while it is ${REQUEST_STATUS.SUBMITTED}`);
   }
 
   request.cancelReason = reason;
-  await changeStatus(request, REQUEST_STATUS.CANCELLED, user._id, reason); // saves too
+  await changeStatus(request, REQUEST_STATUS.CANCELLED, user._id, reason);
 
   return findRequestForClient(request._id);
 }
