@@ -248,6 +248,29 @@ async function assignTechnician(vendor, id, data) {
   return populateRequest(Request.findById(request._id));
 }
 
+// the vendor hands the job back: the manager picks another vendor
+async function declineJob(vendor, id, reason) {
+  const request = await Request.findById(id);
+  if (!request) throw new AppError(404, 'Request not found');
+  if (!request.vendor || !request.vendor.equals(vendor._id)) {
+    throw new AppError(403, 'This job was not sent to you');
+  }
+  if (request.status !== REQUEST_STATUS.VENDOR_REQUESTED) {
+    throw new AppError(409, `A job can be declined only while the request is ${REQUEST_STATUS.VENDOR_REQUESTED}`);
+  }
+
+  // changeStatus saves this with the new status
+  request.vendor = null;
+  await changeStatus(request, REQUEST_STATUS.APPROVED, vendor._id, `Declined by ${vendor.name}: ${reason}`);
+
+  const building = await Building.findById(request.building);
+  if (building.manager) {
+    await notify(building.manager, `${request.code}: ${vendor.name} declined the job. Reason: ${reason}`, request._id);
+  }
+
+  return populateRequest(Request.findById(request._id));
+}
+
 module.exports = {
   listForManager,
   approveRequest,
@@ -256,4 +279,5 @@ module.exports = {
   listVendorJobs,
   listVendorTechnicians,
   assignTechnician,
+  declineJob,
 };

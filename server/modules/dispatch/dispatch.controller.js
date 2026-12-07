@@ -44,4 +44,10 @@ async function assign(req, res) {
   res.json({ success: true, data: request, message: 'Technician assigned' });
 }
 
-module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign };
+// PATCH /api/dispatch/jobs/:id/decline  body: { reason }
+async function decline(req, res) {
+  const request = await dispatchService.declineJob(req.user, req.params.id, req.body.reason);
+  res.json({ success: true, data: request, message: 'Job declined' });
+}
+
+module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, decline };
