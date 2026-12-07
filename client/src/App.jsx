@@ -22,7 +22,6 @@ import AssetList from './pages/assets/AssetList';
 import AssetDetail from './pages/assets/AssetDetail';
 import AssetForm from './pages/assets/AssetForm';
 
-<<<<<<< HEAD
 
 // Member-4
 import VendorDirectory from './pages/vendors/VendorDirectory';
@@ -30,12 +29,10 @@ import MyTechnicians from './pages/vendors/MyTechnicians';
 import QuoteList from './pages/quotes/QuoteList';
 import QuoteCompare from './pages/quotes/QuoteCompare';
 import JobsToQuote from './pages/quotes/JobsToQuote';
-=======
 // Member-2
 import ReviewList from './pages/dispatch/ReviewList';
 import ReviewRequest from './pages/dispatch/ReviewRequest';
 import VendorJobs from './pages/dispatch/VendorJobs';
->>>>>>> 3cbe61f672c179392252a160fe6b27f0aebcc9ae
 
 // the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
