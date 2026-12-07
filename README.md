@@ -43,7 +43,7 @@ You need Node.js 22 or newer (`node -v`), a MongoDB Atlas connection string and 
 cd server
 npm install
 cp .env.example .env     # then fill in MONGO_URI, JWT_SECRET and the CLOUDINARY_ keys
-npm run seed             # creates test properties, units and users (wipes old ones)
+npm run seed             # wipes the database and creates the sample buildings, flats and accounts
 npm run dev              # http://localhost:5001
 ```
 
@@ -65,12 +65,25 @@ npm run dev              # open http://localhost:5173
 
 Created by `npm run seed`. Password for all: `Pass@1234`
 
-| Role | Email |
-| --- | --- |
-| Admin | admin@fixflow.test |
-| Manager | manager@fixflow.test |
-| Technician | tech.plumbing@fixflow.test |
-| Resident | resident1@fixflow.test |
+| Role | Name | Email | Notes |
+| --- | --- | --- | --- |
+| Admin | Shapla Properties Ltd. | admin@fixflow.test | Owns flats 2A, 6B, 8A, 9B |
+| Manager | Farhana Akter | farhana@fixflow.test | Green View Residence |
+| Resident | Rahim Uddin | rahim@fixflow.test | Lives in 5B (rented from Nusrat) |
+| Resident | Tania Sultana | tania@fixflow.test | Lives in 6B |
+| Resident | Sabbir Ahmed | sabbir@fixflow.test | Owns and lives in 3A, committee Secretary |
+| Resident | Mahmud Hasan | hasan@fixflow.test | Owns and lives in 4A, committee Treasurer |
+| Resident | Mitu Das | mitu@fixflow.test | Lives in 9B |
+| Owner | Nusrat Jahan | nusrat@fixflow.test | Owns 5B and 7A, committee President |
+| Vendor | CoolAir Solutions | coolair@fixflow.test | HVAC, Appliance |
+| Vendor | PipeFix BD | pipefix@fixflow.test | Plumbing |
+| Vendor | Volt Electric Services | volt@fixflow.test | Electrical |
+| Vendor | LiftTech Engineering | lifttech@fixflow.test | Lift, Electrical |
+| Technician | Karim Hossain | karim@fixflow.test | CoolAir |
+| Technician | Jamal Uddin | jamal@fixflow.test | CoolAir |
+| Technician | Rana Mia | rana@fixflow.test | PipeFix |
+| Technician | Sohel Rana | sohel@fixflow.test | Volt |
+| Technician | Imran Kabir | imran@fixflow.test | LiftTech |
 
 ## Project structure
 
