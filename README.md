@@ -44,6 +44,12 @@ flat they live in.
 | Member-3 | Managers register and manage assets in common areas or inside flats; warranty status and next service date are calculated. |
 | Member-4 | Vendor directory and vendor accounts; technicians post quotes; the handler accepts, rejects or counter-offers. |
 
+## Module 2 features
+
+| Member | Feature |
+| --- | --- |
+| Member-1 | Every request shows its status timeline (who, when, note). Residents filter "My Requests" by status, place and date. The resident, manager, vendor and technician of a request comment on it. Residents see the open common-area issues of their building and press "Me too". |
+
 ## Request statuses
 
 Submitted, Rejected, Cancelled, Approved, Vendor Requested, Inspection Scheduled, Quote Pending,
@@ -135,7 +141,8 @@ server/
     users/          creating accounts top-down
     buildings/      Building and Flat models, lists
     notifications/  Notification model, notify() and notifyMany()
-    requests/       Member-1: the Request model, report, edit, cancel, resend
+    requests/       Member-1: the Request model, report, edit, cancel, resend, filters, me too
+    comments/       Member-1: comments on a request
   seed/             seed.js (common data) and one file per member
 client/src/
   App.jsx           all page routes are registered here
