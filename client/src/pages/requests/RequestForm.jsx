@@ -17,10 +17,12 @@ const MAX_DESCRIPTION = 1000;
 // Shared by New Request and Edit Request. The page decides what to send:
 // onSubmit({ values, newFiles, removedPhotoIds })
 // scopeLocked: on edit the request stays in-flat or common-area
+// assets: the appliances of the resident's flat, for the optional picker
 export default function RequestForm({
   flatLabel,
   initialValues,
   scopeLocked = false,
+  assets = [],
   existingPhotos = [],
   errors = {},
   submitting,
@@ -121,7 +123,18 @@ export default function RequestForm({
               />
             </div>
           ) : (
-            <Input label="Your flat" name="flat" value={flatLabel} disabled />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label="Your flat" name="flat" value={flatLabel} disabled />
+              <Select
+                label="Appliance (optional)"
+                name="asset"
+                value={values.asset}
+                onChange={(e) => setValue('asset', e.target.value)}
+                placeholder={assets.length > 0 ? 'Not about an appliance' : 'No appliances registered'}
+                options={assets.map((asset) => ({ value: asset._id, label: `${asset.name} (${asset.location || asset.type})` }))}
+                error={errorFor('asset')}
+              />
+            </div>
           )}
         </section>
 

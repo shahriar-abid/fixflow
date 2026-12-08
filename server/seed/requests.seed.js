@@ -1,5 +1,6 @@
 // Member-1: sample requests in different statuses
 const Request = require('../modules/requests/request.model');
+const Comment = require('../modules/comments/comment.model');
 const { Counter } = require('../shared/counter.model');
 const { REQUEST_STATUS: S } = require('../shared/constants');
 
@@ -176,6 +177,13 @@ const requests = [
   },
 ];
 
+// comment rows: [request code, who, text, days ago, hour]
+const comments = [
+  ['FX-1047', 'rahim', 'I am home after 3 pm on weekdays.', 3, 11],
+  ['FX-1047', 'karim', 'Gas pressure is low and the drain pipe is blocked. Details in the quote.', 2, 17],
+  ['FX-1046', 'farhana', 'Lift 1 is switched off until the repair. Please use Lift 2.', 6, 11],
+];
+
 module.exports = async function seedRequests(data) {
   for (const item of requests) {
     const statusHistory = [];
@@ -213,6 +221,16 @@ module.exports = async function seedRequests(data) {
     if (item.meToo) fields.meToo = item.meToo.map((who) => data.users[who]._id);
 
     data.requests[item.code] = await Request.create(fields);
+  }
+
+  await Comment.deleteMany();
+  for (const [code, who, text, days, hour] of comments) {
+    await Comment.create({
+      request: data.requests[code]._id,
+      author: data.users[who]._id,
+      text,
+      createdAt: ago(days, hour),
+    });
   }
 
   // the next new request becomes FX-1050

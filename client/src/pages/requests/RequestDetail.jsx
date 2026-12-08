@@ -11,6 +11,8 @@ import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import CancelRequestModal from './CancelRequestModal';
+import RequestComments from './RequestComments';
+import RequestTimeline from './RequestTimeline';
 import { CategoryIcon, PriorityLabel } from './RequestBits';
 import { handlerLabel, placeLabel } from './requestOptions';
 
@@ -85,6 +87,11 @@ export default function RequestDetail() {
             <Detail label="Quote handled by">{handlerLabel(request.handler)}</Detail>
             <Detail label="Submitted">{formatDateTime(request.createdAt)}</Detail>
             {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}
+            {request.asset && (
+              <Detail label="Appliance">
+                {request.asset.name} <span className="font-mono text-xs text-ink-3">{request.asset.code}</span>
+              </Detail>
+            )}
           </dl>
 
           <h2 className="mt-6 text-sm font-semibold">Description</h2>
@@ -149,6 +156,12 @@ export default function RequestDetail() {
             </>
           )}
         </aside>
+      </div>
+
+      <div className="mt-6 max-w-3xl space-y-6">
+        <RequestTimeline history={request.statusHistory} />
+        {/* someone else's common-area request: the timeline only */}
+        {isMine && <RequestComments requestId={id} />}
       </div>
 
       {canChange && (
