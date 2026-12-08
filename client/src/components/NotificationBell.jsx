@@ -1,10 +1,22 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 
 import { getNotifications, markNotificationRead } from '../api/notifications';
+import { useAuth } from '../context/AuthContext';
 import { formatDateTime } from '../lib/format';
 
+// where each role reads a request; a role that is not here stays on its page
+const REQUEST_PAGE = {
+  resident: '/resident/requests/',
+  manager: '/manager/requests/',
+  vendor: '/vendor/requests/',
+  technician: '/technician/requests/',
+};
+
 export default function NotificationBell() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
 
@@ -24,10 +36,16 @@ export default function NotificationBell() {
     setOpen(!open);
   }
 
-  async function handleRead(item) {
-    if (item.read) return;
-    await markNotificationRead(item._id);
-    load();
+  // mark it read, then open the request it is about
+  async function handleClick(item) {
+    if (!item.read) {
+      await markNotificationRead(item._id);
+      load();
+    }
+    if (item.request && REQUEST_PAGE[user.role]) {
+      setOpen(false);
+      navigate(REQUEST_PAGE[user.role] + item.request._id);
+    }
   }
 
   const unread = items.filter((item) => !item.read).length;
@@ -48,7 +66,7 @@ export default function NotificationBell() {
             <button
               key={item._id}
               type="button"
-              onClick={() => handleRead(item)}
+              onClick={() => handleClick(item)}
               className={`block w-full border-b border-line px-4 py-3 text-left text-sm last:border-b-0 ${item.read ? 'text-ink-3' : 'bg-primary-soft font-medium'}`}
             >
               {item.text}
