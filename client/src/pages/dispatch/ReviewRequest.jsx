@@ -77,6 +77,7 @@ export default function ReviewRequest() {
             </div>
           )}
 
+          <Link to={`/manager/requests/${id}/activity`} className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">Timeline and comments</Link>
           <h2 className="mt-6 text-sm font-semibold">History</h2>
           <ol className="mt-2 space-y-2 text-sm">
             {request.statusHistory.map((row) => (

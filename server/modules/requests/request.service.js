@@ -7,6 +7,7 @@ const Flat = require('../buildings/flat.model');
 const { notify } = require('../notifications/notification.service');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
+const { isInvolved } = require('./request.access');
 
 const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
@@ -143,18 +144,20 @@ async function listMyRequests(user, { page, limit, status, place, from, to }) {
 }
 
 async function getRequestById(user, id) {
-  const request = await findRequestForClient(id);
+  // the access check works on plain ids, so it runs before the names are filled in
+  const request = await Request.findById(id);
   if (!request) throw new AppError(404, 'Request not found');
 
-  // residents see their own, and the common-area requests of their building
-  if (user.role === 'resident' && !request.reportedBy._id.equals(user._id)) {
+  let allowed = user.role === 'admin' || (await isInvolved(user, request));
+
+  // residents also see the common-area requests of their own building
+  if (!allowed && user.role === 'resident' && request.scope === 'common') {
     const flat = await Flat.findOne({ occupant: user._id });
-    const sameBuilding = flat && flat.building.equals(request.building._id);
-    if (request.scope !== 'common' || !sameBuilding) {
-      throw new AppError(403, 'You can only view your own requests');
-    }
+    allowed = Boolean(flat) && flat.building.equals(request.building);
   }
-  return request;
+
+  if (!allowed) throw new AppError(403, 'You are not involved in this request');
+  return findRequestForClient(id);
 }
 
 // Submitted: plain edit. Rejected: edit and resend, the status goes back to Submitted.

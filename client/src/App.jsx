@@ -16,6 +16,7 @@ import MyRequests from './pages/requests/MyRequests';
 import NewRequest from './pages/requests/NewRequest';
 import RequestDetail from './pages/requests/RequestDetail';
 import EditRequest from './pages/requests/EditRequest';
+import RequestView from './pages/requests/RequestView';
 
 // Member-3
 import AssetList from './pages/assets/AssetList';
@@ -85,6 +86,8 @@ export default function App() {
       {/* Manager pages */}
       <Route path="/manager" element={roleLayout('manager')}>
         <Route index element={<RoleHome />} />
+        {/* Member-1 */}
+        <Route path="requests/:id/activity" element={<RequestView />} />
         {/* Member-2 */}
         <Route path="requests" element={<ReviewList />} />
         <Route path="requests/:id" element={<ReviewRequest />} />
@@ -108,6 +111,8 @@ export default function App() {
       {/* Vendor pages */}
       <Route path="/vendor" element={roleLayout('vendor')}>
         <Route index element={<RoleHome />} />
+        {/* Member-1 */}
+        <Route path="requests/:id" element={<RequestView />} />
         {/* Member-4 */}
         <Route path="technicians" element={<MyTechnicians />} />
         <Route path="quotes" element={<QuoteList />} />
@@ -119,6 +124,8 @@ export default function App() {
       {/* Technician pages */}
       <Route path="/technician" element={roleLayout('technician')}>
         <Route index element={<RoleHome />} />
+        {/* Member-1 */}
+        <Route path="requests/:id" element={<RequestView />} />
         {/* Member-4 */}
         <Route path="jobs" element={<JobsToQuote />} />
         <Route path="quotes" element={<QuoteList />} />
