@@ -11,6 +11,7 @@ import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import CancelRequestModal from './CancelRequestModal';
+import RequestTimeline from './RequestTimeline';
 import { CategoryIcon, PriorityLabel } from './RequestBits';
 import { handlerLabel, placeLabel } from './requestOptions';
 
@@ -149,6 +150,10 @@ export default function RequestDetail() {
             </>
           )}
         </aside>
+      </div>
+
+      <div className="mt-6 max-w-3xl space-y-6">
+        <RequestTimeline history={request.statusHistory} />
       </div>
 
       {canChange && (
