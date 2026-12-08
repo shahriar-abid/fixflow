@@ -60,6 +60,11 @@ export default function RequestView() {
           {request.vendor && <Detail label="Vendor">{request.vendor.name}</Detail>}
           {request.technician && <Detail label="Technician">{request.technician.name}</Detail>}
           {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}
+          {request.asset && (
+            <Detail label="Appliance">
+              {request.asset.name} <span className="font-mono text-xs text-ink-3">{request.asset.code}</span>
+            </Detail>
+          )}
         </dl>
 
         {request.photos.length > 0 && (

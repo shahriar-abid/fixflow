@@ -17,6 +17,7 @@ const placeRules = [
   body('area').optional({ values: 'falsy' }).isIn(COMMON_AREAS).withMessage('Select an area'),
   body('floor').optional({ values: 'falsy' }).isInt({ min: 0, max: 99 }).withMessage('Floor must be a number').toInt(),
   body('handler').optional({ values: 'falsy' }).isIn(HANDLERS).withMessage('Choose who handles the quote'),
+  body('asset').optional({ values: 'falsy' }).isMongoId().withMessage('Invalid appliance'),
   body('preferredTech').optional().trim().isLength({ max: 200 }).withMessage('Preferred technician can be at most 200 characters'),
 ];
 
@@ -66,9 +67,10 @@ router.use(protect);
 
 router.post('/', allow('resident'), upload.array('photos', 5), createRules, validate, ctrl.create);
 
-// before "/:id", or Express reads "mine" and "building-issues" as an id
+// before "/:id", or Express reads these words as an id
 router.get('/mine', allow('resident'), listRules, validate, ctrl.listMine);
 router.get('/building-issues', allow('resident'), ctrl.listBuildingIssues);
+router.get('/my-flat-assets', allow('resident'), ctrl.listMyFlatAssets);
 
 // the service lets in only the people involved in the request
 router.get('/:id', allow('resident', 'manager', 'vendor', 'technician', 'admin'), idRule, validate, ctrl.getOne);

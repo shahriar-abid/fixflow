@@ -15,6 +15,9 @@ export const updateRequest = (id, formData) => client.patch(`/requests/${id}`, f
 
 export const cancelRequest = (id, reason) => client.patch(`/requests/${id}/cancel`, { reason });
 
+// appliances in my own flat, for the report form
+export const getMyFlatAssets = () => client.get('/requests/my-flat-assets');
+
 // open common-area requests of my building
 export const getBuildingIssues = () => client.get('/requests/building-issues');
 export const addMeToo = (id) => client.post(`/requests/${id}/me-too`);

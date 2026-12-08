@@ -87,6 +87,11 @@ export default function RequestDetail() {
             <Detail label="Quote handled by">{handlerLabel(request.handler)}</Detail>
             <Detail label="Submitted">{formatDateTime(request.createdAt)}</Detail>
             {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}
+            {request.asset && (
+              <Detail label="Appliance">
+                {request.asset.name} <span className="font-mono text-xs text-ink-3">{request.asset.code}</span>
+              </Detail>
+            )}
           </dl>
 
           <h2 className="mt-6 text-sm font-semibold">Description</h2>

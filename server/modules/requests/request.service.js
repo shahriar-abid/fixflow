@@ -2,6 +2,7 @@ const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS } = require('../../shared/constants');
 const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
+const Asset = require('../assets/asset.model');
 const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
 const { notify, notifyMany } = require('../notifications/notification.service');
@@ -19,6 +20,7 @@ function findRequestForClient(id) {
   return Request.findById(id)
     .populate('building', 'name area address')
     .populate('flat', 'no floor')
+    .populate('asset', 'code name location')
     .populate('reportedBy', 'name phone')
     .populate('vendor', 'name')
     .populate('technician', 'name')
@@ -42,6 +44,23 @@ async function findOwnRequest(user, id) {
     throw new AppError(403, 'You can only change your own requests');
   }
   return request;
+}
+
+// appliances a resident can pick when reporting: the ones in their own flat that are still in use
+async function listMyFlatAssets(user) {
+  const flat = await Flat.findOne({ occupant: user._id });
+  if (!flat) return [];
+
+  return Asset.find({ flat: flat._id, status: { $ne: 'Retired' } }).sort('name').select('code name type location');
+}
+
+// the picked appliance must be one of those; returns its id
+async function checkFlatAsset(flatId, assetId) {
+  const asset = await Asset.findById(assetId);
+  if (!asset || !asset.flat || !asset.flat.equals(flatId) || asset.status === 'Retired') {
+    throw new AppError(400, 'Validation failed', [{ field: 'asset', message: 'Pick an appliance from your own flat' }]);
+  }
+  return asset._id;
 }
 
 async function notifyManager(buildingId, text, requestId) {
@@ -72,6 +91,8 @@ async function createRequest(user, data, files) {
     // the occupant pays by default, so they may handle the quote themselves
     fields.handler = data.handler || 'manager';
     fields.billTo = 'occupant';
+    // the appliance is optional
+    if (data.asset) fields.asset = await checkFlatAsset(flat._id, data.asset);
   } else {
     if (!data.area) {
       throw new AppError(400, 'Validation failed', [{ field: 'area', message: 'Select an area' }]);
@@ -234,6 +255,10 @@ async function updateRequest(user, id, data, files = []) {
   if (request.scope === 'flat' && data.handler) {
     request.handler = data.handler;
   }
+  // "" from the form means "no appliance"
+  if (request.scope === 'flat' && data.asset !== undefined) {
+    request.asset = data.asset ? await checkFlatAsset(request.flat, data.asset) : null;
+  }
   if (request.scope === 'common') {
     if (data.area) request.area = data.area;
     if (data.floor !== undefined) request.floor = data.floor || null;
@@ -289,6 +314,7 @@ module.exports = {
   updateRequest,
   cancelRequest,
   listBuildingIssues,
+  listMyFlatAssets,
   addMeToo,
   removeMeToo,
 };
