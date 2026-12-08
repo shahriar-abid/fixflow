@@ -73,6 +73,7 @@ router.get('/building-issues', allow('resident'), ctrl.listBuildingIssues);
 // the service lets in only the people involved in the request
 router.get('/:id', allow('resident', 'manager', 'vendor', 'technician', 'admin'), idRule, validate, ctrl.getOne);
 router.post('/:id/me-too', allow('resident'), idRule, validate, ctrl.meToo);
+router.delete('/:id/me-too', allow('resident'), idRule, validate, ctrl.removeMeToo);
 router.patch('/:id', allow('resident'), upload.array('photos', 5), updateRules, validate, ctrl.update);
 router.patch('/:id/cancel', allow('resident'), cancelRules, validate, ctrl.cancel);
 

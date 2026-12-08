@@ -4,7 +4,7 @@ const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
-const { notify } = require('../notifications/notification.service');
+const { notify, notifyMany } = require('../notifications/notification.service');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
 const { isInvolved } = require('./request.access');
@@ -170,8 +170,8 @@ async function listBuildingIssues(user) {
     .populate('reportedBy', 'name');
 }
 
-// a resident says the common-area issue affects them too, once
-async function addMeToo(user, id) {
+// the open common-area request of the resident's own building, for "Me too"
+async function findBuildingIssue(user, id) {
   const request = await Request.findById(id);
   if (!request) throw new AppError(404, 'Request not found');
 
@@ -181,10 +181,38 @@ async function addMeToo(user, id) {
   }
   if (request.scope !== 'common') throw new AppError(409, '"Me too" is only for common-area issues');
   if (CLOSED_STATUSES.includes(request.status)) throw new AppError(409, `This issue is already ${request.status}`);
+  return request;
+}
+
+// a resident says the common-area issue affects them too, once
+async function addMeToo(user, id) {
+  const request = await findBuildingIssue(user, id);
+
   if (request.reportedBy.equals(user._id)) throw new AppError(409, 'You reported this issue yourself');
   if (request.meToo.some((personId) => personId.equals(user._id))) throw new AppError(409, 'You already pressed "Me too" on this issue');
 
   request.meToo.push(user._id);
+  await request.save();
+
+  // tell the reporter and the manager, never the person who pressed it
+  const building = await Building.findById(request.building);
+  const people = [request.reportedBy];
+  if (building.manager) people.push(building.manager);
+  const others = people.filter((personId) => !personId.equals(user._id));
+  await notifyMany(others, `${request.code}: ${user.name} is also affected by "${request.title}".`, request._id);
+
+  return request;
+}
+
+// pressing it again takes the resident off the list; nobody is notified
+async function removeMeToo(user, id) {
+  const request = await findBuildingIssue(user, id);
+
+  if (!request.meToo.some((personId) => personId.equals(user._id))) {
+    throw new AppError(409, 'You have not pressed "Me too" on this issue');
+  }
+
+  request.meToo = request.meToo.filter((personId) => !personId.equals(user._id));
   await request.save();
   return request;
 }
@@ -262,4 +290,5 @@ module.exports = {
   cancelRequest,
   listBuildingIssues,
   addMeToo,
+  removeMeToo,
 };

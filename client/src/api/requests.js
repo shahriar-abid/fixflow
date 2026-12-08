@@ -18,3 +18,4 @@ export const cancelRequest = (id, reason) => client.patch(`/requests/${id}/cance
 // open common-area requests of my building
 export const getBuildingIssues = () => client.get('/requests/building-issues');
 export const addMeToo = (id) => client.post(`/requests/${id}/me-too`);
+export const removeMeToo = (id) => client.delete(`/requests/${id}/me-too`);

@@ -48,4 +48,10 @@ async function meToo(req, res) {
   res.json({ success: true, data: request, message: 'Added: this affects you too' });
 }
 
-module.exports = { create, listMine, getOne, update, cancel, listBuildingIssues, meToo };
+// DELETE /api/requests/:id/me-too
+async function removeMeToo(req, res) {
+  const request = await requestService.removeMeToo(req.user, req.params.id);
+  res.json({ success: true, data: request, message: 'Removed your "Me too"' });
+}
+
+module.exports = { create, listMine, getOne, update, cancel, listBuildingIssues, meToo, removeMeToo };

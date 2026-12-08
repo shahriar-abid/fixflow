@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
-import { addMeToo, getBuildingIssues } from '../../api/requests';
+import { addMeToo, getBuildingIssues, removeMeToo } from '../../api/requests';
 import { formatDate } from '../../lib/format';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
@@ -11,7 +11,7 @@ import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import { placeLabel } from './requestOptions';
 
-// open common-area requests of the resident's building, with "Me too"
+// open common-area requests of the resident's building, with a "Me too" button that toggles
 export default function BuildingIssues() {
   const { user } = useAuth();
 
@@ -31,10 +31,11 @@ export default function BuildingIssues() {
     load();
   }, []);
 
-  async function handleMeToo(issue) {
+  // the same button adds or removes, depending on whether it was pressed before
+  async function handleMeToo(issue, alreadyPressed) {
     setWorkingId(issue._id);
     try {
-      const res = await addMeToo(issue._id);
+      const res = alreadyPressed ? await removeMeToo(issue._id) : await addMeToo(issue._id);
       toast.success(res.message);
       load();
     } catch (err) {
@@ -85,10 +86,9 @@ export default function BuildingIssues() {
                   <span className="font-semibold">{affected}</span> resident{affected === 1 ? '' : 's'} affected
                 </p>
                 {isMine && <p className="text-sm text-ink-3">You reported this.</p>}
-                {!isMine && alreadyPressed && <p className="text-sm text-ink-3">You said "Me too".</p>}
-                {!isMine && !alreadyPressed && (
-                  <Button variant="secondary" size="sm" loading={workingId === issue._id} onClick={() => handleMeToo(issue)}>
-                    Me too
+                {!isMine && (
+                  <Button variant="secondary" size="sm" loading={workingId === issue._id} onClick={() => handleMeToo(issue, alreadyPressed)}>
+                    {alreadyPressed ? 'Remove me too' : 'Me too'}
                   </Button>
                 )}
               </div>
