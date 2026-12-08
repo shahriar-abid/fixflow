@@ -5,7 +5,7 @@ import client from './client';
 // formData holds the fields and the "photos" files; axios sends it as multipart
 export const createRequest = (formData) => client.post('/requests', formData);
 
-// params: { page, limit }
+// params: { page, limit, status, place, from, to }
 export const getMyRequests = (params) => client.get('/requests/mine', { params });
 
 export const getRequest = (id) => client.get(`/requests/${id}`);

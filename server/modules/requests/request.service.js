@@ -100,19 +100,32 @@ async function createRequest(user, data, files) {
   return findRequestForClient(request._id);
 }
 
-// the resident's own requests plus the open common-area requests of their building
-async function listMyRequests(user, { page, limit }) {
-  let filter = { reportedBy: user._id };
+// the resident's own requests plus the open common-area requests of their building,
+// narrowed by the filters: status, place (flat / common), from and to (created dates)
+async function listMyRequests(user, { page, limit, status, place, from, to }) {
+  let visible = { reportedBy: user._id };
 
   const flat = await Flat.findOne({ occupant: user._id });
   if (flat) {
-    filter = {
+    visible = {
       $or: [
         { reportedBy: user._id },
         { building: flat.building, scope: 'common', status: { $nin: CLOSED_STATUSES } },
       ],
     };
   }
+
+  // $and: what the resident may see, and what they filtered for
+  const chosen = {};
+  if (status) chosen.status = status;
+  if (place) chosen.scope = place;
+  if (from || to) {
+    chosen.createdAt = {};
+    // the dates are days in Dhaka (+06:00); "to" includes that whole day
+    if (from) chosen.createdAt.$gte = new Date(`${from}T00:00:00+06:00`);
+    if (to) chosen.createdAt.$lte = new Date(`${to}T23:59:59+06:00`);
+  }
+  const filter = { $and: [visible, chosen] };
 
   // one page of requests and the total count, at the same time
   const [requests, total] = await Promise.all([

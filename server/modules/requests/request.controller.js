@@ -6,13 +6,14 @@ async function create(req, res) {
   res.status(201).json({ success: true, data: request, message: 'Request submitted' });
 }
 
-// GET /api/requests/mine?page=1&limit=10
+// GET /api/requests/mine?page=1&limit=10&status=Approved&place=common&from=2026-12-01&to=2026-12-07
 async function listMine(req, res) {
   // query values arrive as strings
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 10;
+  const { status, place, from, to } = req.query;
 
-  const { requests, meta } = await requestService.listMyRequests(req.user, { page, limit });
+  const { requests, meta } = await requestService.listMyRequests(req.user, { page, limit, status, place, from, to });
   res.json({ success: true, data: requests, meta });
 }
 

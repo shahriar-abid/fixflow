@@ -5,7 +5,7 @@ const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const upload = require('../../middleware/upload');
 const validate = require('../../middleware/validate');
-const { CATEGORIES, PRIORITIES, COMMON_AREAS, REQUEST_SCOPES, HANDLERS } = require('../../shared/constants');
+const { REQUEST_STATUS, CATEGORIES, PRIORITIES, COMMON_AREAS, REQUEST_SCOPES, HANDLERS } = require('../../shared/constants');
 const ctrl = require('./request.controller');
 
 // upload.array() runs before the rules: multer fills req.body for multipart
@@ -55,6 +55,11 @@ const cancelRules = [
 const listRules = [
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be 1 or more'),
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50'),
+  // filters; an empty value means "no filter"
+  query('status').optional({ values: 'falsy' }).isIn(Object.values(REQUEST_STATUS)).withMessage('Unknown status'),
+  query('place').optional({ values: 'falsy' }).isIn(REQUEST_SCOPES).withMessage('Place must be flat or common'),
+  query('from').optional({ values: 'falsy' }).isDate().withMessage('From must be a date like 2026-12-01'),
+  query('to').optional({ values: 'falsy' }).isDate().withMessage('To must be a date like 2026-12-07'),
 ];
 
 router.use(protect);

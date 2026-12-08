@@ -1,39 +1,76 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 
 import { getMyRequests } from '../../api/requests';
+import { REQUEST_STATUS } from '../../constants';
 import { formatDate } from '../../lib/format';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
+import Input from '../../components/Input';
 import Loader from '../../components/Loader';
+import Select from '../../components/Select';
 import StatusBadge from '../../components/StatusBadge';
 import { CategoryIcon, PriorityLabel } from './RequestBits';
 import { placeLabel } from './requestOptions';
 
 const PAGE_SIZE = 10;
 
+const STATUS_OPTIONS = Object.values(REQUEST_STATUS).map((status) => ({ value: status, label: status }));
+const PLACE_OPTIONS = [
+  { value: 'flat', label: 'My flat' },
+  { value: 'common', label: 'Common area' },
+];
+
 export default function MyRequests() {
   const navigate = useNavigate();
 
   const [requests, setRequests] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: PAGE_SIZE, total: 0 });
-  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadCount, setReloadCount] = useState(0); // changing it reloads the list
 
+  // the filters and the page number live in the URL (?status=Approved&place=common&page=2),
+  // so a refresh or a shared link keeps them
+  const [searchParams, setSearchParams] = useSearchParams();
+  const status = searchParams.get('status') || '';
+  const place = searchParams.get('place') || '';
+  const from = searchParams.get('from') || '';
+  const to = searchParams.get('to') || '';
+  const page = Number(searchParams.get('page')) || 1;
+  const hasFilters = status !== '' || place !== '' || from !== '' || to !== '';
+
+  // change one value in the URL; an empty value removes it
+  function setParam(name, value) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    // a new filter starts again from the first page
+    if (name !== 'page') next.delete('page');
+    setSearchParams(next);
+  }
+
+  function setPage(number) {
+    setParam('page', String(number));
+  }
+
+  function clearFilters() {
+    setSearchParams({});
+  }
+
+  // the server does the filtering
   useEffect(() => {
     setLoading(true);
     setError('');
-    getMyRequests({ page, limit: PAGE_SIZE })
+    getMyRequests({ page, limit: PAGE_SIZE, status, place, from, to })
       .then((res) => {
         setRequests(res.data);
         setMeta(res.meta);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [page, reloadCount]);
+  }, [page, status, place, from, to, reloadCount]);
 
   // "Showing 1-10 of 23 requests"
   const first = (meta.page - 1) * meta.limit + 1;
@@ -58,6 +95,18 @@ export default function MyRequests() {
         {newRequestButton}
       </div>
 
+      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Select label="Status" name="status" value={status} onChange={(e) => setParam('status', e.target.value)} placeholder="Any status" options={STATUS_OPTIONS} />
+        <Select label="Place" name="place" value={place} onChange={(e) => setParam('place', e.target.value)} placeholder="Anywhere" options={PLACE_OPTIONS} />
+        <Input label="Created from" name="from" type="date" value={from} onChange={(e) => setParam('from', e.target.value)} />
+        <Input label="Created to" name="to" type="date" value={to} onChange={(e) => setParam('to', e.target.value)} />
+        <div className="flex items-end">
+          <Button variant="secondary" className="w-full" disabled={!hasFilters} onClick={clearFilters}>
+            Clear filters
+          </Button>
+        </div>
+      </div>
+
       {loading ? (
         <Loader />
       ) : error ? (
@@ -65,6 +114,12 @@ export default function MyRequests() {
           title="Could not load your requests"
           text={error}
           action={<Button variant="secondary" onClick={() => setReloadCount(reloadCount + 1)}>Try again</Button>}
+        />
+      ) : requests.length === 0 && hasFilters ? (
+        <EmptyState
+          title="No requests match these filters"
+          text="Try another status, place or date range."
+          action={<Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}
         />
       ) : requests.length === 0 ? (
         <EmptyState
