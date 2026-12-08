@@ -22,6 +22,13 @@ import AssetList from './pages/assets/AssetList';
 import AssetDetail from './pages/assets/AssetDetail';
 import AssetForm from './pages/assets/AssetForm';
 
+
+// Member-4
+import VendorDirectory from './pages/vendors/VendorDirectory';
+import MyTechnicians from './pages/vendors/MyTechnicians';
+import QuoteList from './pages/quotes/QuoteList';
+import QuoteCompare from './pages/quotes/QuoteCompare';
+import JobsToQuote from './pages/quotes/JobsToQuote';
 // Member-2
 import ReviewList from './pages/dispatch/ReviewList';
 import ReviewRequest from './pages/dispatch/ReviewRequest';
@@ -69,6 +76,10 @@ export default function App() {
         <Route path="requests/new" element={<NewRequest />} />
         <Route path="requests/:id" element={<RequestDetail />} />
         <Route path="requests/:id/edit" element={<EditRequest />} />
+
+        {/* Member-4 */}
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
       </Route>
 
       {/* Manager pages */}
@@ -82,6 +93,11 @@ export default function App() {
         <Route path="assets/new" element={<AssetForm />} />
         <Route path="assets/:id" element={<AssetDetail />} />
         <Route path="assets/:id/edit" element={<AssetForm />} />
+        
+        {/* Member-4 */}
+        <Route path="vendors" element={<VendorDirectory />} />
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
       </Route>
 
       {/* Owner pages */}
@@ -92,6 +108,10 @@ export default function App() {
       {/* Vendor pages */}
       <Route path="/vendor" element={roleLayout('vendor')}>
         <Route index element={<RoleHome />} />
+        {/* Member-4 */}
+        <Route path="technicians" element={<MyTechnicians />} />
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
         {/* Member-2 */}
         <Route path="jobs" element={<VendorJobs />} />
       </Route>
@@ -99,6 +119,10 @@ export default function App() {
       {/* Technician pages */}
       <Route path="/technician" element={roleLayout('technician')}>
         <Route index element={<RoleHome />} />
+        {/* Member-4 */}
+        <Route path="jobs" element={<JobsToQuote />} />
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
       </Route>
 
       {/* Admin pages */}
