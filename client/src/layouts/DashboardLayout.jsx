@@ -12,6 +12,7 @@ const NAV_LINKS = {
     { to: '/resident', label: 'Home' },
     { to: '/resident/requests', label: 'My Requests' },
     { to: '/resident/requests/new', label: 'New Request' },
+    { to: '/resident/issues', label: 'Building issues' },
     // Member-4
     { to: '/resident/quotes', label: 'Quotes' },
     { to: '/profile', label: 'Profile' },

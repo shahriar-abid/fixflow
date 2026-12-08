@@ -36,4 +36,16 @@ async function cancel(req, res) {
   res.json({ success: true, data: request, message: 'Request cancelled' });
 }
 
-module.exports = { create, listMine, getOne, update, cancel };
+// GET /api/requests/building-issues
+async function listBuildingIssues(req, res) {
+  const requests = await requestService.listBuildingIssues(req.user);
+  res.json({ success: true, data: requests });
+}
+
+// POST /api/requests/:id/me-too
+async function meToo(req, res) {
+  const request = await requestService.addMeToo(req.user, req.params.id);
+  res.json({ success: true, data: request, message: 'Added: this affects you too' });
+}
+
+module.exports = { create, listMine, getOne, update, cancel, listBuildingIssues, meToo };

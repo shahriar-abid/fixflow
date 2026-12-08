@@ -160,6 +160,35 @@ async function getRequestById(user, id) {
   return findRequestForClient(id);
 }
 
+// open common-area requests of the resident's building, newest first
+async function listBuildingIssues(user) {
+  const flat = await Flat.findOne({ occupant: user._id });
+  if (!flat) throw new AppError(403, 'Your account is not linked to a flat');
+
+  return Request.find({ building: flat.building, scope: 'common', status: { $nin: CLOSED_STATUSES } })
+    .sort({ createdAt: -1 })
+    .populate('reportedBy', 'name');
+}
+
+// a resident says the common-area issue affects them too, once
+async function addMeToo(user, id) {
+  const request = await Request.findById(id);
+  if (!request) throw new AppError(404, 'Request not found');
+
+  const flat = await Flat.findOne({ occupant: user._id });
+  if (!flat || !flat.building.equals(request.building)) {
+    throw new AppError(403, 'This request is not in your building');
+  }
+  if (request.scope !== 'common') throw new AppError(409, '"Me too" is only for common-area issues');
+  if (CLOSED_STATUSES.includes(request.status)) throw new AppError(409, `This issue is already ${request.status}`);
+  if (request.reportedBy.equals(user._id)) throw new AppError(409, 'You reported this issue yourself');
+  if (request.meToo.some((personId) => personId.equals(user._id))) throw new AppError(409, 'You already pressed "Me too" on this issue');
+
+  request.meToo.push(user._id);
+  await request.save();
+  return request;
+}
+
 // Submitted: plain edit. Rejected: edit and resend, the status goes back to Submitted.
 // Returns { request, resent }.
 async function updateRequest(user, id, data, files = []) {
@@ -225,4 +254,12 @@ async function cancelRequest(user, id, reason) {
   return findRequestForClient(request._id);
 }
 
-module.exports = { createRequest, listMyRequests, getRequestById, updateRequest, cancelRequest };
+module.exports = {
+  createRequest,
+  listMyRequests,
+  getRequestById,
+  updateRequest,
+  cancelRequest,
+  listBuildingIssues,
+  addMeToo,
+};

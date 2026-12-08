@@ -17,6 +17,7 @@ import NewRequest from './pages/requests/NewRequest';
 import RequestDetail from './pages/requests/RequestDetail';
 import EditRequest from './pages/requests/EditRequest';
 import RequestView from './pages/requests/RequestView';
+import BuildingIssues from './pages/requests/BuildingIssues';
 
 // Member-3
 import AssetList from './pages/assets/AssetList';
@@ -77,6 +78,7 @@ export default function App() {
         <Route path="requests/new" element={<NewRequest />} />
         <Route path="requests/:id" element={<RequestDetail />} />
         <Route path="requests/:id/edit" element={<EditRequest />} />
+        <Route path="issues" element={<BuildingIssues />} />
 
         {/* Member-4 */}
         <Route path="quotes" element={<QuoteList />} />

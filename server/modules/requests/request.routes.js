@@ -66,11 +66,13 @@ router.use(protect);
 
 router.post('/', allow('resident'), upload.array('photos', 5), createRules, validate, ctrl.create);
 
-// before "/:id", or Express reads "mine" as an id
+// before "/:id", or Express reads "mine" and "building-issues" as an id
 router.get('/mine', allow('resident'), listRules, validate, ctrl.listMine);
+router.get('/building-issues', allow('resident'), ctrl.listBuildingIssues);
 
 // the service lets in only the people involved in the request
 router.get('/:id', allow('resident', 'manager', 'vendor', 'technician', 'admin'), idRule, validate, ctrl.getOne);
+router.post('/:id/me-too', allow('resident'), idRule, validate, ctrl.meToo);
 router.patch('/:id', allow('resident'), upload.array('photos', 5), updateRules, validate, ctrl.update);
 router.patch('/:id/cancel', allow('resident'), cancelRules, validate, ctrl.cancel);
 
