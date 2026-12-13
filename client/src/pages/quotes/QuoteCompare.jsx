@@ -79,6 +79,14 @@ export default function QuoteCompare() {
         </div>
       )}
 
+      {quotes.some((quote) => quote.status === 'Accepted') && (
+        <p className="mb-4">
+          <Link to={`${HOME_PATH[user.role]}/costs/${request._id}`} className="text-sm font-semibold text-primary hover:underline">
+            See job costs →
+          </Link>
+        </p>
+      )}
+
       {quotes.length === 0 && <EmptyState title="No quotes for this job yet" />}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
