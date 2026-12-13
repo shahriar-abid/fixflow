@@ -20,6 +20,12 @@ const quotes = [
     offers: [['sohel', 1200, '', 9, 13]],
   },
   {
+    code: 'QT-0028', request: 'FX-1039', vendor: 'pipefix', technician: 'rana',
+    diagnosis: 'Old pipe section blocked and cracked, needs replacing.',
+    visitFee: 300, labour: 1200, parts: 1000, status: 'Accepted',
+    offers: [['rana', 2500, 'Replace the pipe section', 13, 13]],
+  },
+  {
     code: 'QT-0029', request: 'FX-1046', vendor: 'lifttech', technician: 'imran',
     diagnosis: 'Door sensor faulty and the motor brake pads worn.',
     visitFee: 1000, labour: 6000, parts: 11000, status: 'Accepted',
