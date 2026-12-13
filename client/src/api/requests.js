@@ -5,7 +5,7 @@ import client from './client';
 // formData holds the fields and the "photos" files; axios sends it as multipart
 export const createRequest = (formData) => client.post('/requests', formData);
 
-// params: { page, limit }
+// params: { page, limit, status, place, from, to }
 export const getMyRequests = (params) => client.get('/requests/mine', { params });
 
 export const getRequest = (id) => client.get(`/requests/${id}`);
@@ -14,3 +14,11 @@ export const getRequest = (id) => client.get(`/requests/${id}`);
 export const updateRequest = (id, formData) => client.patch(`/requests/${id}`, formData);
 
 export const cancelRequest = (id, reason) => client.patch(`/requests/${id}/cancel`, { reason });
+
+// appliances in my own flat, for the report form
+export const getMyFlatAssets = () => client.get('/requests/my-flat-assets');
+
+// open common-area requests of my building
+export const getBuildingIssues = () => client.get('/requests/building-issues');
+export const addMeToo = (id) => client.post(`/requests/${id}/me-too`);
+export const removeMeToo = (id) => client.delete(`/requests/${id}/me-too`);

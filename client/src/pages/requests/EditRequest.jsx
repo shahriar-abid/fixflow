@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Info } from 'lucide-react';
 
 import { useAuth } from '../../context/AuthContext';
-import { getRequest, updateRequest } from '../../api/requests';
+import { getMyFlatAssets, getRequest, updateRequest } from '../../api/requests';
 import { toFieldErrors } from '../../lib/errors';
 import { REQUEST_STATUS } from '../../constants';
 import Button from '../../components/Button';
@@ -22,6 +22,13 @@ export default function EditRequest() {
   const [loadError, setLoadError] = useState('');
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [assets, setAssets] = useState([]);
+
+  useEffect(() => {
+    getMyFlatAssets()
+      .then((res) => setAssets(res.data))
+      .catch(() => setAssets([]));
+  }, []);
 
   useEffect(() => {
     getRequest(id)
@@ -109,6 +116,7 @@ export default function EditRequest() {
             scope: request.scope,
             area: request.area || '',
             floor: request.floor || '',
+            asset: request.asset ? request.asset._id : '',
             category: request.category,
             priority: request.priority,
             title: request.title,
@@ -117,6 +125,7 @@ export default function EditRequest() {
             handler: request.handler,
           }}
           scopeLocked
+          assets={assets}
           existingPhotos={request.photos}
           errors={errors}
           submitting={saving}

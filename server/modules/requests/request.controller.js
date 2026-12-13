@@ -6,13 +6,14 @@ async function create(req, res) {
   res.status(201).json({ success: true, data: request, message: 'Request submitted' });
 }
 
-// GET /api/requests/mine?page=1&limit=10
+// GET /api/requests/mine?page=1&limit=10&status=Approved&place=common&from=2026-12-01&to=2026-12-07
 async function listMine(req, res) {
   // query values arrive as strings
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 10;
+  const { status, place, from, to } = req.query;
 
-  const { requests, meta } = await requestService.listMyRequests(req.user, { page, limit });
+  const { requests, meta } = await requestService.listMyRequests(req.user, { page, limit, status, place, from, to });
   res.json({ success: true, data: requests, meta });
 }
 
@@ -35,4 +36,28 @@ async function cancel(req, res) {
   res.json({ success: true, data: request, message: 'Request cancelled' });
 }
 
-module.exports = { create, listMine, getOne, update, cancel };
+// GET /api/requests/building-issues
+async function listBuildingIssues(req, res) {
+  const requests = await requestService.listBuildingIssues(req.user);
+  res.json({ success: true, data: requests });
+}
+
+// POST /api/requests/:id/me-too
+async function meToo(req, res) {
+  const request = await requestService.addMeToo(req.user, req.params.id);
+  res.json({ success: true, data: request, message: 'Added: this affects you too' });
+}
+
+// GET /api/requests/my-flat-assets
+async function listMyFlatAssets(req, res) {
+  const assets = await requestService.listMyFlatAssets(req.user);
+  res.json({ success: true, data: assets });
+}
+
+// DELETE /api/requests/:id/me-too
+async function removeMeToo(req, res) {
+  const request = await requestService.removeMeToo(req.user, req.params.id);
+  res.json({ success: true, data: request, message: 'Removed your "Me too"' });
+}
+
+module.exports = { create, listMine, getOne, update, cancel, listBuildingIssues, listMyFlatAssets, meToo, removeMeToo };

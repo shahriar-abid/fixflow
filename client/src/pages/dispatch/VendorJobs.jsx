@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 
 import { assignTechnician, declineJob, getVendorJobs, getVendorTechnicians } from '../../api/dispatch';
 import { REQUEST_STATUS } from '../../constants';
@@ -137,6 +138,7 @@ export default function VendorJobs() {
               </p>
             )}
 
+            <Link to={`/vendor/requests/${item._id}`} className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">Timeline and comments</Link>
             {item.status === REQUEST_STATUS.VENDOR_REQUESTED && (
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <Button onClick={() => openForm(item)}>Assign technician</Button>

@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { TriangleAlert } from 'lucide-react';
 
 import { useAuth } from '../../context/AuthContext';
-import { createRequest } from '../../api/requests';
+import { createRequest, getMyFlatAssets } from '../../api/requests';
 import { toFieldErrors } from '../../lib/errors';
 import EmptyState from '../../components/EmptyState';
 import RequestForm from './RequestForm';
@@ -14,6 +14,7 @@ const EMPTY_FORM = {
   scope: 'flat',
   area: '',
   floor: '',
+  asset: '',
   category: '',
   priority: '',
   title: '',
@@ -29,6 +30,14 @@ export default function NewRequest() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState(null); // the saved request
+  const [assets, setAssets] = useState([]);
+
+  // the picker is optional, so a failed load just leaves it empty
+  useEffect(() => {
+    getMyFlatAssets()
+      .then((res) => setAssets(res.data))
+      .catch(() => setAssets([]));
+  }, []);
 
   if (!user.flat) {
     return <EmptyState title="No flat linked" text="Your account is not linked to a flat, so you cannot submit requests." />;
@@ -73,6 +82,7 @@ export default function NewRequest() {
         <RequestForm
           flatLabel={`${user.flat.building.name} · Flat ${user.flat.no}`}
           initialValues={EMPTY_FORM}
+          assets={assets}
           errors={errors}
           submitting={submitting}
           submitLabel="Submit Request"

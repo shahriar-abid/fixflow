@@ -21,6 +21,7 @@ app.use('/api/notifications', require('./modules/notifications/notification.rout
 
 // Member-1
 app.use('/api/requests', require('./modules/requests/request.routes'));
+app.use('/api/comments', require('./modules/comments/comment.routes'));
 
 // Member-3
 app.use('/api/assets', require('./modules/assets/asset.routes'));
