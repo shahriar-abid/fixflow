@@ -253,6 +253,8 @@ async function reviseQuote(user, quoteId, { amount, note }) {
 
 module.exports = {
   findHandlerId,
+  currentAmount,
+  taka,
   listJobsToQuote,
   createQuote,
   listQuotes,
