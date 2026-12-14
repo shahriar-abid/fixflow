@@ -23,6 +23,7 @@ import BuildingIssues from './pages/requests/BuildingIssues';
 import AssetList from './pages/assets/AssetList';
 import AssetDetail from './pages/assets/AssetDetail';
 import AssetForm from './pages/assets/AssetForm';
+import PartList from './pages/parts/PartList';
 
 
 // Member-4
@@ -103,6 +104,7 @@ export default function App() {
         <Route path="assets/new" element={<AssetForm />} />
         <Route path="assets/:id" element={<AssetDetail />} />
         <Route path="assets/:id/edit" element={<AssetForm />} />
+        <Route path="parts" element={<PartList />} />
         
         {/* Member-4 */}
         <Route path="vendors" element={<VendorDirectory />} />

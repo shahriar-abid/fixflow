@@ -32,6 +32,7 @@ export const RESCHEDULE_STATUSES = ['Pending', 'Accepted', 'Changed'];
 
 export const ASSET_TYPES = ['AC', 'Lift', 'Generator', 'Pump', 'Fire safety', 'CCTV', 'Water heater', 'Appliance', 'Other'];
 export const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired'];
+export const STOCK_ACTIONS = ['Receive', 'Consume', 'Adjust'];
 export const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 
 // where each role lands after login
