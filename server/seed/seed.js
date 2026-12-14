@@ -119,6 +119,7 @@ async function seed() {
   await require('./requests.seed')(data);
   // Member-3
   await require('./assets.seed')(data);
+  await require('./parts.seed')(data);
 
   // Member-4
   await require('./quotes.seed')(data);
