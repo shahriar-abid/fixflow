@@ -22,3 +22,8 @@ export const getMyFlatAssets = () => client.get('/requests/my-flat-assets');
 export const getBuildingIssues = () => client.get('/requests/building-issues');
 export const addMeToo = (id) => client.post(`/requests/${id}/me-too`);
 export const removeMeToo = (id) => client.delete(`/requests/${id}/me-too`);
+
+// after the repair
+export const confirmRepair = (id) => client.patch(`/requests/${id}/confirm`);
+export const reopenRequest = (id, reason) => client.patch(`/requests/${id}/reopen`, { reason });
+export const rateRepair = (id, stars, comment) => client.post(`/requests/${id}/rating`, { stars, comment });

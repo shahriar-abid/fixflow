@@ -12,6 +12,7 @@ import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import VisitPanel from '../dispatch/VisitPanel';
 import CancelRequestModal from './CancelRequestModal';
+import RepairCheck from './RepairCheck';
 import RequestComments from './RequestComments';
 import RequestTimeline from './RequestTimeline';
 import { CategoryIcon, PriorityLabel } from './RequestBits';
@@ -155,6 +156,7 @@ export default function RequestDetail() {
               {request.vendor && <p className="mt-3 text-sm">Vendor: {request.vendor.name}</p>}
               {request.technician && <p className="text-sm">Technician: {request.technician.name}</p>}
               {isMine && <VisitPanel request={request} onRequested={(reschedule) => setRequest({ ...request, reschedule })} />}
+              {isMine && <RepairCheck request={request} onUpdated={setRequest} />}
             </>
           )}
         </aside>
