@@ -10,6 +10,7 @@ import StatusBadge from '../../components/StatusBadge';
 import ReviewPanel from './ReviewPanel';
 import SendPanel from './SendPanel';
 import ManagerCloseActions from '../requests/ManagerCloseActions';
+import AiSuggestion from '../ai/AiSuggestion';
 
 // one request for the manager: the details, then the action for its status
 export default function ReviewRequest() {
@@ -56,6 +57,7 @@ export default function ReviewRequest() {
           </div>
 
           <p className="mt-4 whitespace-pre-line text-sm text-ink-2">{request.description}</p>
+          {request.status === REQUEST_STATUS.SUBMITTED && <AiSuggestion request={request} onApplied={load} />}
 
           {request.preferredTech && (
             <p className="mt-4 text-sm">
@@ -95,7 +97,7 @@ export default function ReviewRequest() {
         </section>
 
         <aside className="rounded-xl border border-line bg-surface p-5 lg:self-start">
-          {request.status === REQUEST_STATUS.SUBMITTED && <ReviewPanel request={request} onDone={load} />}
+          {request.status === REQUEST_STATUS.SUBMITTED && <ReviewPanel key={request.updatedAt} request={request} onDone={load} />}
           {request.status === REQUEST_STATUS.APPROVED && <SendPanel request={request} onDone={load} />}
           {request.status !== REQUEST_STATUS.SUBMITTED && request.status !== REQUEST_STATUS.APPROVED && (
             <>

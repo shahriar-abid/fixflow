@@ -34,6 +34,7 @@ manager: [
     { to: '/manager/quotes', label: 'Quotes' },
     { to: '/manager/costs', label: 'Costs' },
     { to: '/manager/fund', label: 'Fund' },
+    { to: '/manager/analytics', label: 'Analytics' },
     { to: '/profile', label: 'Profile' },
   ],
   owner: [

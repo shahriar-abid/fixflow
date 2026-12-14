@@ -35,6 +35,7 @@ import JobsToQuote from './pages/quotes/JobsToQuote';
 import CostList from './pages/costs/CostList';
 import JobCost from './pages/costs/JobCost';
 import BuildingFund from './pages/costs/BuildingFund';
+import Analytics from './pages/analytics/Analytics';
 // Member-2
 import ReviewList from './pages/dispatch/ReviewList';
 import ReviewRequest from './pages/dispatch/ReviewRequest';
@@ -113,6 +114,7 @@ export default function App() {
         <Route path="costs" element={<CostList />} />
         <Route path="costs/:requestId" element={<JobCost />} />
         <Route path="fund" element={<BuildingFund />} />
+        <Route path="analytics" element={<Analytics />} />
       </Route>
 
       {/* Owner pages */}
