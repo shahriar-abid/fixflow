@@ -1,5 +1,5 @@
 const AppError = require('../../shared/AppError');
-const { REQUEST_STATUS } = require('../../shared/constants');
+const { REQUEST_STATUS, RESCHEDULE_STATUSES } = require('../../shared/constants');
 const Asset = require('../assets/asset.model');
 const User = require('../auth/user.model');
 const Building = require('../buildings/building.model');
@@ -10,8 +10,12 @@ const { changeStatus } = require('../requests/request.status');
 // Member-2
 // Review and dispatch work on the Request model, so this module has no model of its own.
 
-// two visits of one technician closer than this are a clash
-const VISIT_MINUTES = 60;
+const [PENDING, ACCEPTED, CHANGED] = RESCHEDULE_STATUSES;
+const VISIT_STATUS = {
+  inspection: REQUEST_STATUS.INSPECTION_SCHEDULED,
+  repair: REQUEST_STATUS.REPAIR_SCHEDULED,
+};
+
 // a visit on a request in one of these no longer takes the technician's time
 const CLOSED_STATUSES = [REQUEST_STATUS.CANCELLED, REQUEST_STATUS.REJECTED, REQUEST_STATUS.COMPLETED];
 
@@ -120,6 +124,9 @@ async function sendToVendor(manager, id, data) {
 
   request.vendor = vendor._id;
   request.technician = null;
+  request.reschedule = undefined;
+  request.inspectionVisit = undefined;
+  request.repairVisit = undefined;
 
   let note = `Sent to ${vendor.name}`;
   if (data.note) note = `${note}; ${data.note}`;
@@ -147,8 +154,8 @@ async function listVendorJobs(vendor) {
   const requests = await populateRequest(
     Request.find({
       vendor: vendor._id,
-      status: { $in: [REQUEST_STATUS.VENDOR_REQUESTED, REQUEST_STATUS.INSPECTION_SCHEDULED] },
-    }).sort({ updatedAt: -1 })
+      status: { $in: [REQUEST_STATUS.VENDOR_REQUESTED, ...Object.values(VISIT_STATUS)] },
+    }).select('+reschedule.reason').sort({ updatedAt: -1 })
   );
 
   const jobs = [];
@@ -160,21 +167,20 @@ async function listVendorJobs(vendor) {
   return jobs;
 }
 
-// a technician's booked visits that are still to come
-async function upcomingVisits(technicianId) {
-  const requests = await Request.find({ technician: technicianId, status: { $nin: CLOSED_STATUSES } }).select('code inspectionVisit repairVisit');
+async function upcomingVisits(technicianId, session = null) {
+  const requests = await Request.find({ technician: technicianId, status: { $nin: CLOSED_STATUSES } })
+    .select('code inspectionVisit repairVisit')
+    .session(session);
 
   const now = new Date();
   const visits = [];
   for (const request of requests) {
-    if (request.inspectionVisit && request.inspectionVisit.at > now) {
-      visits.push({ code: request.code, kind: 'Inspection', at: request.inspectionVisit.at });
-    }
-    if (request.repairVisit && request.repairVisit.at > now) {
-      visits.push({ code: request.code, kind: 'Repair', at: request.repairVisit.at });
+    for (const kind of Object.keys(VISIT_STATUS)) {
+      const visit = request[`${kind}Visit`];
+      if (visit?.endAt > now) visits.push({ code: request.code, kind, at: visit.at, endAt: visit.endAt });
     }
   }
-  return visits;
+  return visits.sort((a, b) => a.at - b.at);
 }
 
 // the vendor's technicians with skills and booked visits, to pick someone free
@@ -193,59 +199,94 @@ async function listVendorTechnicians(vendor) {
   return list;
 }
 
-// the other request whose visit clashes with this time, or null
-async function findClash(technicianId, at, exceptRequestId) {
-  const windowMs = VISIT_MINUTES * 60 * 1000;
-  const from = new Date(at.getTime() - windowMs);
-  const to = new Date(at.getTime() + windowMs);
-
-  // a clash is a visit less than VISIT_MINUTES before or after the new one
-  return Request.findOne({
-    _id: { $ne: exceptRequestId },
-    technician: technicianId,
-    status: { $nin: CLOSED_STATUSES },
-    $or: [
-      { 'inspectionVisit.at': { $gt: from, $lt: to } },
-      { 'repairVisit.at': { $gt: from, $lt: to } },
-    ],
-  });
+function lockTechnician(technicianId, vendorId, session) {
+  return User.findOneAndUpdate(
+    { _id: technicianId, vendor: vendorId, role: 'technician', isActive: true },
+    { $inc: { __v: 1 } },
+    { session, timestamps: false }
+  );
 }
 
-async function assignTechnician(vendor, id, data) {
+async function scheduleVisit(vendor, id, kind, { at, endAt }, technicianId) {
+  if (at <= new Date()) throw new AppError(400, 'Choose a future start time');
+  if (endAt <= at) throw new AppError(400, 'End time must be after start time');
+
+  const note = await Request.db.transaction(async (session) => {
+    const request = await Request.findById(id).session(session);
+    if (!request) throw new AppError(404, 'Request not found');
+    if (!request.vendor?.equals(vendor._id)) throw new AppError(403, 'This job was not sent to you');
+
+    const status = technicianId ? REQUEST_STATUS.VENDOR_REQUESTED : VISIT_STATUS[kind];
+    if (request.status !== status) throw new AppError(409, 'This visit cannot be scheduled at this stage');
+
+    const technician = await lockTechnician(technicianId || request.technician, vendor._id, session);
+    if (!technician) throw new AppError(403, 'Choose an active technician who works for you');
+
+    const visits = await upcomingVisits(technician._id, session);
+    const clash = visits.find((visit) =>
+      (visit.code !== request.code || visit.kind !== kind) && visit.at < endAt && at < visit.endAt
+    );
+    if (clash) throw new AppError(409, `${technician.name} is already booked for ${clash.code} at that time`);
+
+    const visit = request[`${kind}Visit`];
+    if (visit.at?.getTime() === at.getTime() && visit.endAt?.getTime() === endAt.getTime()) {
+      throw new AppError(409, 'Choose a different visit time');
+    }
+
+    const action = visit.at ? 'rescheduled' : 'scheduled';
+    visit.at = at;
+    visit.endAt = endAt;
+    const message = `${technician.name} · ${kind} ${action} from ${formatVisit(at)} to ${formatVisit(endAt)}`;
+
+    if (technicianId) {
+      request.technician = technician._id;
+      await changeStatus(request, REQUEST_STATUS.INSPECTION_SCHEDULED, vendor._id, message);
+    } else {
+      const suggestion = request.reschedule;
+      if (suggestion?.kind === kind && suggestion.status === PENDING) {
+        suggestion.status = suggestion.wantAt.getTime() === at.getTime() ? ACCEPTED : CHANGED;
+      } else {
+        request.reschedule = undefined;
+      }
+      request.statusHistory.push({ status, by: vendor._id, note: message });
+      await request.save();
+    }
+    return message;
+  });
+
+  const request = await populateRequest(Request.findById(id));
+  await notify(request.reportedBy._id, `${request.code}: ${note}.`, id);
+  await notify(request.technician._id, `${request.code}: ${note}.`, id);
+  return request;
+}
+
+async function requestReschedule(resident, id, kind, { reason, wantAt }) {
+  if (wantAt <= new Date()) throw new AppError(400, 'Suggest a future time');
+
   const request = await Request.findById(id);
   if (!request) throw new AppError(404, 'Request not found');
-  if (!request.vendor || !request.vendor.equals(vendor._id)) {
-    throw new AppError(403, 'This job was not sent to you');
+  if (!request.reportedBy.equals(resident._id)) throw new AppError(403, 'You did not report this request');
+
+  const visit = request[`${kind}Visit`];
+  if (request.status !== VISIT_STATUS[kind] || !visit.at || visit.at <= new Date()) {
+    throw new AppError(409, 'Only an upcoming visit can be rescheduled');
   }
-  if (request.status !== REQUEST_STATUS.VENDOR_REQUESTED) {
-    throw new AppError(409, `A technician can be assigned only while the request is ${REQUEST_STATUS.VENDOR_REQUESTED}`);
-  }
+  if (wantAt.getTime() === visit.at.getTime()) throw new AppError(400, 'Suggest a different start time');
 
-  const technician = await User.findById(data.technician);
-  if (!technician || technician.role !== 'technician' || !technician.isActive) {
-    throw new AppError(404, 'Technician not found');
-  }
-  if (!technician.vendor.equals(vendor._id)) throw new AppError(403, 'This technician does not work for you');
+  const reschedule = { kind, reason, wantAt, by: resident._id, status: PENDING };
+  const updated = await Request.findOneAndUpdate(
+    {
+      _id: id,
+      status: request.status,
+      [`${kind}Visit.at`]: visit.at,
+      $or: [{ 'reschedule.kind': { $ne: kind } }, { 'reschedule.status': { $ne: PENDING } }],
+    },
+    { $set: { reschedule } }
+  );
+  if (!updated) throw new AppError(409, 'The visit changed or a request is already pending');
 
-  const at = data.at;
-  if (at <= new Date()) {
-    throw new AppError(400, 'Validation failed', [{ field: 'at', message: 'The inspection must be in the future' }]);
-  }
-
-  const clash = await findClash(technician._id, at, request._id);
-  if (clash) {
-    throw new AppError(409, `${technician.name} already has a visit for ${clash.code} around that time`);
-  }
-
-  request.technician = technician._id;
-  request.inspectionVisit = { at };
-  const when = formatVisit(at);
-  await changeStatus(request, REQUEST_STATUS.INSPECTION_SCHEDULED, vendor._id, `${technician.name}, ${when}`);
-
-  await notify(request.reportedBy, `${request.code}: ${technician.name} from ${vendor.name} will inspect on ${when}.`, request._id);
-  await notify(technician._id, `${request.code}: inspection visit on ${when}.`, request._id);
-
-  return populateRequest(Request.findById(request._id));
+  await notify(request.vendor, `${request.code}: the resident suggested ${formatVisit(wantAt)} for the ${kind}.`, id);
+  return reschedule;
 }
 
 // the vendor hands the job back: the manager picks another vendor
@@ -278,6 +319,7 @@ module.exports = {
   sendToVendor,
   listVendorJobs,
   listVendorTechnicians,
-  assignTechnician,
+  scheduleVisit,
+  requestReschedule,
   declineJob,
 };
