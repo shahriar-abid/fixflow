@@ -90,6 +90,12 @@ async function remind(req, res) {
   res.json({ success: true, message: 'Reminder sent to the resident' });
 }
 
+// GET /api/requests/to-close
+async function listToClose(req, res) {
+  const requests = await requestService.listJobsToClose(req.user);
+  res.json({ success: true, data: requests });
+}
+
 module.exports = {
   create,
   listMine,
@@ -105,4 +111,5 @@ module.exports = {
   rate,
   sendBack,
   remind,
+  listToClose,
 };

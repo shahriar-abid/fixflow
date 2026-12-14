@@ -31,3 +31,5 @@ export const rateRepair = (id, stars, comment) => client.post(`/requests/${id}/r
 // manager
 export const sendBackRequest = (id, note) => client.patch(`/requests/${id}/send-back`, { note });
 export const remindResident = (id) => client.post(`/requests/${id}/remind`);
+// Pending Verification and Reopened jobs of the manager's building
+export const getJobsToClose = () => client.get('/requests/to-close');

@@ -88,6 +88,7 @@ router.post('/', allow('resident'), upload.array('photos', 5), createRules, vali
 router.get('/mine', allow('resident'), listRules, validate, ctrl.listMine);
 router.get('/building-issues', allow('resident'), ctrl.listBuildingIssues);
 router.get('/my-flat-assets', allow('resident'), ctrl.listMyFlatAssets);
+router.get('/to-close', allow('manager'), ctrl.listToClose);
 
 // the service lets in only the people involved in the request
 router.get('/:id', allow('resident', 'manager', 'vendor', 'technician', 'admin'), idRule, validate, ctrl.getOne);

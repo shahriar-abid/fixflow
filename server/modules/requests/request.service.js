@@ -387,6 +387,18 @@ async function findManagedRequest(manager, id) {
   return request;
 }
 
+// the manager's jobs waiting for the resident's check, and the reopened ones, oldest first
+function listJobsToClose(manager) {
+  return Request.find({
+    building: manager.building,
+    status: { $in: [REQUEST_STATUS.PENDING_VERIFICATION, REQUEST_STATUS.REOPENED] },
+  })
+    .sort({ createdAt: 1 })
+    .populate('flat', 'no')
+    .populate('reportedBy', 'name')
+    .populate('vendor', 'name');
+}
+
 // a reopened job goes back to Approved and is sent to a vendor again;
 // sendToVendor clears the old technician and visits
 async function sendBack(manager, id, note) {
@@ -423,6 +435,7 @@ module.exports = {
   rateRepair,
   sendBack,
   remindResident,
+  listJobsToClose,
   createRequest,
   listMyRequests,
   getRequestById,
