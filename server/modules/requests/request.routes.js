@@ -59,6 +59,12 @@ const reopenRules = [
     .isLength({ max: 500 }).withMessage('Reason can be at most 500 characters'),
 ];
 
+const ratingRules = [
+  ...idRule,
+  body('stars').isInt({ min: 1, max: 5 }).withMessage('Choose 1 to 5 stars').toInt(),
+  body('comment').optional().trim().isLength({ max: 500 }).withMessage('Comment can be at most 500 characters'),
+];
+
 const listRules = [
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be 1 or more'),
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50'),
@@ -86,5 +92,6 @@ router.patch('/:id', allow('resident'), upload.array('photos', 5), updateRules, 
 router.patch('/:id/cancel', allow('resident'), cancelRules, validate, ctrl.cancel);
 router.patch('/:id/confirm', allow('resident'), idRule, validate, ctrl.confirm);
 router.patch('/:id/reopen', allow('resident'), reopenRules, validate, ctrl.reopen);
+router.post('/:id/rating', allow('resident'), ratingRules, validate, ctrl.rate);
 
 module.exports = router;

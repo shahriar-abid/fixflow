@@ -359,9 +359,28 @@ async function reopenRequest(user, id, reason) {
   return findRequestForClient(request._id);
 }
 
+// once per completed job; a reopen clears it so the redo is rated again
+async function rateRepair(user, id, stars, comment) {
+  const request = await findOwnRequest(user, id);
+
+  if (request.status !== REQUEST_STATUS.COMPLETED) {
+    throw new AppError(409, `You can only rate a repair once it is ${REQUEST_STATUS.COMPLETED}`);
+  }
+  if (request.rating && request.rating.stars) {
+    throw new AppError(409, 'You have already rated this repair');
+  }
+
+  request.rating = { stars, comment };
+  await request.save();
+  await notifyRepairTeam(request, `${request.code}: ${user.name} rated the repair ${stars} out of 5.`);
+
+  return findRequestForClient(request._id);
+}
+
 module.exports = {
   confirmRepair,
   reopenRequest,
+  rateRepair,
   createRequest,
   listMyRequests,
   getRequestById,

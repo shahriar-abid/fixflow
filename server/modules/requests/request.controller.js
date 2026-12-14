@@ -72,6 +72,12 @@ async function reopen(req, res) {
   res.json({ success: true, data: request, message: 'Request reopened' });
 }
 
+// POST /api/requests/:id/rating  body: { stars, comment? }
+async function rate(req, res) {
+  const request = await requestService.rateRepair(req.user, req.params.id, req.body.stars, req.body.comment);
+  res.status(201).json({ success: true, data: request, message: 'Thanks for rating the repair' });
+}
+
 module.exports = {
   create,
   listMine,
@@ -84,4 +90,5 @@ module.exports = {
   removeMeToo,
   confirm,
   reopen,
+  rate,
 };
