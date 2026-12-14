@@ -53,6 +53,12 @@ const cancelRules = [
     .isLength({ max: 500 }).withMessage('Reason can be at most 500 characters'),
 ];
 
+const reopenRules = [
+  ...idRule,
+  body('reason').trim().notEmpty().withMessage('Please say what is still wrong')
+    .isLength({ max: 500 }).withMessage('Reason can be at most 500 characters'),
+];
+
 const listRules = [
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be 1 or more'),
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50'),
@@ -78,5 +84,7 @@ router.post('/:id/me-too', allow('resident'), idRule, validate, ctrl.meToo);
 router.delete('/:id/me-too', allow('resident'), idRule, validate, ctrl.removeMeToo);
 router.patch('/:id', allow('resident'), upload.array('photos', 5), updateRules, validate, ctrl.update);
 router.patch('/:id/cancel', allow('resident'), cancelRules, validate, ctrl.cancel);
+router.patch('/:id/confirm', allow('resident'), idRule, validate, ctrl.confirm);
+router.patch('/:id/reopen', allow('resident'), reopenRules, validate, ctrl.reopen);
 
 module.exports = router;

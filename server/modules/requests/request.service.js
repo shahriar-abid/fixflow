@@ -8,7 +8,7 @@ const Flat = require('../buildings/flat.model');
 const { notify, notifyMany } = require('../notifications/notification.service');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
-const { isInvolved } = require('./request.access');
+const { involvedIds, isInvolved } = require('./request.access');
 
 const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
@@ -307,7 +307,46 @@ async function cancelRequest(user, id, reason) {
   return findRequestForClient(request._id);
 }
 
+// manager, vendor and technician of the request, without the resident
+async function notifyRepairTeam(request, text) {
+  const ids = await involvedIds(request);
+  const team = ids.filter((personId) => !personId.equals(request.reportedBy));
+  await notifyMany(team, text, request._id);
+}
+
+// the resident says the repair worked
+async function confirmRepair(user, id) {
+  const request = await findOwnRequest(user, id);
+
+  if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
+    throw new AppError(409, `You can only confirm a repair while it is ${REQUEST_STATUS.PENDING_VERIFICATION}`);
+  }
+
+  request.completedAt = new Date();
+  await changeStatus(request, REQUEST_STATUS.COMPLETED, user._id, 'Confirmed fixed by the resident');
+  await notifyRepairTeam(request, `${request.code}: ${user.name} confirmed the repair. The job is Completed.`);
+
+  return findRequestForClient(request._id);
+}
+
+// the resident says it is not fixed
+async function reopenRequest(user, id, reason) {
+  const request = await findOwnRequest(user, id);
+
+  if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
+    throw new AppError(409, `You can only reject a repair while it is ${REQUEST_STATUS.PENDING_VERIFICATION}`);
+  }
+
+  request.reopen = { reason, at: new Date() };
+  await changeStatus(request, REQUEST_STATUS.REOPENED, user._id, reason);
+  await notifyRepairTeam(request, `${request.code}: ${user.name} says it is not fixed. Reason: ${reason}`);
+
+  return findRequestForClient(request._id);
+}
+
 module.exports = {
+  confirmRepair,
+  reopenRequest,
   createRequest,
   listMyRequests,
   getRequestById,

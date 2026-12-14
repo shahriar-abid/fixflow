@@ -60,4 +60,28 @@ async function removeMeToo(req, res) {
   res.json({ success: true, data: request, message: 'Removed your "Me too"' });
 }
 
-module.exports = { create, listMine, getOne, update, cancel, listBuildingIssues, listMyFlatAssets, meToo, removeMeToo };
+// PATCH /api/requests/:id/confirm
+async function confirm(req, res) {
+  const request = await requestService.confirmRepair(req.user, req.params.id);
+  res.json({ success: true, data: request, message: 'Thanks, the repair is marked as completed' });
+}
+
+// PATCH /api/requests/:id/reopen  body: { reason }
+async function reopen(req, res) {
+  const request = await requestService.reopenRequest(req.user, req.params.id, req.body.reason);
+  res.json({ success: true, data: request, message: 'Request reopened' });
+}
+
+module.exports = {
+  create,
+  listMine,
+  getOne,
+  update,
+  cancel,
+  listBuildingIssues,
+  listMyFlatAssets,
+  meToo,
+  removeMeToo,
+  confirm,
+  reopen,
+};
