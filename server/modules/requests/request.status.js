@@ -3,6 +3,7 @@
 
 const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS: S } = require('../../shared/constants');
+const { postToBuildingChannel } = require('../telegram/telegram.service');
 
 // current status -> statuses it may move to
 const ALLOWED = {
@@ -20,6 +21,9 @@ const ALLOWED = {
   [S.REOPENED]: [S.APPROVED], // back to the manager
 };
 
+// statuses the building channel does not hear about: before the manager approves
+const NOT_PUBLIC = [S.SUBMITTED, S.REJECTED, S.CANCELLED];
+
 function canMove(from, to) {
   return ALLOWED[from].includes(to);
 }
@@ -30,7 +34,16 @@ async function changeStatus(request, newStatus, userId, note = '') {
   }
   request.status = newStatus;
   request.statusHistory.push({ status: newStatus, by: userId, note, at: new Date() });
-  return request.save();
+  const saved = await request.save();
+
+  // the channel is public: only the place and the status, no names, flats or costs
+  if (request.scope === 'common' && !NOT_PUBLIC.includes(newStatus)) {
+    let place = request.area;
+    if (request.floor) place = `${request.area} (floor ${request.floor})`;
+    await postToBuildingChannel(request.building, `${place}: ${newStatus}`);
+  }
+
+  return saved;
 }
 
 module.exports = { changeStatus, canMove, ALLOWED };

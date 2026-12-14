@@ -2,6 +2,7 @@ const crypto = require('crypto');
 
 const AppError = require('../../shared/AppError');
 const User = require('../auth/user.model');
+const Building = require('../buildings/building.model');
 
 const CODE_MINUTES = 10;
 
@@ -33,6 +34,13 @@ async function sendMessage(chatId, text) {
     console.error('Telegram sendMessage failed:', err.message);
     return false;
   }
+}
+
+// the bot must be an admin of the channel to post in it
+async function postToBuildingChannel(buildingId, text) {
+  const building = await Building.findById(buildingId);
+  if (!building || !building.telegramChannel) return false;
+  return sendMessage(building.telegramChannel, text);
 }
 
 // a 6-character code valid for 10 minutes, and the bot link that carries it
@@ -107,4 +115,4 @@ async function checkForStartMessages() {
   }
 }
 
-module.exports = { sendMessage, createLink, getStatus, unlink, checkForStartMessages };
+module.exports = { sendMessage, postToBuildingChannel, createLink, getStatus, unlink, checkForStartMessages };

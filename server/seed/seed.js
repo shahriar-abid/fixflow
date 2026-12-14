@@ -28,6 +28,7 @@ async function seedBuildings() {
     area: 'Dhanmondi',
     address: 'House 14, Road 27, Dhanmondi, Dhaka 1209',
     serviceCharge: 3500,
+    telegramChannel: '@green_view_residence',
   });
   data.buildings.lakeTower = await Building.create({
     name: 'Lake Tower',
