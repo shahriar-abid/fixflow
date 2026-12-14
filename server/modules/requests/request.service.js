@@ -1,5 +1,5 @@
 const AppError = require('../../shared/AppError');
-const { REQUEST_STATUS } = require('../../shared/constants');
+const { REQUEST_STATUS, REOPEN_DAYS } = require('../../shared/constants');
 const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const Asset = require('../assets/asset.model');
@@ -12,6 +12,7 @@ const { involvedIds, isInvolved } = require('./request.access');
 
 const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
+const DAY_MS = 24 * 60 * 60 * 1000;
 // a request in one of these is finished, the rest are open
 const CLOSED_STATUSES = [REQUEST_STATUS.CANCELLED, REQUEST_STATUS.REJECTED, REQUEST_STATUS.COMPLETED];
 
@@ -329,15 +330,29 @@ async function confirmRepair(user, id) {
   return findRequestForClient(request._id);
 }
 
-// the resident says it is not fixed
+// whole days left to reopen a completed repair, 0 when the time is over
+function reopenDaysLeft(completedAt) {
+  const deadline = completedAt.getTime() + REOPEN_DAYS * DAY_MS;
+  const left = Math.ceil((deadline - Date.now()) / DAY_MS);
+  return Math.max(left, 0);
+}
+
+// the resident says it is not fixed: while it waits for their check,
+// or within REOPEN_DAYS after it was completed
 async function reopenRequest(user, id, reason) {
   const request = await findOwnRequest(user, id);
 
-  if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
-    throw new AppError(409, `You can only reject a repair while it is ${REQUEST_STATUS.PENDING_VERIFICATION}`);
+  if (request.status === REQUEST_STATUS.COMPLETED) {
+    if (!request.completedAt || reopenDaysLeft(request.completedAt) === 0) {
+      throw new AppError(409, `A repair can only be reopened within ${REOPEN_DAYS} days of completion`);
+    }
+  } else if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
+    throw new AppError(409, `You can only reopen a repair while it is ${REQUEST_STATUS.PENDING_VERIFICATION} or ${REQUEST_STATUS.COMPLETED}`);
   }
 
   request.reopen = { reason, at: new Date() };
+  // the redo is rated again
+  request.rating = undefined;
   await changeStatus(request, REQUEST_STATUS.REOPENED, user._id, reason);
   await notifyRepairTeam(request, `${request.code}: ${user.name} says it is not fixed. Reason: ${reason}`);
 
