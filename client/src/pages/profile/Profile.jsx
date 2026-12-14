@@ -7,6 +7,7 @@ import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import Input from '../../components/Input';
+import TelegramCard from './TelegramCard';
 
 const EMPTY_FORM = { currentPassword: '', newPassword: '' };
 
@@ -40,6 +41,7 @@ export default function Profile() {
   return (
     <div className="max-w-md space-y-6">
       <Card title={user.name} subtitle={`${user.email} · ${user.role}`} />
+      {user.role === 'resident' && <TelegramCard />}
 
       <Card title="Change password">
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
