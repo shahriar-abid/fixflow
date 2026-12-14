@@ -25,6 +25,7 @@ app.use('/api/comments', require('./modules/comments/comment.routes'));
 
 // Member-3
 app.use('/api/assets', require('./modules/assets/asset.routes'));
+app.use('/api/parts', require('./modules/parts/part.routes'));
 
 // Member-4
 app.use('/api/vendors', require('./modules/vendors/vendor.routes'));
