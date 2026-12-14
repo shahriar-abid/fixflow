@@ -29,6 +29,7 @@ app.use('/api/assets', require('./modules/assets/asset.routes'));
 // Member-4
 app.use('/api/vendors', require('./modules/vendors/vendor.routes'));
 app.use('/api/quotes', require('./modules/quotes/quote.routes'));
+app.use('/api/costs', require('./modules/costs/cost.routes'));
 
 // Member-2
 app.use('/api/dispatch', require('./modules/dispatch/dispatch.routes'));

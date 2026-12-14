@@ -15,6 +15,7 @@ const NAV_LINKS = {
     { to: '/resident/issues', label: 'Building issues' },
     // Member-4
     { to: '/resident/quotes', label: 'Quotes' },
+    { to: '/resident/costs', label: 'Costs' },
     { to: '/profile', label: 'Profile' },
   ],
   admin: [
@@ -30,10 +31,14 @@ manager: [
     // Member-4
     { to: '/manager/vendors', label: 'Vendors' },
     { to: '/manager/quotes', label: 'Quotes' },
+    { to: '/manager/costs', label: 'Costs' },
+    { to: '/manager/fund', label: 'Fund' },
     { to: '/profile', label: 'Profile' },
   ],
   owner: [
     { to: '/owner', label: 'Home' },
+    // Member-4
+    { to: '/owner/costs', label: 'Costs' },
     { to: '/profile', label: 'Profile' },
   ],
 vendor: [
@@ -41,6 +46,7 @@ vendor: [
     // Member-4
     { to: '/vendor/technicians', label: 'Technicians' },
     { to: '/vendor/quotes', label: 'Quotes' },
+    { to: '/vendor/costs', label: 'Costs' },
     // Member-2
     { to: '/vendor/jobs', label: 'Jobs' },
     { to: '/profile', label: 'Profile' },
@@ -50,6 +56,7 @@ technician: [
     // Member-4
     { to: '/technician/jobs', label: 'Jobs to quote' },
     { to: '/technician/quotes', label: 'Quotes' },
+    { to: '/technician/costs', label: 'Costs' },
     { to: '/profile', label: 'Profile' },
   ],
 };

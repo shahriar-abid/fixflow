@@ -31,6 +31,9 @@ import MyTechnicians from './pages/vendors/MyTechnicians';
 import QuoteList from './pages/quotes/QuoteList';
 import QuoteCompare from './pages/quotes/QuoteCompare';
 import JobsToQuote from './pages/quotes/JobsToQuote';
+import CostList from './pages/costs/CostList';
+import JobCost from './pages/costs/JobCost';
+import BuildingFund from './pages/costs/BuildingFund';
 // Member-2
 import ReviewList from './pages/dispatch/ReviewList';
 import ReviewRequest from './pages/dispatch/ReviewRequest';
@@ -83,6 +86,8 @@ export default function App() {
         {/* Member-4 */}
         <Route path="quotes" element={<QuoteList />} />
         <Route path="quotes/:requestId" element={<QuoteCompare />} />
+        <Route path="costs" element={<CostList />} />
+        <Route path="costs/:requestId" element={<JobCost />} />
       </Route>
 
       {/* Manager pages */}
@@ -103,11 +108,17 @@ export default function App() {
         <Route path="vendors" element={<VendorDirectory />} />
         <Route path="quotes" element={<QuoteList />} />
         <Route path="quotes/:requestId" element={<QuoteCompare />} />
+        <Route path="costs" element={<CostList />} />
+        <Route path="costs/:requestId" element={<JobCost />} />
+        <Route path="fund" element={<BuildingFund />} />
       </Route>
 
       {/* Owner pages */}
       <Route path="/owner" element={roleLayout('owner')}>
         <Route index element={<RoleHome />} />
+        {/* Member-4 */}
+        <Route path="costs" element={<CostList />} />
+        <Route path="costs/:requestId" element={<JobCost />} />
       </Route>
 
       {/* Vendor pages */}
@@ -119,6 +130,8 @@ export default function App() {
         <Route path="technicians" element={<MyTechnicians />} />
         <Route path="quotes" element={<QuoteList />} />
         <Route path="quotes/:requestId" element={<QuoteCompare />} />
+        <Route path="costs" element={<CostList />} />
+        <Route path="costs/:requestId" element={<JobCost />} />
         {/* Member-2 */}
         <Route path="jobs" element={<VendorJobs />} />
       </Route>
@@ -132,6 +145,8 @@ export default function App() {
         <Route path="jobs" element={<JobsToQuote />} />
         <Route path="quotes" element={<QuoteList />} />
         <Route path="quotes/:requestId" element={<QuoteCompare />} />
+        <Route path="costs" element={<CostList />} />
+        <Route path="costs/:requestId" element={<JobCost />} />
       </Route>
 
       {/* Admin pages */}
