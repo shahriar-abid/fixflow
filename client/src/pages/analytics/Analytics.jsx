@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Download } from 'lucide-react';
 
 import { getAnalytics } from '../../api/analytics';
 import { formatDate } from '../../lib/format';
+import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
+import Input from '../../components/Input';
 import Loader from '../../components/Loader';
 import { taka } from '../quotes/quoteBits';
+import { analyticsToCsv, downloadCsv } from './analyticsCsv';
+
+// today as "2026-12-15", the format of a date box
+function todayText() {
+  return new Date().toLocaleDateString('en-CA');
+}
 
 // one number in a box at the top of the page
 function StatBox({ label, value, note }) {
@@ -43,12 +53,60 @@ export default function Analytics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // the date boxes, and the range the data on screen was loaded for
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [range, setRange] = useState({ from: '', to: '' });
+  const [working, setWorking] = useState(false);
+
+  function load(newRange) {
+    setWorking(true);
+    return getAnalytics(newRange)
+      .then((res) => {
+        setData(res.data);
+        setRange(newRange);
+      })
+      .catch((err) => {
+        if (data) toast.error(err.message);
+        else setError(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
+        setWorking(false);
+      });
+  }
+
   useEffect(() => {
-    getAnalytics()
-      .then((res) => setData(res.data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+    load({ from: '', to: '' });
   }, []);
+
+  function handleApply(e) {
+    e.preventDefault();
+    if (from && to && from > to) {
+      toast.error('The "From" date must be before the "To" date');
+      return;
+    }
+    load({ from, to });
+  }
+
+  function handleClear() {
+    setFrom('');
+    setTo('');
+    load({ from: '', to: '' });
+  }
+
+  // "1 Oct 2026 to 15 Dec 2026", or the default when no date is chosen
+  function rangeText() {
+    if (!range.from && !range.to) return 'All requests; spending for the last 6 months';
+    const start = range.from ? formatDate(range.from) : 'the beginning';
+    const end = range.to ? formatDate(range.to) : 'today';
+    return `${start} to ${end}`;
+  }
+
+  function handleDownload() {
+    const csv = analyticsToCsv(data, rangeText());
+    downloadCsv(csv, `fixflow-analytics-${todayText()}.csv`);
+  }
 
   if (loading) return <Loader />;
   if (error) return <EmptyState title="Could not load the analytics" text={error} />;
@@ -59,8 +117,30 @@ export default function Analytics() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Analytics</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">Your building's repairs and spending. Rejected and cancelled requests are not counted.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Analytics</h1>
+          <p className="mt-1 text-sm text-ink-3">Your building's repairs and spending. Rejected and cancelled requests are not counted.</p>
+        </div>
+        <Button variant="secondary" onClick={handleDownload}>
+          <Download className="size-4" />
+          Download CSV
+        </Button>
+      </div>
+
+      <form onSubmit={handleApply} className="mb-6 mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-surface p-4">
+        <Input label="From" name="from" type="date" max={to || todayText()} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <Input label="To" name="to" type="date" min={from} max={todayText()} value={to} onChange={(e) => setTo(e.target.value)} />
+        <Button type="submit" loading={working}>
+          Apply
+        </Button>
+        {(range.from || range.to) && (
+          <Button type="button" variant="ghost" disabled={working} onClick={handleClear}>
+            Clear
+          </Button>
+        )}
+        <p className="w-full text-xs text-ink-3">Showing: {rangeText()}. The dates are when requests were reported.</p>
+      </form>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatBox label="Requests" value={totals.requests} />
@@ -87,7 +167,7 @@ export default function Analytics() {
           </ul>
         </Section>
 
-        <Section title="Spending from the building fund" subtitle="Money out per month: vendor payments and other spending">
+        <Section title="Spending from the building fund" subtitle="Money out per month: vendor payments and other spending (at most 12 months)">
           <ul className="space-y-3">
             {spending.map((row) => (
               <li key={row.month} className="text-sm">
@@ -145,7 +225,7 @@ export default function Analytics() {
       </div>
 
       <div className="mt-6">
-        <Section title="Recurring faults" subtitle="The same kind of problem in the same place 2 or more times in the last 6 months">
+        <Section title="Recurring faults" subtitle={range.from ? 'The same kind of problem in the same place 2 or more times in this period' : 'The same kind of problem in the same place 2 or more times in the last 6 months'}>
           {recurring.length === 0 ? (
             <p className="text-sm text-ink-3">No problem has come back. Good!</p>
           ) : (

@@ -10,8 +10,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const NOT_COUNTED = [S.REJECTED, S.CANCELLED];
 // a fault that comes back within this many days counts as recurring
 const RECURRING_DAYS = 180;
-// spending chart: this month and the 5 before it
+// spending chart: this month and the 5 before it, unless a date range is chosen
 const MONTHS = 6;
+// a chosen range shows at most this many months
+const MAX_MONTHS = 12;
 
 // average of a list of numbers, 1 decimal place; null for an empty list
 function average(numbers) {
@@ -85,8 +87,8 @@ function technicianStats(requests) {
 }
 
 // the same kind of problem in the same place, two or more times in the last 180 days
-function recurringFaults(requests) {
-  const since = new Date(Date.now() - RECURRING_DAYS * DAY_MS);
+// since: the start of the chosen range, or 180 days ago
+function recurringFaults(requests, since) {
   const groups = {};
   for (const request of requests) {
     if (request.createdAt < since) continue;
@@ -104,24 +106,39 @@ function recurringFaults(requests) {
 }
 
 // money out of the building fund per month: vendor payments and other spending
-async function spendingByMonth(buildingId) {
+// from, to: the chosen range; without them, the last 6 months
+async function spendingByMonth(buildingId, from, to) {
+  const end = to || new Date();
+
   // the first day of the oldest month on the chart
-  const start = new Date();
+  let start = new Date(end);
   start.setMonth(start.getMonth() - (MONTHS - 1), 1);
+  if (from) start = new Date(from);
+  start.setDate(1);
   start.setHours(0, 0, 0, 0);
+
+  // never more than 12 bars: keep the newest 12 months of a long range
+  const oldest = new Date(end);
+  oldest.setMonth(oldest.getMonth() - (MAX_MONTHS - 1), 1);
+  oldest.setHours(0, 0, 0, 0);
+  if (start < oldest) start = oldest;
 
   const months = [];
   const byKey = {};
-  for (let i = 0; i < MONTHS; i += 1) {
-    const date = new Date(start);
-    date.setMonth(start.getMonth() + i);
+  const date = new Date(start);
+  while (date <= end) {
     const row = { month: monthLabel(date), vendors: 0, other: 0, total: 0 };
     months.push(row);
     byKey[monthKey(date)] = row;
+    date.setMonth(date.getMonth() + 1);
   }
 
   // amounts below 0 are money going out
-  const entries = await FundEntry.find({ building: buildingId, amount: { $lt: 0 }, at: { $gte: start } });
+  const entries = await FundEntry.find({
+    building: buildingId,
+    amount: { $lt: 0 },
+    at: { $gte: from || start, $lte: end },
+  });
   for (const entry of entries) {
     const row = byKey[monthKey(entry.at)];
     if (!row) continue;
@@ -133,8 +150,18 @@ async function spendingByMonth(buildingId) {
   return months;
 }
 
-async function getDashboard(manager) {
-  const all = await Request.find({ building: manager.building })
+// range: { from, to } as dates, both optional. Only requests reported in the range are counted.
+async function getDashboard(manager, range = {}) {
+  const { from, to } = range;
+
+  const filter = { building: manager.building };
+  if (from || to) {
+    filter.createdAt = {};
+    if (from) filter.createdAt.$gte = from;
+    if (to) filter.createdAt.$lte = to;
+  }
+
+  const all = await Request.find(filter)
     .select('code category status scope area flat asset technician vendor rating createdAt completedAt')
     .populate('flat', 'no')
     .populate('asset', 'code name')
@@ -143,6 +170,9 @@ async function getDashboard(manager) {
 
   const requests = all.filter((request) => !NOT_COUNTED.includes(request.status));
   const completed = requests.filter((request) => request.status === S.COMPLETED);
+
+  // recurring: inside the chosen range, or the last 180 days
+  const recurringSince = from || new Date(Date.now() - RECURRING_DAYS * DAY_MS);
 
   return {
     totals: {
@@ -153,8 +183,8 @@ async function getDashboard(manager) {
     },
     byCategory: countByCategory(requests),
     technicians: technicianStats(requests),
-    recurring: recurringFaults(requests),
-    spending: await spendingByMonth(manager.building),
+    recurring: recurringFaults(requests, recurringSince),
+    spending: await spendingByMonth(manager.building, from, to),
   };
 }
 
