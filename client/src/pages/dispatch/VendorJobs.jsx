@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 
-import { assignTechnician, declineJob, getVendorJobs, getVendorTechnicians } from '../../api/dispatch';
+import { assignTechnician, declineJob, getVendorJobs, getVendorTechnicians, scheduleVisit } from '../../api/dispatch';
 import { REQUEST_STATUS } from '../../constants';
 import { formatDateTime } from '../../lib/format';
 import { toFieldErrors } from '../../lib/errors';
@@ -14,6 +14,7 @@ import Modal from '../../components/Modal';
 import Select from '../../components/Select';
 import StatusBadge from '../../components/StatusBadge';
 import Textarea from '../../components/Textarea';
+import VisitPanel, { formatVisit, localTime } from './VisitPanel';
 
 // vendor: jobs the manager sent, and assigning one of its technicians
 export default function VendorJobs() {
@@ -22,9 +23,12 @@ export default function VendorJobs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [job, setJob] = useState(null); // the job being assigned
+  const [job, setJob] = useState(null);
+  const [kind, setKind] = useState('inspection');
+  const [suggestion, setSuggestion] = useState(null);
   const [technician, setTechnician] = useState('');
   const [at, setAt] = useState('');
+  const [endAt, setEndAt] = useState('');
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -48,21 +52,28 @@ export default function VendorJobs() {
     load();
   }, []);
 
-  function openForm(selectedJob) {
+  function openForm(selectedJob, visitKind = 'inspection', proposed = null) {
+    const visit = selectedJob[`${visitKind}Visit`];
+    const start = proposed?.wantAt || visit?.at;
+    const duration = visit?.at ? new Date(visit.endAt) - new Date(visit.at) : 0;
     setJob(selectedJob);
-    setTechnician('');
-    setAt('');
+    setKind(visitKind);
+    setSuggestion(proposed);
+    setTechnician(selectedJob.technician?._id || '');
+    setAt(localTime(start));
+    setEndAt(start ? localTime(new Date(start).getTime() + duration) : '');
     setErrors({});
   }
 
-  async function handleAssign(e) {
+  async function handleSchedule(e) {
     e.preventDefault();
     setErrors({});
     setSaving(true);
     try {
-      // the input gives local time ("2026-12-09T10:00"); the server wants a full ISO date-time
-      const isoTime = at ? new Date(at).toISOString() : '';
-      const res = await assignTechnician(job._id, { technician, at: isoTime });
+      const slot = { at: new Date(at).toISOString(), endAt: new Date(endAt).toISOString() };
+      const res = assigning
+        ? await assignTechnician(job._id, { technician, ...slot })
+        : await scheduleVisit(job._id, kind, slot);
       toast.success(res.message);
       setJob(null);
       load();
@@ -100,13 +111,18 @@ export default function VendorJobs() {
   if (loading) return <Loader />;
   if (error) return <EmptyState title="Could not load your jobs" text={error} />;
 
-  // the technician picked in the form, to show their booked visits
+  const assigning = job?.status === REQUEST_STATUS.VENDOR_REQUESTED;
   const picked = technicians.find((item) => item._id === technician);
+  const bookings = picked?.visits.filter((visit) => visit.code !== job?.code || visit.kind !== kind) || [];
+  const invalidRange = Boolean(at && endAt && endAt <= at);
+  const clash = !invalidRange && bookings.find((visit) => new Date(visit.at) < new Date(endAt) && new Date(at) < new Date(visit.endAt));
+  const accepting = suggestion && at === localTime(suggestion.wantAt);
+  const title = assigning ? 'Assign technician' : job?.[`${kind}Visit`]?.at ? `Reschedule ${kind}` : 'Schedule repair';
 
   return (
     <div>
       <h1 className="text-2xl font-bold">Jobs</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">Jobs sent to you by building managers. Assign a technician and an inspection time.</p>
+      <p className="mb-6 mt-1 text-sm text-ink-3">Assign technicians and manage inspection and repair visits.</p>
 
       {jobs.length === 0 && <EmptyState title="No jobs right now" text="New jobs appear here when a manager sends one." />}
 
@@ -147,47 +163,56 @@ export default function VendorJobs() {
                 </Button>
               </div>
             )}
-            {item.status === REQUEST_STATUS.INSPECTION_SCHEDULED && (
-              <p className="mt-3 text-sm font-medium">
-                {item.technician.name} · inspection {formatDateTime(item.inspectionVisit.at)}
-              </p>
-            )}
+            <VisitPanel request={item} onSchedule={openForm} />
           </li>
         ))}
       </ul>
 
-      <Modal open={job !== null} onClose={() => setJob(null)} title="Assign technician" description={job ? `${job.code}: ${job.title}` : ''}>
-        <form onSubmit={handleAssign} noValidate className="space-y-4">
-          <Select
-            label="Technician"
-            name="technician"
-            value={technician}
-            onChange={(e) => setTechnician(e.target.value)}
-            placeholder="Select a technician"
-            options={technicians.map((item) => ({ value: item._id, label: `${item.name} (${item.skills.join(', ') || 'no skills listed'})` }))}
-            error={errors.technician}
-          />
+      <Modal open={job !== null} onClose={() => setJob(null)} title={title} description={job ? `${job.code}: ${job.title}` : ''}>
+        <form onSubmit={handleSchedule} className="max-h-[70vh] space-y-4 overflow-y-auto">
+          {assigning ? (
+            <Select
+              label="Technician"
+              name="technician"
+              required
+              value={technician}
+              onChange={(e) => setTechnician(e.target.value)}
+              placeholder="Select a technician"
+              options={technicians.map((item) => ({ value: item._id, label: `${item.name} (${item.skills.join(', ') || 'no skills listed'})` }))}
+              error={errors.technician}
+            />
+          ) : (
+            <p className="text-sm">Technician: {job?.technician?.name}</p>
+          )}
+
+          {suggestion && (
+            <div className="rounded-lg bg-warning-soft p-3 text-sm">
+              <p className="font-medium">Suggested start: {formatDateTime(suggestion.wantAt)}</p>
+              <p>Accept this time or enter a different slot below.</p>
+            </div>
+          )}
 
           {picked && (
-            <div className="rounded-lg bg-page p-3 text-sm">
-              <p className="font-medium">{picked.name}'s booked visits</p>
-              {picked.visits.length === 0 && <p className="text-ink-3">None. Free at any time.</p>}
-              {picked.visits.map((visit) => (
-                <p key={`${visit.code}-${visit.kind}`} className="text-ink-2">
-                  {formatDateTime(visit.at)} · {visit.kind} · {visit.code}
+            <div className="max-h-32 overflow-y-auto rounded-lg bg-page p-3 text-sm">
+              <p className="font-medium">{picked.name}'s other bookings</p>
+              {bookings.length === 0 && <p className="text-ink-3">No other visits booked.</p>}
+              {bookings.map((visit) => (
+                <p key={`${visit.code}-${visit.kind}`} className={visit === clash ? 'text-danger' : 'text-ink-2'}>
+                  {formatVisit(visit)} · {visit.kind} · {visit.code}
                 </p>
               ))}
             </div>
           )}
 
-          <Input label="Inspection date and time" name="at" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} error={errors.at} />
+          <Input label={assigning ? 'Inspection start' : 'Start'} name="at" type="datetime-local" required min={localTime(Date.now())} value={at} onChange={(e) => setAt(e.target.value)} error={errors.at} />
+          <Input label="End" name="endAt" type="datetime-local" required min={at} value={endAt} onChange={(e) => setEndAt(e.target.value)} error={errors.endAt} />
+          {invalidRange && <p className="text-sm text-danger">End time must be after start time.</p>}
+          {clash && <p className="text-sm text-danger">This time overlaps with {clash.code}. Choose another slot.</p>}
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="secondary" onClick={() => setJob(null)}>
-              Cancel
-            </Button>
-            <Button type="submit" loading={saving}>
-              Assign
+            <Button type="button" variant="secondary" onClick={() => setJob(null)}>Cancel</Button>
+            <Button type="submit" loading={saving} disabled={Boolean(clash) || invalidRange}>
+              {assigning ? 'Assign' : accepting ? 'Accept suggestion' : 'Save visit'}
             </Button>
           </div>
         </form>

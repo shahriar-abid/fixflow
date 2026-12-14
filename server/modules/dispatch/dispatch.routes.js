@@ -33,11 +33,31 @@ const sendRules = [
   body('note').optional().trim().isLength({ max: 300 }).withMessage('Note can be at most 300 characters'),
 ];
 
-// toDate() turns the ISO text into a Date for the service
+const visitRules = [
+  ...idRule,
+  param('kind').isIn(['inspection', 'repair']).withMessage('Invalid visit type'),
+];
+
+function timeRule(field) {
+  return body(field).isString().bail()
+    .isISO8601({ strict: true, strictSeparator: true }).withMessage('Choose a valid date and time').bail()
+    .custom((value) => value.includes('T') && Number.isFinite(Date.parse(value)))
+    .withMessage('Choose a date and time').toDate();
+}
+
+const slotRules = [timeRule('at'), timeRule('endAt')];
+
 const assignRules = [
   ...idRule,
   body('technician').isMongoId().withMessage('Select a technician'),
-  body('at').isISO8601().withMessage('Pick the inspection date and time').toDate(),
+  ...slotRules,
+];
+
+const rescheduleRules = [
+  ...visitRules,
+  timeRule('wantAt'),
+  body('reason').isString().trim().notEmpty().withMessage('Give a reason for rescheduling')
+    .isLength({ max: 300 }).withMessage('Reason can be at most 300 characters'),
 ];
 
 const declineRules = [
@@ -58,6 +78,9 @@ router.patch('/requests/:id/send', allow('manager'), sendRules, validate, ctrl.s
 router.get('/jobs', allow('vendor'), ctrl.listVendorJobs);
 router.get('/technicians', allow('vendor'), ctrl.listVendorTechnicians);
 router.patch('/jobs/:id/assign', allow('vendor'), assignRules, validate, ctrl.assign);
+router.patch('/jobs/:id/visits/:kind', allow('vendor'), visitRules, slotRules, validate, ctrl.schedule);
 router.patch('/jobs/:id/decline', allow('vendor'), declineRules, validate, ctrl.decline);
+
+router.patch('/requests/:id/visits/:kind/reschedule', allow('resident'), rescheduleRules, validate, ctrl.requestReschedule);
 
 module.exports = router;

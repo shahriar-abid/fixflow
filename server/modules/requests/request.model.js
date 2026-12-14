@@ -15,6 +15,7 @@ const { ObjectId } = mongoose.Schema.Types;
 // used for inspectionVisit and repairVisit
 const visitSchema = {
   at: { type: Date },
+  endAt: { type: Date },
   calendarEventId: { type: String },
 };
 
@@ -81,8 +82,9 @@ const requestSchema = new mongoose.Schema(
     inspectionVisit: visitSchema,
     repairVisit: visitSchema,
     reschedule: {
+      kind: { type: String, enum: ['inspection', 'repair'] },
       wantAt: { type: Date },
-      reason: { type: String, trim: true },
+      reason: { type: String, trim: true, select: false },
       by: { type: ObjectId, ref: 'User' },
       status: { type: String, enum: RESCHEDULE_STATUSES },
     },
@@ -106,5 +108,11 @@ const requestSchema = new mongoose.Schema(
 requestSchema.index({ reportedBy: 1, createdAt: -1 });
 // common-area issues of one building
 requestSchema.index({ building: 1, scope: 1 });
+
+requestSchema.pre('init', function (data) {
+  for (const visit of [data.inspectionVisit, data.repairVisit]) {
+    if (visit?.at && !visit.endAt) visit.endAt = new Date(visit.at.getTime() + 60 * 60 * 1000);
+  }
+});
 
 module.exports = mongoose.model('Request', requestSchema);

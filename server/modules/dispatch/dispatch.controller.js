@@ -38,10 +38,19 @@ async function listVendorTechnicians(req, res) {
   res.json({ success: true, data: technicians });
 }
 
-// PATCH /api/dispatch/jobs/:id/assign  body: { technician, at }
 async function assign(req, res) {
-  const request = await dispatchService.assignTechnician(req.user, req.params.id, req.body);
+  const request = await dispatchService.scheduleVisit(req.user, req.params.id, 'inspection', req.body, req.body.technician);
   res.json({ success: true, data: request, message: 'Technician assigned' });
+}
+
+async function schedule(req, res) {
+  const request = await dispatchService.scheduleVisit(req.user, req.params.id, req.params.kind, req.body);
+  res.json({ success: true, data: request, message: 'Visit scheduled' });
+}
+
+async function requestReschedule(req, res) {
+  const reschedule = await dispatchService.requestReschedule(req.user, req.params.id, req.params.kind, req.body);
+  res.json({ success: true, data: reschedule, message: 'Request sent to the vendor' });
 }
 
 // PATCH /api/dispatch/jobs/:id/decline  body: { reason }
@@ -50,4 +59,4 @@ async function decline(req, res) {
   res.json({ success: true, data: request, message: 'Job declined' });
 }
 
-module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, decline };
+module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, schedule, requestReschedule, decline };

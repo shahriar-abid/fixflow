@@ -13,6 +13,7 @@ export const sendToVendor = (id, body) => client.patch(`/dispatch/requests/${id}
 // vendor
 export const getVendorJobs = () => client.get('/dispatch/jobs');
 export const getVendorTechnicians = () => client.get('/dispatch/technicians');
-// body: { technician, at }  (at is an ISO date-time)
 export const assignTechnician = (id, body) => client.patch(`/dispatch/jobs/${id}/assign`, body);
+export const scheduleVisit = (id, kind, body) => client.patch(`/dispatch/jobs/${id}/visits/${kind}`, body);
+export const requestReschedule = (id, kind, body) => client.patch(`/dispatch/requests/${id}/visits/${kind}/reschedule`, body);
 export const declineJob = (id, reason) => client.patch(`/dispatch/jobs/${id}/decline`, { reason });
