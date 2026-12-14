@@ -1,10 +1,25 @@
 const AppError = require('../../shared/AppError');
+const User = require('../auth/user.model');
+const { sendMessage } = require('../telegram/telegram.service');
 const Notification = require('./notification.model');
 
 const LIST_LIMIT = 30;
 
-function notify(userId, text, requestId = null) {
-  return Notification.create({ to: userId, text, request: requestId });
+// saves the notification, then copies it to the user's Telegram if they linked it
+async function notify(userId, text, requestId = null) {
+  const notification = await Notification.create({ to: userId, text, request: requestId });
+
+  const user = await User.findById(userId);
+  if (user && user.telegramChatId) {
+    // sendMessage never throws, so a Telegram problem cannot block the action
+    const sent = await sendMessage(user.telegramChatId, text);
+    if (sent) {
+      notification.sentToTelegram = true;
+      await notification.save();
+    }
+  }
+
+  return notification;
 }
 
 async function notifyMany(userIds, text, requestId = null) {
