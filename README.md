@@ -50,6 +50,12 @@ flat they live in.
 | --- | --- |
 | Member-1 | Every request shows its status timeline (who, when, note). Residents filter "My Requests" by status, place and date. The resident, manager, vendor and technician of a request comment on it. Residents see the open common-area issues of their building and press "Me too". |
 
+## Module 3 features
+
+| Member | Feature |
+| --- | --- |
+| Member-1 | When the technician finishes, the resident confirms the repair or says it is not fixed. A completed repair can be rated (1 to 5 stars, optional comment) and reopened within 7 days. The manager sends a reopened job back to Approved and can remind the resident to check a repair. Residents connect Telegram from their profile and get their notifications there too; common-area status changes are posted to the building's Telegram channel. |
+
 ## Request statuses
 
 Submitted, Rejected, Cancelled, Approved, Vendor Requested, Inspection Scheduled, Quote Pending,
@@ -64,6 +70,7 @@ It blocks moves that are not in the lifecycle and writes the request's history.
 - **Backend (`server/`):** Node.js, Express, Mongoose, JWT, bcrypt, express-validator
 - **Database:** MongoDB Atlas
 - **Photo storage:** Cloudinary
+- **Notifications:** Telegram Bot API
 
 ## Run it on your computer
 
@@ -87,6 +94,13 @@ and `fixflow_demo` for the shared demo.
 
 Port 5001 is used because macOS AirPlay already uses 5000. If you change `PORT` in
 `server/.env`, change `VITE_API_URL` in `client/.env` to match.
+
+Telegram is optional. Without `TELEGRAM_BOT_TOKEN` the app works and only the Telegram parts are
+off. To turn it on, create a bot with @BotFather and put its token and username in
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME`. The server checks the bot for new messages every
+5 seconds, and only one server can do that per bot, so each member uses their own bot. For the
+building channel, make a public channel, add the bot as an admin and set the building's
+`telegramChannel` (the seed uses `@green_view_residence`).
 
 **2. Website** (second terminal)
 
