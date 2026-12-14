@@ -28,6 +28,7 @@ manager: [
     { to: '/manager/requests', label: 'Requests' },
     // Member-3
     { to: '/manager/assets', label: 'Assets' },
+    { to: '/manager/parts', label: 'Parts' },
     // Member-4
     { to: '/manager/vendors', label: 'Vendors' },
     { to: '/manager/quotes', label: 'Quotes' },
@@ -72,6 +73,9 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = NAV_LINKS[user.role] || [];
+  // The manager has more links than fit across a tablet screen.
+  const desktop = user.role === 'manager' ? 'lg:flex' : 'md:flex';
+  const mobile = user.role === 'manager' ? 'lg:hidden' : 'md:hidden';
 
   function handleLogout() {
     logout();
@@ -82,9 +86,16 @@ export default function DashboardLayout() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-line bg-surface">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-2 sm:gap-8">
             <span className="text-lg font-bold text-primary">FixFlow</span>
-            <nav className="hidden items-center gap-1 md:flex">
+            {user.role === 'manager' && (
+              <div className="lg:hidden">
+                <NavLink to="/manager/parts" className={linkClass} onClick={() => setMenuOpen(false)}>
+                  Parts
+                </NavLink>
+              </div>
+            )}
+            <nav className={`hidden items-center gap-1 ${desktop}`}>
               {links.map((l) => (
                 <NavLink key={l.to} to={l.to} end className={linkClass}>
                   {l.label}
@@ -96,7 +107,7 @@ export default function DashboardLayout() {
           <div className="flex items-center gap-2">
             <NotificationBell />
 
-            <div className="hidden items-center gap-4 md:flex">
+            <div className={`hidden items-center gap-4 ${desktop}`}>
               <NavLink to="/profile" className="text-right hover:underline">
                 <p className="text-sm font-semibold leading-tight">{user.name}</p>
                 <p className="text-xs capitalize text-ink-3">{user.role}</p>
@@ -111,7 +122,7 @@ export default function DashboardLayout() {
               variant="secondary"
               size="icon"
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden"
+              className={mobile}
               aria-label="Toggle menu"
             >
               {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -121,7 +132,7 @@ export default function DashboardLayout() {
 
         {/* phone: dropdown menu */}
         {menuOpen && (
-          <div className="space-y-1 border-t border-line px-4 py-3 md:hidden">
+          <div className={`space-y-1 border-t border-line px-4 py-3 ${mobile}`}>
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end className={linkClass} onClick={() => setMenuOpen(false)}>
                 {l.label}
