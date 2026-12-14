@@ -377,10 +377,52 @@ async function rateRepair(user, id, stars, comment) {
   return findRequestForClient(request._id);
 }
 
+// for the manager's actions: 404 if missing, 403 if in another building
+async function findManagedRequest(manager, id) {
+  const request = await Request.findById(id);
+  if (!request) throw new AppError(404, 'Request not found');
+  if (!manager.building || !request.building.equals(manager.building)) {
+    throw new AppError(403, 'This request is not in your building');
+  }
+  return request;
+}
+
+// a reopened job goes back to Approved and is sent to a vendor again;
+// sendToVendor clears the old technician and visits
+async function sendBack(manager, id, note) {
+  const request = await findManagedRequest(manager, id);
+
+  if (request.status !== REQUEST_STATUS.REOPENED) {
+    throw new AppError(409, `Only a ${REQUEST_STATUS.REOPENED} request can be sent back`);
+  }
+
+  await changeStatus(request, REQUEST_STATUS.APPROVED, manager._id, note || 'Sent back to be fixed again');
+  await notify(request.reportedBy, `${request.code}: the manager is sending your repair to be fixed again.`, request._id);
+
+  return findRequestForClient(request._id);
+}
+
+// nothing completes on its own, so the manager can nudge the resident
+async function remindResident(manager, id) {
+  const request = await findManagedRequest(manager, id);
+
+  if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
+    throw new AppError(409, `You can only remind the resident while the request is ${REQUEST_STATUS.PENDING_VERIFICATION}`);
+  }
+
+  await notify(
+    request.reportedBy,
+    `${request.code}: please check the repair and confirm it is fixed, or say what is still wrong.`,
+    request._id,
+  );
+}
+
 module.exports = {
   confirmRepair,
   reopenRequest,
   rateRepair,
+  sendBack,
+  remindResident,
   createRequest,
   listMyRequests,
   getRequestById,

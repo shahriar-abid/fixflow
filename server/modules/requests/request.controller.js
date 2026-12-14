@@ -78,6 +78,18 @@ async function rate(req, res) {
   res.status(201).json({ success: true, data: request, message: 'Thanks for rating the repair' });
 }
 
+// PATCH /api/requests/:id/send-back  body: { note? }
+async function sendBack(req, res) {
+  const request = await requestService.sendBack(req.user, req.params.id, req.body.note);
+  res.json({ success: true, data: request, message: 'Sent back to Approved' });
+}
+
+// POST /api/requests/:id/remind
+async function remind(req, res) {
+  await requestService.remindResident(req.user, req.params.id);
+  res.json({ success: true, message: 'Reminder sent to the resident' });
+}
+
 module.exports = {
   create,
   listMine,
@@ -91,4 +103,6 @@ module.exports = {
   confirm,
   reopen,
   rate,
+  sendBack,
+  remind,
 };

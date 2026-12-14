@@ -65,6 +65,11 @@ const ratingRules = [
   body('comment').optional().trim().isLength({ max: 500 }).withMessage('Comment can be at most 500 characters'),
 ];
 
+const sendBackRules = [
+  ...idRule,
+  body('note').optional().trim().isLength({ max: 500 }).withMessage('Note can be at most 500 characters'),
+];
+
 const listRules = [
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be 1 or more'),
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50'),
@@ -93,5 +98,7 @@ router.patch('/:id/cancel', allow('resident'), cancelRules, validate, ctrl.cance
 router.patch('/:id/confirm', allow('resident'), idRule, validate, ctrl.confirm);
 router.patch('/:id/reopen', allow('resident'), reopenRules, validate, ctrl.reopen);
 router.post('/:id/rating', allow('resident'), ratingRules, validate, ctrl.rate);
+router.patch('/:id/send-back', allow('manager'), sendBackRules, validate, ctrl.sendBack);
+router.post('/:id/remind', allow('manager'), idRule, validate, ctrl.remind);
 
 module.exports = router;
