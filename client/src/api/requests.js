@@ -27,3 +27,7 @@ export const removeMeToo = (id) => client.delete(`/requests/${id}/me-too`);
 export const confirmRepair = (id) => client.patch(`/requests/${id}/confirm`);
 export const reopenRequest = (id, reason) => client.patch(`/requests/${id}/reopen`, { reason });
 export const rateRepair = (id, stars, comment) => client.post(`/requests/${id}/rating`, { stars, comment });
+
+// manager
+export const sendBackRequest = (id, note) => client.patch(`/requests/${id}/send-back`, { note });
+export const remindResident = (id) => client.post(`/requests/${id}/remind`);
