@@ -9,6 +9,7 @@ import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import ReviewPanel from './ReviewPanel';
 import SendPanel from './SendPanel';
+import ManagerCloseActions from '../requests/ManagerCloseActions';
 
 // one request for the manager: the details, then the action for its status
 export default function ReviewRequest() {
@@ -105,6 +106,7 @@ export default function ReviewRequest() {
               {request.inspectionVisit && request.inspectionVisit.at && (
                 <p className="text-sm">Inspection: {formatDateTime(request.inspectionVisit.at)}</p>
               )}
+              <ManagerCloseActions request={request} onDone={load} />
             </>
           )}
         </aside>

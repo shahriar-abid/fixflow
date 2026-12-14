@@ -60,4 +60,56 @@ async function removeMeToo(req, res) {
   res.json({ success: true, data: request, message: 'Removed your "Me too"' });
 }
 
-module.exports = { create, listMine, getOne, update, cancel, listBuildingIssues, listMyFlatAssets, meToo, removeMeToo };
+// PATCH /api/requests/:id/confirm
+async function confirm(req, res) {
+  const request = await requestService.confirmRepair(req.user, req.params.id);
+  res.json({ success: true, data: request, message: 'Thanks, the repair is marked as completed' });
+}
+
+// PATCH /api/requests/:id/reopen  body: { reason }
+async function reopen(req, res) {
+  const request = await requestService.reopenRequest(req.user, req.params.id, req.body.reason);
+  res.json({ success: true, data: request, message: 'Request reopened' });
+}
+
+// POST /api/requests/:id/rating  body: { stars, comment? }
+async function rate(req, res) {
+  const request = await requestService.rateRepair(req.user, req.params.id, req.body.stars, req.body.comment);
+  res.status(201).json({ success: true, data: request, message: 'Thanks for rating the repair' });
+}
+
+// PATCH /api/requests/:id/send-back  body: { note? }
+async function sendBack(req, res) {
+  const request = await requestService.sendBack(req.user, req.params.id, req.body.note);
+  res.json({ success: true, data: request, message: 'Sent back to Approved' });
+}
+
+// POST /api/requests/:id/remind
+async function remind(req, res) {
+  await requestService.remindResident(req.user, req.params.id);
+  res.json({ success: true, message: 'Reminder sent to the resident' });
+}
+
+// GET /api/requests/to-close
+async function listToClose(req, res) {
+  const requests = await requestService.listJobsToClose(req.user);
+  res.json({ success: true, data: requests });
+}
+
+module.exports = {
+  create,
+  listMine,
+  getOne,
+  update,
+  cancel,
+  listBuildingIssues,
+  listMyFlatAssets,
+  meToo,
+  removeMeToo,
+  confirm,
+  reopen,
+  rate,
+  sendBack,
+  remind,
+  listToClose,
+};

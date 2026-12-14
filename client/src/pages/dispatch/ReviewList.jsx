@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { getRequestsByStatus } from '../../api/dispatch';
+import { getJobsToClose } from '../../api/requests';
 import { REQUEST_STATUS } from '../../constants';
 import { formatDate } from '../../lib/format';
 import EmptyState from '../../components/EmptyState';
@@ -13,6 +14,8 @@ const TABS = [
   { status: REQUEST_STATUS.SUBMITTED, label: 'To review' },
   { status: REQUEST_STATUS.APPROVED, label: 'To send to a vendor' },
   { status: REQUEST_STATUS.VENDOR_REQUESTED, label: 'Waiting for the vendor' },
+  // Member-1: Pending Verification and Reopened together
+  { status: 'to-close', label: 'Check and reopened' },
 ];
 
 export default function ReviewList() {
@@ -25,7 +28,8 @@ export default function ReviewList() {
   useEffect(() => {
     setLoading(true);
     setError('');
-    getRequestsByStatus(status)
+    const load = status === 'to-close' ? getJobsToClose() : getRequestsByStatus(status);
+    load
       .then((res) => setRequests(res.data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));

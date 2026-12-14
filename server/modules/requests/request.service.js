@@ -1,5 +1,5 @@
 const AppError = require('../../shared/AppError');
-const { REQUEST_STATUS } = require('../../shared/constants');
+const { REQUEST_STATUS, REOPEN_DAYS } = require('../../shared/constants');
 const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const Asset = require('../assets/asset.model');
@@ -8,10 +8,11 @@ const Flat = require('../buildings/flat.model');
 const { notify, notifyMany } = require('../notifications/notification.service');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
-const { isInvolved } = require('./request.access');
+const { involvedIds, isInvolved } = require('./request.access');
 
 const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
+const DAY_MS = 24 * 60 * 60 * 1000;
 // a request in one of these is finished, the rest are open
 const CLOSED_STATUSES = [REQUEST_STATUS.CANCELLED, REQUEST_STATUS.REJECTED, REQUEST_STATUS.COMPLETED];
 
@@ -307,7 +308,134 @@ async function cancelRequest(user, id, reason) {
   return findRequestForClient(request._id);
 }
 
+// manager, vendor and technician of the request, without the resident
+async function notifyRepairTeam(request, text) {
+  const ids = await involvedIds(request);
+  const team = ids.filter((personId) => !personId.equals(request.reportedBy));
+  await notifyMany(team, text, request._id);
+}
+
+// the resident says the repair worked
+async function confirmRepair(user, id) {
+  const request = await findOwnRequest(user, id);
+
+  if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
+    throw new AppError(409, `You can only confirm a repair while it is ${REQUEST_STATUS.PENDING_VERIFICATION}`);
+  }
+
+  request.completedAt = new Date();
+  await changeStatus(request, REQUEST_STATUS.COMPLETED, user._id, 'Confirmed fixed by the resident');
+  await notifyRepairTeam(request, `${request.code}: ${user.name} confirmed the repair. The job is Completed.`);
+
+  return findRequestForClient(request._id);
+}
+
+// whole days left to reopen a completed repair, 0 when the time is over
+function reopenDaysLeft(completedAt) {
+  const deadline = completedAt.getTime() + REOPEN_DAYS * DAY_MS;
+  const left = Math.ceil((deadline - Date.now()) / DAY_MS);
+  return Math.max(left, 0);
+}
+
+// the resident says it is not fixed: while it waits for their check,
+// or within REOPEN_DAYS after it was completed
+async function reopenRequest(user, id, reason) {
+  const request = await findOwnRequest(user, id);
+
+  if (request.status === REQUEST_STATUS.COMPLETED) {
+    if (!request.completedAt || reopenDaysLeft(request.completedAt) === 0) {
+      throw new AppError(409, `A repair can only be reopened within ${REOPEN_DAYS} days of completion`);
+    }
+  } else if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
+    throw new AppError(409, `You can only reopen a repair while it is ${REQUEST_STATUS.PENDING_VERIFICATION} or ${REQUEST_STATUS.COMPLETED}`);
+  }
+
+  request.reopen = { reason, at: new Date() };
+  // the redo is rated again
+  request.rating = undefined;
+  await changeStatus(request, REQUEST_STATUS.REOPENED, user._id, reason);
+  await notifyRepairTeam(request, `${request.code}: ${user.name} says it is not fixed. Reason: ${reason}`);
+
+  return findRequestForClient(request._id);
+}
+
+// once per completed job; a reopen clears it so the redo is rated again
+async function rateRepair(user, id, stars, comment) {
+  const request = await findOwnRequest(user, id);
+
+  if (request.status !== REQUEST_STATUS.COMPLETED) {
+    throw new AppError(409, `You can only rate a repair once it is ${REQUEST_STATUS.COMPLETED}`);
+  }
+  if (request.rating && request.rating.stars) {
+    throw new AppError(409, 'You have already rated this repair');
+  }
+
+  request.rating = { stars, comment };
+  await request.save();
+  await notifyRepairTeam(request, `${request.code}: ${user.name} rated the repair ${stars} out of 5.`);
+
+  return findRequestForClient(request._id);
+}
+
+// for the manager's actions: 404 if missing, 403 if in another building
+async function findManagedRequest(manager, id) {
+  const request = await Request.findById(id);
+  if (!request) throw new AppError(404, 'Request not found');
+  if (!manager.building || !request.building.equals(manager.building)) {
+    throw new AppError(403, 'This request is not in your building');
+  }
+  return request;
+}
+
+// the manager's jobs waiting for the resident's check, and the reopened ones, oldest first
+function listJobsToClose(manager) {
+  return Request.find({
+    building: manager.building,
+    status: { $in: [REQUEST_STATUS.PENDING_VERIFICATION, REQUEST_STATUS.REOPENED] },
+  })
+    .sort({ createdAt: 1 })
+    .populate('flat', 'no')
+    .populate('reportedBy', 'name')
+    .populate('vendor', 'name');
+}
+
+// a reopened job goes back to Approved and is sent to a vendor again;
+// sendToVendor clears the old technician and visits
+async function sendBack(manager, id, note) {
+  const request = await findManagedRequest(manager, id);
+
+  if (request.status !== REQUEST_STATUS.REOPENED) {
+    throw new AppError(409, `Only a ${REQUEST_STATUS.REOPENED} request can be sent back`);
+  }
+
+  await changeStatus(request, REQUEST_STATUS.APPROVED, manager._id, note || 'Sent back to be fixed again');
+  await notify(request.reportedBy, `${request.code}: the manager is sending your repair to be fixed again.`, request._id);
+
+  return findRequestForClient(request._id);
+}
+
+// nothing completes on its own, so the manager can nudge the resident
+async function remindResident(manager, id) {
+  const request = await findManagedRequest(manager, id);
+
+  if (request.status !== REQUEST_STATUS.PENDING_VERIFICATION) {
+    throw new AppError(409, `You can only remind the resident while the request is ${REQUEST_STATUS.PENDING_VERIFICATION}`);
+  }
+
+  await notify(
+    request.reportedBy,
+    `${request.code}: please check the repair and confirm it is fixed, or say what is still wrong.`,
+    request._id,
+  );
+}
+
 module.exports = {
+  confirmRepair,
+  reopenRequest,
+  rateRepair,
+  sendBack,
+  remindResident,
+  listJobsToClose,
   createRequest,
   listMyRequests,
   getRequestById,

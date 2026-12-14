@@ -35,6 +35,9 @@ export const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', '
 export const STOCK_ACTIONS = ['Receive', 'Consume', 'Adjust'];
 export const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 
+// days after completion that a resident can still reopen a repair
+export const REOPEN_DAYS = 7;
+
 // where each role lands after login
 export const HOME_PATH = {
   admin: '/admin',

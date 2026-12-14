@@ -35,6 +35,9 @@ const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired
 const STOCK_ACTIONS = ['Receive', 'Consume', 'Adjust'];
 const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 
+// days after completion that a resident can still reopen a repair
+const REOPEN_DAYS = 7;
+
 module.exports = {
   ROLES,
   REQUEST_STATUS,
@@ -49,4 +52,5 @@ module.exports = {
   ASSET_STATUSES,
   STOCK_ACTIONS,
   QUOTE_STATUSES,
+  REOPEN_DAYS,
 };

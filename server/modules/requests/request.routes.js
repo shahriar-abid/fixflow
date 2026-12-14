@@ -53,6 +53,23 @@ const cancelRules = [
     .isLength({ max: 500 }).withMessage('Reason can be at most 500 characters'),
 ];
 
+const reopenRules = [
+  ...idRule,
+  body('reason').trim().notEmpty().withMessage('Please say what is still wrong')
+    .isLength({ max: 500 }).withMessage('Reason can be at most 500 characters'),
+];
+
+const ratingRules = [
+  ...idRule,
+  body('stars').isInt({ min: 1, max: 5 }).withMessage('Choose 1 to 5 stars').toInt(),
+  body('comment').optional().trim().isLength({ max: 500 }).withMessage('Comment can be at most 500 characters'),
+];
+
+const sendBackRules = [
+  ...idRule,
+  body('note').optional().trim().isLength({ max: 500 }).withMessage('Note can be at most 500 characters'),
+];
+
 const listRules = [
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be 1 or more'),
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50'),
@@ -71,6 +88,7 @@ router.post('/', allow('resident'), upload.array('photos', 5), createRules, vali
 router.get('/mine', allow('resident'), listRules, validate, ctrl.listMine);
 router.get('/building-issues', allow('resident'), ctrl.listBuildingIssues);
 router.get('/my-flat-assets', allow('resident'), ctrl.listMyFlatAssets);
+router.get('/to-close', allow('manager'), ctrl.listToClose);
 
 // the service lets in only the people involved in the request
 router.get('/:id', allow('resident', 'manager', 'vendor', 'technician', 'admin'), idRule, validate, ctrl.getOne);
@@ -78,5 +96,10 @@ router.post('/:id/me-too', allow('resident'), idRule, validate, ctrl.meToo);
 router.delete('/:id/me-too', allow('resident'), idRule, validate, ctrl.removeMeToo);
 router.patch('/:id', allow('resident'), upload.array('photos', 5), updateRules, validate, ctrl.update);
 router.patch('/:id/cancel', allow('resident'), cancelRules, validate, ctrl.cancel);
+router.patch('/:id/confirm', allow('resident'), idRule, validate, ctrl.confirm);
+router.patch('/:id/reopen', allow('resident'), reopenRules, validate, ctrl.reopen);
+router.post('/:id/rating', allow('resident'), ratingRules, validate, ctrl.rate);
+router.patch('/:id/send-back', allow('manager'), sendBackRules, validate, ctrl.sendBack);
+router.post('/:id/remind', allow('manager'), idRule, validate, ctrl.remind);
 
 module.exports = router;
