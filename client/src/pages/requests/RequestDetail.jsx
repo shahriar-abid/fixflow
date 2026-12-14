@@ -10,6 +10,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
+import VisitPanel from '../dispatch/VisitPanel';
 import CancelRequestModal from './CancelRequestModal';
 import RequestComments from './RequestComments';
 import RequestTimeline from './RequestTimeline';
@@ -153,6 +154,7 @@ export default function RequestDetail() {
               <p className="mt-1 text-sm text-ink-3">This request can no longer be edited or cancelled.</p>
               {request.vendor && <p className="mt-3 text-sm">Vendor: {request.vendor.name}</p>}
               {request.technician && <p className="text-sm">Technician: {request.technician.name}</p>}
+              {isMine && <VisitPanel request={request} onRequested={(reschedule) => setRequest({ ...request, reschedule })} />}
             </>
           )}
         </aside>
