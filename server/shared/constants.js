@@ -32,6 +32,7 @@ const RESCHEDULE_STATUSES = ['Pending', 'Accepted', 'Changed'];
 
 const ASSET_TYPES = ['AC', 'Lift', 'Generator', 'Pump', 'Fire safety', 'CCTV', 'Water heater', 'Appliance', 'Other'];
 const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired'];
+const STOCK_ACTIONS = ['Receive', 'Consume', 'Adjust'];
 const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 
 module.exports = {
@@ -46,5 +47,6 @@ module.exports = {
   RESCHEDULE_STATUSES,
   ASSET_TYPES,
   ASSET_STATUSES,
+  STOCK_ACTIONS,
   QUOTE_STATUSES,
 };
