@@ -28,6 +28,9 @@ const userSchema = new mongoose.Schema(
     committee: { type: String, trim: true },
 
     telegramChatId: { type: String },
+    // one-time code from "Connect Telegram", sent back to the bot with /start
+    telegramCode: { type: String },
+    telegramCodeExpires: { type: Date },
     // demo money, whole taka
     walletBalance: { type: Number, default: 0, min: 0 },
   },
