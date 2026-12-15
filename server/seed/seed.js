@@ -125,6 +125,7 @@ async function seed() {
   // Member-4
   await require('./quotes.seed')(data);
   await require('./costs.seed')(data);
+  await require('./analytics.seed')(data);
 
   const userCount = Object.keys(data.users).length;
   const flatCount = Object.keys(data.flats).length;
