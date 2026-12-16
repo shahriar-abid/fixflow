@@ -1,3 +1,4 @@
+const { scheduled } = require('../inspections/inspection.service');
 const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const AppError = require('../../shared/AppError');
@@ -56,7 +57,7 @@ async function getTasks(technician) {
     }
   }
   visits.sort((a, b) => a.at - b.at);
-  return { visits, configured, connected, pending: connected && pending };
+  return { visits, weather: await scheduled(technician), configured, connected, pending: connected && pending };
 }
 
 function locationOf(job) {

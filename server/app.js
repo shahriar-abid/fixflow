@@ -25,6 +25,8 @@ app.use('/api/requests', require('./modules/requests/request.routes'));
 app.use('/api/comments', require('./modules/comments/comment.routes'));
 app.use('/api/telegram', require('./modules/telegram/telegram.routes'));
 
+app.use('/api/inspections', require('./modules/inspections/inspection.routes'));
+
 // Member-3
 app.use('/api/assets', require('./modules/assets/asset.routes'));
 app.use('/api/parts', require('./modules/parts/part.routes'));
