@@ -41,6 +41,7 @@ import ReviewList from './pages/dispatch/ReviewList';
 import ReviewRequest from './pages/dispatch/ReviewRequest';
 import VendorJobs from './pages/dispatch/VendorJobs';
 import DailyTask from './pages/dispatch/DailyTask';
+import WorkProgress from './pages/dispatch/WorkProgress';
 
 // the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
@@ -107,7 +108,7 @@ export default function App() {
         <Route path="assets/:id" element={<AssetDetail />} />
         <Route path="assets/:id/edit" element={<AssetForm />} />
         <Route path="parts" element={<PartList />} />
-        
+
         {/* Member-4 */}
         <Route path="vendors" element={<VendorDirectory />} />
         <Route path="quotes" element={<QuoteList />} />
@@ -145,6 +146,7 @@ export default function App() {
       <Route path="/technician" element={roleLayout('technician')}>
         <Route index element={<RoleHome />} />
         <Route path="daily-task" element={<DailyTask />} />
+        <Route path="requests/:id/work" element={<WorkProgress />} />
         {/* Member-1 */}
         <Route path="requests/:id" element={<RequestView />} />
         {/* Member-4 */}

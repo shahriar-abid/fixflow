@@ -31,13 +31,14 @@ const filters = [
   { id: 'active', label: 'In progress', match: inProgress },
 ];
 
-function VisitRow({ visit, showDate }) {
+function VisitRow({ visit, showDate, schedule }) {
   const inspection = visit.kind === 'inspection';
   const active = inProgress(visit);
+  const action = inspection ? 'View request' : active ? 'Update progress' : visit.status === S.REPAIR_SCHEDULED ? 'Open repair' : 'View report';
   const overnight = dayKey(visit.at) !== dayKey(visit.endAt);
   return (
     <article className={`border-l-4 ${inspection ? "border-l-blue-500" : "border-l-teal-500"}`}>
-      <Link to={`/technician/requests/${visit.request}`}
+      <Link to={`/technician/requests/${visit.request}${inspection ? '' : '/work'}`} state={{ schedule }}
         className="group block border-line p-4 transition hover:bg-page sm:p-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:gap-5">
           <div className="flex shrink-0 flex-wrap items-center gap-x-2 text-sm tabular-nums sm:w-24 sm:flex-col sm:items-start sm:gap-1 sm:border-r sm:border-line">
@@ -60,7 +61,7 @@ function VisitRow({ visit, showDate }) {
             <p className="flex items-start gap-1 text-sm text-ink-3 wrap-anywhere"><MapPin className="mt-0.5 size-4 shrink-0" />{visit.location}</p>
           </div>
           <span className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-3 text-sm font-semibold shadow-sm transition sm:self-center ${inspection ? "bg-primary-soft text-primary-dark group-hover:bg-blue-100" : active ? "bg-teal-700 text-white group-hover:bg-teal-800" : "bg-primary text-white group-hover:bg-primary-dark"}`}>
-            View request<ChevronRight className="size-4" />
+            {action}<ChevronRight className="size-4" />
           </span>
         </div>
       </Link>
@@ -168,6 +169,7 @@ export default function DailyTask() {
       return pastA ? new Date(b.at) - new Date(a.at) : new Date(a.at) - new Date(b.at);
     });
   }
+  const schedule = params.toString();
   const filtered = Boolean(search || filter.id !== 'all');
 
   return (
@@ -243,7 +245,7 @@ export default function DailyTask() {
               </div>
             )}
             <div className="divide-y divide-line">
-              {visible.map((visit) => <VisitRow key={visit.request + visit.kind} visit={visit} showDate={allDates} />)}
+              {visible.map((visit) => <VisitRow key={visit.request + visit.kind} visit={visit} showDate={allDates} schedule={schedule} />)}
             </div>
           </section>
         </section>
@@ -253,7 +255,7 @@ export default function DailyTask() {
             <section className="space-y-3 rounded-2xl border border-line bg-surface shadow-sm p-5">
               <SectionTitle icon={Wrench}>Ongoing repairs</SectionTitle>
               {ongoing.map((visit) => (
-                <Link key={visit.request} to={`/technician/requests/${visit.request}`}
+                <Link key={visit.request} to={`/technician/requests/${visit.request}/work`} state={{ schedule }}
                   className="block rounded-xl bg-teal-50 p-3 text-sm font-semibold text-teal-800 wrap-anywhere hover:bg-teal-100">
                   <span className="block text-xs text-ink-3">{shortDate(new Date(visit.at))} · {visit.code}</span>
                   {visit.title} →
