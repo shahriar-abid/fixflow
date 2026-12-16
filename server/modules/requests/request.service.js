@@ -411,6 +411,8 @@ async function sendBack(manager, id, note) {
     throw new AppError(409, `Only a ${REQUEST_STATUS.REOPENED} request can be sent back`);
   }
 
+  // the redo is a new job for payment: the vendor is paid again when it is Completed
+  request.vendorPaid = false;
   await changeStatus(request, REQUEST_STATUS.APPROVED, manager._id, note || 'Sent back to be fixed again');
   await notify(request.reportedBy, `${request.code}: the manager is sending your repair to be fixed again.`, request._id);
 
