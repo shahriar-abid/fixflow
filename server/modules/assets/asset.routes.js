@@ -37,6 +37,8 @@ const updateRules = [
   ...optionalRules,
 ];
 
+router.get('/:id/history', protect, allow('manager', 'technician'), idRule, validate, ctrl.history);
+
 // only managers, and the service keeps each one inside their own building
 router.use(protect, allow('manager'));
 

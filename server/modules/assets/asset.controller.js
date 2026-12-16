@@ -7,6 +7,11 @@ async function maintenanceCheck(req, res) {
   res.json({ success: true, data });
 }
 
+async function history(req, res) {
+  const data = await assetService.maintenanceHistory(req.user, req.params.id);
+  res.json({ success: true, data });
+}
+
 // GET /api/assets
 async function list(req, res) {
   const assets = await assetService.listAssets(req.user);
@@ -49,4 +54,4 @@ async function remove(req, res) {
   res.json({ success: true, message: 'Asset deleted' });
 }
 
-module.exports = { maintenanceCheck, list, listSuppliers, getOne, create, update, retire, remove };
+module.exports = { history, maintenanceCheck, list, listSuppliers, getOne, create, update, retire, remove };
