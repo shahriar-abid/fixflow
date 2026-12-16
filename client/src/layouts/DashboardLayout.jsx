@@ -55,6 +55,7 @@ vendor: [
   ],
 technician: [
     { to: '/technician', label: 'Home' },
+    { to: '/technician/daily-task', label: 'My schedule' },
     // Member-4
     { to: '/technician/jobs', label: 'Jobs to quote' },
     { to: '/technician/quotes', label: 'Quotes' },
@@ -74,9 +75,9 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = NAV_LINKS[user.role] || [];
-  // The manager has more links than fit across a tablet screen.
-  const desktop = user.role === 'manager' ? 'lg:flex' : 'md:flex';
-  const mobile = user.role === 'manager' ? 'lg:hidden' : 'md:hidden';
+  const wideMenu = user.role === 'manager' || user.role === 'technician';
+  const desktop = wideMenu ? 'lg:flex' : 'md:flex';
+  const mobile = wideMenu ? 'lg:hidden' : 'md:hidden';
 
   function handleLogout() {
     logout();

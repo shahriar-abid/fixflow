@@ -40,6 +40,7 @@ import Analytics from './pages/analytics/Analytics';
 import ReviewList from './pages/dispatch/ReviewList';
 import ReviewRequest from './pages/dispatch/ReviewRequest';
 import VendorJobs from './pages/dispatch/VendorJobs';
+import DailyTask from './pages/dispatch/DailyTask';
 
 // the login page is for visitors; a logged-in user goes to their home
 function GuestOnly({ children }) {
@@ -143,6 +144,7 @@ export default function App() {
       {/* Technician pages */}
       <Route path="/technician" element={roleLayout('technician')}>
         <Route index element={<RoleHome />} />
+        <Route path="daily-task" element={<DailyTask />} />
         {/* Member-1 */}
         <Route path="requests/:id" element={<RequestView />} />
         {/* Member-4 */}
