@@ -17,3 +17,9 @@ export const assignTechnician = (id, body) => client.patch(`/dispatch/jobs/${id}
 export const scheduleVisit = (id, kind, body) => client.patch(`/dispatch/jobs/${id}/visits/${kind}`, body);
 export const requestReschedule = (id, kind, body) => client.patch(`/dispatch/requests/${id}/visits/${kind}/reschedule`, body);
 export const declineJob = (id, reason) => client.patch(`/dispatch/jobs/${id}/decline`, { reason });
+
+// technician
+export const getDailyTask = () => client.get('/dispatch/daily-task');
+export const connectCalendar = () => client.post('/dispatch/calendar/connect', {}, { withCredentials: true });
+export const syncCalendar = () => client.post('/dispatch/calendar/sync');
+export const disconnectCalendar = () => client.delete('/dispatch/calendar');

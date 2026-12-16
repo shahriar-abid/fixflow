@@ -6,6 +6,7 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+app.use('/api/dispatch/calendar/connect', cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
@@ -37,6 +38,8 @@ app.use('/api/analytics', require('./modules/analytics/analytics.routes'));
 
 // Member-2
 app.use('/api/dispatch', require('./modules/dispatch/dispatch.routes'));
+
+app.get('/api/google/callback', require('./modules/dispatch/dispatch.controller').googleCallback);
 
 // unknown URL
 app.use((req, res, next) => {

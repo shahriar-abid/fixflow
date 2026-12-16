@@ -1,5 +1,6 @@
 const { REQUEST_STATUS } = require('../../shared/constants');
 const dispatchService = require('./dispatch.service');
+const dailyTaskService = require('./dailyTask.service');
 
 // GET /api/dispatch/requests?status=Submitted
 async function listForManager(req, res) {
@@ -59,4 +60,45 @@ async function decline(req, res) {
   res.json({ success: true, data: request, message: 'Job declined' });
 }
 
-module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, schedule, requestReschedule, decline };
+async function dailyTask(req, res) {
+  const data = await dailyTaskService.getTasks(req.user);
+  res.json({ success: true, data });
+}
+
+const cookieOptions = {
+  httpOnly: true, sameSite: 'lax', path: '/api/google/callback',
+  secure: process.env.GOOGLE_REDIRECT_URI?.startsWith('https:'),
+};
+
+function connectCalendar(req, res) {
+  const { url, cookie } = dailyTaskService.connect(req.user);
+  res.cookie('fixflowCalendar', cookie, { ...cookieOptions, maxAge: 600000 });
+  res.json({ success: true, data: { url } });
+}
+
+async function googleCallback(req, res) {
+  const cookie = req.headers.cookie?.split('; ').find((item) => item.startsWith('fixflowCalendar='));
+  res.clearCookie('fixflowCalendar', cookieOptions);
+  const page = `${process.env.CLIENT_URL}/technician/daily-task`;
+  try {
+    const connected = await dailyTaskService.finishConnection(cookie?.split('=')[1], req.query);
+    res.redirect(`${page}?calendar=${connected ? 'connected' : 'failed'}`);
+  } catch {
+    res.redirect(`${page}?calendar=failed`);
+  }
+}
+
+async function syncCalendar(req, res) {
+  await dailyTaskService.syncCalendar(req.user._id, 'sync');
+  res.json({ success: true, message: 'Google Calendar updated' });
+}
+
+async function disconnectCalendar(req, res) {
+  await dailyTaskService.syncCalendar(req.user._id, 'disconnect');
+  res.json({ success: true, message: 'Google Calendar disconnected' });
+}
+
+module.exports = {
+  listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, schedule, requestReschedule, decline,
+  dailyTask, connectCalendar, googleCallback, syncCalendar, disconnectCalendar,
+};

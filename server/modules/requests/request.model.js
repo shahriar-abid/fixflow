@@ -17,6 +17,7 @@ const visitSchema = {
   at: { type: Date },
   endAt: { type: Date },
   calendarEventId: { type: String },
+  calendarSynced: { type: Boolean },
 };
 
 // Member-1
