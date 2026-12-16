@@ -1,4 +1,5 @@
-// 'en-GB' puts the day first
+// Date helpers so every page shows dates the same way.
+// 'en-GB' puts the day first: 09 Nov 2026
 
 // "09 Nov 2026"
 export function formatDate(value) {

@@ -6,7 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    // "@/" means "src/"
+    // "@/components/ui/button" means "src/components/ui/button".
+    // shadcn/ui components import each other this way.
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
 });
