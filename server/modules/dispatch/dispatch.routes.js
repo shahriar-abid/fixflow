@@ -83,4 +83,6 @@ router.patch('/jobs/:id/decline', allow('vendor'), declineRules, validate, ctrl.
 
 router.patch('/requests/:id/visits/:kind/reschedule', allow('resident'), rescheduleRules, validate, ctrl.requestReschedule);
 
+router.get('/daily-task', allow('technician'), ctrl.dailyTask);
+
 module.exports = router;

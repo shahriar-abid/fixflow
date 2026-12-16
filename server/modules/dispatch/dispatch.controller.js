@@ -1,5 +1,6 @@
 const { REQUEST_STATUS } = require('../../shared/constants');
 const dispatchService = require('./dispatch.service');
+const dailyTaskService = require('./dailyTask.service');
 
 // GET /api/dispatch/requests?status=Submitted
 async function listForManager(req, res) {
@@ -59,4 +60,9 @@ async function decline(req, res) {
   res.json({ success: true, data: request, message: 'Job declined' });
 }
 
-module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, schedule, requestReschedule, decline };
+async function dailyTask(req, res) {
+  const data = await dailyTaskService.getTasks(req.user);
+  res.json({ success: true, data });
+}
+
+module.exports = { listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, schedule, requestReschedule, decline, dailyTask };
