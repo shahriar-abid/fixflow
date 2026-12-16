@@ -1,21 +1,19 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
 import { HOME_PATH } from '../../constants';
-import { toFieldErrors } from '../../lib/errors';
 import AuthCard from './AuthCard';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
 
 export default function Login() {
   const { login } = useAuth();
-  const { state } = useLocation();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState({}); // { email: 'message', ... }
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
@@ -29,10 +27,12 @@ export default function Login() {
     try {
       const user = await login(form.email, form.password);
       toast.success(`Welcome back, ${user.name}`);
-      const history = /^\/assets\/[a-f0-9]{24}\/history\/?$/i.test(state?.from);
-      navigate(history ? state.from : HOME_PATH[user.role], { replace: true });
+      navigate(HOME_PATH[user.role]);
     } catch (err) {
-      setErrors(toFieldErrors(err));
+      // err is the server's body: { message, errors: [{ field, message }] }
+      const fieldErrors = {};
+      (err.errors || []).forEach((e) => (fieldErrors[e.field] = e.message));
+      setErrors(fieldErrors);
       toast.error(err.message);
     } finally {
       setSubmitting(false);
@@ -48,8 +48,11 @@ export default function Login() {
           Log in
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-ink-3">
-        No account? Ask your building manager to create one.
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        New resident?{' '}
+        <Link to="/signup" className="font-semibold text-primary hover:underline">
+          Create an account
+        </Link>
       </p>
     </AuthCard>
   );

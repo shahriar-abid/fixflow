@@ -1,43 +1,27 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { ROLES, CATEGORIES } = require('../../shared/constants');
-
-const { ObjectId } = mongoose.Schema.Types;
+const { ROLES, SKILLS } = require('../../shared/constants');
 
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    phone: { type: String, trim: true },
     password: { type: String, required: true, minlength: 8, select: false },
-    role: { type: String, enum: ROLES, required: true },
+    phone: { type: String, trim: true },
+    role: { type: String, enum: ROLES, default: 'resident' },
     isActive: { type: Boolean, default: true },
 
-    // managers: the building they run
-    building: { type: ObjectId, ref: 'Building' },
+    // Residents only: the flat they live in
+    unit: { type: mongoose.Schema.Types.ObjectId, ref: 'Unit' },
 
-    // vendors: what kinds of repair they do
-    services: [{ type: String, enum: CATEGORIES }],
-
-    // technicians: the vendor account they work for, and free-text skills
-    vendor: { type: ObjectId, ref: 'User' },
-    skills: [{ type: String, trim: true }],
-    googleCalendarToken: { type: String, select: false },
-
-    // owners on the committee: their title, e.g. "Secretary"
-    committee: { type: String, trim: true },
-
-    telegramChatId: { type: String },
-    // one-time code from "Connect Telegram", sent back to the bot with /start
-    telegramCode: { type: String },
-    telegramCodeExpires: { type: Date },
-    // demo money, whole taka
-    walletBalance: { type: Number, default: 0, min: 0 },
+    // Technicians only
+    skills: [{ type: String, enum: SKILLS }],
+    isAvailable: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
 
-// hash the password when it is set or changed
+// Hash the password whenever it is set or changed
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);

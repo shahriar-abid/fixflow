@@ -1,9 +1,10 @@
 import axios from 'axios';
 
-// the one axios instance, used by every file in src/api
+// The one axios instance for the whole app.
+// Pages never import axios directly - they call functions from src/api/*.js
 const client = axios.create({ baseURL: import.meta.env.VITE_API_URL });
 
-// send the login token with every request
+// Attach the login token to every request
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -11,14 +12,14 @@ client.interceptors.request.use((config) => {
 });
 
 client.interceptors.response.use(
-  // pages get the body itself: { success, data, message }
+  // Success: hand pages the body directly -> { success, data, message }
   (res) => res.data,
 
-  // on failure pages get the server's error body
+  // Failure: reject with the server's body -> { success: false, message, errors? }
   (err) => {
     const hadToken = Boolean(localStorage.getItem('token'));
     if (err.response?.status === 401 && hadToken) {
-      // token expired: log out
+      // Token expired or invalid: log out and go to the login page
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
