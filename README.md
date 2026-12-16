@@ -135,6 +135,14 @@ The app flags heavy rain at 10 mm in an hour or weather code 65 or 82, thunderst
 
 Demo alerts are saved separately from the live forecast. Assignments and submissions generate in-app notifications. Use a transaction-capable MongoDB deployment, as for dispatch.
 
+## Daily maintenance emails
+
+The API checks each active manager's building on startup and every 24 hours while running. Automatic sends are limited to one per manager and building per Dhaka calendar day. Managers can also click `Run Maintenance Check` in the top bar at any time. Each click can send a fresh report without duplicating requests. Keep the server running for scheduled checks. Reports include overdue service, service due today, service and warranty deadlines within 30 days, and parts at or below minimum stock. Empty reports are skipped.
+
+Set `RESEND_API_KEY` and `RESEND_FROM` in `server/.env`, then restart the API. For a send-only key, set `RESEND_TRACK_DELIVERY=false`. In development, set `RESEND_TEST_TO` to your Resend account email for the seeded manager. Other managers receive reports at their own addresses. MongoDB's `emaillogs` collection records each send. With a Full access key and `RESEND_TRACK_DELIVERY=true`, the server checks pending deliveries every minute for up to seven days. A status of `sent` means the provider accepted the message.
+
+Even without a key, each non-retired asset with a last service date and service interval gets one Submitted request per due date when due or overdue. Managers can review it under Requests. Update the asset's last service date after servicing to schedule the next cycle.
+
 ## Test accounts
 
 Created by `npm run seed`. Password for all: `Pass@1234`

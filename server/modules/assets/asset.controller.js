@@ -1,5 +1,12 @@
 const assetService = require('./asset.service');
 
+const { runManualCheck } = require('../../email_api');
+
+async function maintenanceCheck(req, res) {
+  const data = await runManualCheck(req.user);
+  res.json({ success: true, data });
+}
+
 // GET /api/assets
 async function list(req, res) {
   const assets = await assetService.listAssets(req.user);
@@ -42,4 +49,4 @@ async function remove(req, res) {
   res.json({ success: true, message: 'Asset deleted' });
 }
 
-module.exports = { list, listSuppliers, getOne, create, update, retire, remove };
+module.exports = { maintenanceCheck, list, listSuppliers, getOne, create, update, retire, remove };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 
 import { getRequestsByStatus } from '../../api/dispatch';
 import { getJobsToClose } from '../../api/requests';
@@ -19,6 +19,7 @@ const TABS = [
 ];
 
 export default function ReviewList() {
+  const { requestVersion } = useOutletContext();
   const [status, setStatus] = useState(REQUEST_STATUS.SUBMITTED);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,7 +34,7 @@ export default function ReviewList() {
       .then((res) => setRequests(res.data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [status]);
+  }, [status, requestVersion]);
 
   return (
     <div>
