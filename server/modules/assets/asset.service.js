@@ -5,6 +5,8 @@ const Flat = require('../buildings/flat.model');
 const Request = require('../requests/request.model');
 const Asset = require('./asset.model');
 
+const { REQUEST_STATUS: S } = require('../../shared/constants');
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EXPIRING_DAYS = 30;
 
@@ -96,6 +98,42 @@ async function getAsset(user, id) {
   return data;
 }
 
+async function maintenanceHistory(user, id) {
+  const asset = await Asset.findById(id).populate('flat', 'no').populate('supplier', 'name');
+  if (!asset) throw new AppError(404, 'Asset not found');
+  const filter = { asset: asset._id, building: asset.building };
+  const manager = user.role === 'manager';
+  const allowed = manager
+    ? asset.building.equals(managerBuilding(user))
+    : user.role === 'technician' && await Request.exists({
+      ...filter, technician: user._id, status: { $nin: [S.CANCELLED, S.REJECTED] },
+    });
+  if (!allowed) throw new AppError(403, 'You do not have access to this asset.');
+
+  const jobs = await Request.find(filter)
+    .select('code title status createdAt completedAt preventiveDue technician inspectionVisit.at repairVisit.at +work')
+    .sort({ createdAt: -1 })
+    .lean();
+
+  // Share submitted service details without exposing drafts, prices or private request data.
+  const history = jobs.map(({ work, technician, ...job }) => {
+    const item = { ...job, canOpen: manager || Boolean(technician?.equals(user._id)) };
+    if (work?.submittedAt) {
+      item.report = {
+        submittedAt: work.submittedAt,
+        diagnosis: work.diagnosis,
+        notes: work.completionNotes,
+        parts: [
+          ...(work.buildingParts || []).map(({ name, quantity }) => ({ name, quantity, source: 'Building stock' })),
+          ...(work.broughtParts || []).map(({ name, quantity }) => ({ name, quantity, source: 'Technician' })),
+        ],
+      };
+    }
+    return item;
+  });
+  return { asset: forClient(asset), jobs: history };
+}
+
 async function createAsset(user, data) {
   await checkLinks(user, data);
 
@@ -159,6 +197,7 @@ module.exports = {
   nextServiceDue,
   listAssets,
   getAsset,
+  maintenanceHistory,
   createAsset,
   updateAsset,
   retireAsset,

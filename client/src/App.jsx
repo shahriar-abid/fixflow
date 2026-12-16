@@ -45,6 +45,7 @@ import DailyTask from './pages/dispatch/DailyTask';
 import WorkProgress from './pages/dispatch/WorkProgress';
 
 const MaintenancePost = lazy(() => import('./pages/MaintenancePost'));
+const MaintenanceHistory = lazy(() => import('./pages/assets/MaintenanceHistory'));
 const WeatherInspection = lazy(() => import('./pages/WeatherInspection'));
 
 // the login page is for visitors; a logged-in user goes to their home
@@ -75,6 +76,10 @@ export default function App() {
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
+
+      <Route element={<ProtectedRoute roles={['manager', 'technician']}><DashboardLayout /></ProtectedRoute>}>
+        <Route path="/assets/:id/history" element={<Suspense fallback={<Loader />}><MaintenanceHistory /></Suspense>} />
+      </Route>
 
       <Route element={<ProtectedRoute roles={['resident', 'owner', 'manager']}><DashboardLayout /></ProtectedRoute>}>
         <Route path="/maintenance-posts" element={<Suspense fallback={<Loader />}><MaintenancePost /></Suspense>} />

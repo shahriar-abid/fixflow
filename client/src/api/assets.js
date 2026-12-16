@@ -2,7 +2,9 @@ import client from './client';
 
 // Member-3
 
+export const runMaintenanceCheck = () => client.post('/assets/maintenance-check');
 export const getAssets = () => client.get('/assets');
+export const getMaintenanceHistory = (id) => client.get(`/assets/${id}/history`);
 export const getAsset = (id) => client.get(`/assets/${id}`);
 export const getSuppliers = () => client.get('/assets/suppliers');
 

@@ -37,9 +37,12 @@ const updateRules = [
   ...optionalRules,
 ];
 
+router.get('/:id/history', protect, allow('manager', 'technician'), idRule, validate, ctrl.history);
+
 // only managers, and the service keeps each one inside their own building
 router.use(protect, allow('manager'));
 
+router.post('/maintenance-check', ctrl.maintenanceCheck);
 router.get('/', ctrl.list);
 // before "/:id", or Express reads "suppliers" as an id
 router.get('/suppliers', ctrl.listSuppliers);

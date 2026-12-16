@@ -16,7 +16,7 @@ const syncing = new Map();
 
 function assignedJobs(technician) {
   return Request.find({ technician })
-    .select('code title status priority technician building flat scope area floor inspectionVisit repairVisit')
+    .select('code title status priority technician asset building flat scope area floor inspectionVisit repairVisit')
     .populate('building', 'name address')
     .populate('flat', 'no');
 }
@@ -50,7 +50,7 @@ async function getTasks(technician) {
       }
       if (visit.endAt > new Date() && !visit.calendarSynced) pending = true;
       visits.push({
-        request: job._id, code: job.code, title: job.title, priority: job.priority, status: job.status,
+        request: job._id, asset: job.asset, code: job.code, title: job.title, priority: job.priority, status: job.status,
         kind, at: visit.at, endAt: visit.endAt, location: locationOf(job),
         synced: connected && Boolean(visit.calendarSynced),
       });
