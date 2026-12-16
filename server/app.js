@@ -20,6 +20,8 @@ app.use('/api/buildings', require('./modules/buildings/building.routes'));
 app.use('/api/users', require('./modules/users/user.routes'));
 app.use('/api/notifications', require('./modules/notifications/notification.routes'));
 
+app.use('/api/maintenance-posts', require('./modules/maintenancePost.routes'));
+
 // Member-1
 app.use('/api/requests', require('./modules/requests/request.routes'));
 app.use('/api/comments', require('./modules/comments/comment.routes'));
