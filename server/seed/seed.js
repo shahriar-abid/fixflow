@@ -1,4 +1,4 @@
-// npm run seed - wipes the database and fills it with the sample story
+// npm run seed -- --yes - wipes the database and fills it with the sample story
 require('dotenv').config();
 const mongoose = require('mongoose');
 
@@ -94,6 +94,13 @@ async function seedFlats() {
   }
 }
 
+// everyone shares one database, so wiping it has to be asked for with --yes
+function confirmSeed(argv, dbName) {
+  if (!argv.includes('--yes')) {
+    throw new Error(`Seeding wipes the "${dbName}" database. Run: npm run seed -- --yes`);
+  }
+}
+
 async function seed() {
   if (process.env.NODE_ENV === 'production') {
     console.error('Refusing to seed: NODE_ENV is production');
@@ -101,6 +108,8 @@ async function seed() {
   }
 
   await connectDB();
+  confirmSeed(process.argv, mongoose.connection.name);
+
   await Promise.all([
     User.deleteMany(),
     Building.deleteMany(),
@@ -137,7 +146,12 @@ async function seed() {
   await mongoose.disconnect();
 }
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// only when run as a script, so the tests can load this file without seeding
+if (require.main === module) {
+  seed().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = { confirmSeed };

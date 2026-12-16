@@ -82,25 +82,27 @@ You need Node.js 22 or newer (`node -v`), a MongoDB Atlas connection string and 
 cd server
 npm install
 cp .env.example .env     # then fill in MONGO_URI, JWT_SECRET and the CLOUDINARY_ keys
-npm run seed             # wipes the database and creates the sample story
 npm run dev              # http://localhost:5001
 ```
 
 Check: open http://localhost:5001/api/health
 
-Each member uses their own database on the shared cluster. Only the database name at the end of
-`MONGO_URI` is different: `fixflow_abid`, `fixflow_kazi`, `fixflow_moriom`, `fixflow_kamal`,
-and `fixflow_demo` for the shared demo.
+Everyone uses the same database, `fixflow`: it is the name at the end of `MONGO_URI`.
+Only Shahriar fills it with the sample story:
+
+```bash
+npm run seed -- --yes    # wipes the shared database and creates the sample story
+```
+
+Without `--yes` the script stops and deletes nothing.
 
 Port 5001 is used because macOS AirPlay already uses 5000. If you change `PORT` in
 `server/.env`, change `VITE_API_URL` in `client/.env` to match.
 
 Telegram is optional. Without `TELEGRAM_BOT_TOKEN` the app works and only the Telegram parts are
-off. To turn it on, create a bot with @BotFather and put its token and username in
-`TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME`. The server checks the bot for new messages every
-5 seconds, and only one server can do that per bot, so each member uses their own bot. For the
-building channel, make a public channel, add the bot as an admin and set the building's
-`telegramChannel` (the seed uses `@green_view_residence`).
+off. Leave it empty on your computer: the server checks the bot for new messages every 5 seconds, and
+only one server can do that per bot, so only the deployed server runs it. For the building channel, make a
+public channel, add the bot as an admin and set the building's `telegramChannel` (the seed uses `@green_view_residence`).
 
 **2. Website** (second terminal)
 
@@ -151,7 +153,7 @@ Even without a key, each non-retired asset with a last service date and service 
 
 ## Test accounts
 
-Created by `npm run seed`. Password for all: `Pass@1234`
+Created by `npm run seed -- --yes`. Password for all: `Pass@1234`
 
 | Role | Name | Email | Notes |
 | --- | --- | --- | --- |
