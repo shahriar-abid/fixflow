@@ -112,6 +112,14 @@ npm run dev              # http://localhost:5173
 npm run build            # must pass before a pull request
 ```
 
+## Maintenance posts and polls
+
+Open **Posts** to discuss repairs, share up to five photos, comment or use the up and down arrows. Clicking the same arrow again removes your reaction. The board uses current flat occupancy and ownership, or a manager's assigned building. People linked to several buildings can switch boards.
+
+Managers and committee members can publish official polls with costs in whole taka and deadlines in Dhaka time. Residents and owners, including those on the committee, have one final vote per account per poll. Managers cannot vote. Results show totals, percentages and your own choice.
+
+After the deadline, open **Past polls**. A manager can approve or decline the single highest-voted option, add progress updates and mark the work completed. Ties and polls with no votes have no winner. Decisions record implementation history without charging the building fund.
+
 ## Weather inspections
 
 The API checks [Open-Meteo](https://open-meteo.com/en/docs) on startup and every three hours for the next 48 hours. No weather API key is needed for this non-commercial project. The sample buildings use approximate Dhanmondi and Gulshan locations. Managers can save precise coordinates on **Weather** and click **Check Weather Now**. Buildings without coordinates or a recognized sample neighborhood are skipped.

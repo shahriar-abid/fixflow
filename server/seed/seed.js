@@ -107,6 +107,7 @@ async function seed() {
     Flat.deleteMany(),
     Request.deleteMany(),
     Notification.deleteMany(),
+    require('../modules/maintenancePost.model').deleteMany(),
     require('../modules/inspections/inspection.model').deleteMany(),
     Counter.deleteMany(),
   ]);

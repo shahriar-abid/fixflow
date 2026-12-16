@@ -13,6 +13,7 @@ const NAV_LINKS = {
     { to: '/resident/requests', label: 'My Requests' },
     { to: '/resident/requests/new', label: 'New Request' },
     { to: '/resident/issues', label: 'Building issues' },
+    { to: '/maintenance-posts', label: 'Posts' },
     // Member-4
     { to: '/resident/quotes', label: 'Quotes' },
     { to: '/resident/costs', label: 'Costs' },
@@ -29,6 +30,7 @@ manager: [
     // Member-3
     { to: '/manager/assets', label: 'Assets' },
     { to: '/manager/weather', label: 'Weather' },
+    { to: '/maintenance-posts', label: 'Posts' },
     { to: '/manager/parts', label: 'Parts' },
     // Member-4
     { to: '/manager/vendors', label: 'Vendors' },
@@ -40,6 +42,7 @@ manager: [
   ],
   owner: [
     { to: '/owner', label: 'Home' },
+    { to: '/maintenance-posts', label: 'Posts' },
     // Member-4
     { to: '/owner/costs', label: 'Costs' },
     { to: '/profile', label: 'Profile' },
@@ -76,7 +79,7 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = NAV_LINKS[user.role] || [];
-  const wideMenu = user.role === 'manager' || user.role === 'technician';
+  const wideMenu = ['manager', 'resident', 'technician'].includes(user.role);
   const desktop = user.role === 'manager' ? 'xl:flex' : wideMenu ? 'lg:flex' : 'md:flex';
   const mobile = user.role === 'manager' ? 'xl:hidden' : wideMenu ? 'lg:hidden' : 'md:hidden';
 
