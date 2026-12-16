@@ -1,13 +1,15 @@
 import { TechnicianHeader, SectionTitle } from './TechnicianUI';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { List, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, MapPin, Search, Wrench } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { List, CalendarCheck, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, MapPin, RefreshCw, Search, Wrench } from 'lucide-react';
 
-import { getDailyTask } from '../../api/dispatch';
+import { connectCalendar, disconnectCalendar, getDailyTask, syncCalendar } from '../../api/dispatch';
 import { PriorityLabel } from '../requests/RequestBits';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import Modal from '../../components/Modal';
 import { REQUEST_STATUS as S } from '../../constants';
 
 const zone = { timeZone: 'Asia/Dhaka' };
@@ -52,6 +54,7 @@ function VisitRow({ visit, showDate }) {
               <span className="font-mono">{visit.code}</span>
               <PriorityLabel priority={visit.priority} />
               {active && <span className="rounded-full bg-warning-soft px-2 py-1 font-semibold text-warning">In progress</span>}
+              {visit.synced && <span className="flex items-center gap-1 text-success"><CalendarCheck className="size-4" />Synced</span>}
             </div>
             <h3 className="font-semibold wrap-anywhere">{visit.title}</h3>
             <p className="flex items-start gap-1 text-sm text-ink-3 wrap-anywhere"><MapPin className="mt-0.5 size-4 shrink-0" />{visit.location}</p>
@@ -73,6 +76,8 @@ export default function DailyTask() {
   const allDates = params.get('view') === 'all';
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
 
   function update(values) {
     const next = new URLSearchParams(params);
@@ -103,10 +108,42 @@ export default function DailyTask() {
     return () => window.removeEventListener('focus', load);
   }, []);
 
+  useEffect(() => {
+    if (!data?.pending) return;
+    const timer = setTimeout(load, 5000);
+    return () => clearTimeout(timer);
+  }, [data?.pending]);
+
+  useEffect(() => {
+    const result = params.get('calendar');
+    if (!result) return;
+    if (result === 'connected') toast.success('Google Calendar connected', { id: 'calendar' });
+    else toast.error('Could not connect Google Calendar. Please try again.', { id: 'calendar' });
+    update({ calendar: '' });
+  }, [params, setParams]);
+
+  async function handleCalendar(action) {
+    setBusy(true);
+    try {
+      const res = await action();
+      if (res.data?.url) {
+        window.location.assign(res.data.url);
+        return;
+      }
+      toast.success(res.message);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setDisconnecting(false);
+      await load();
+      setBusy(false);
+    }
+  }
+
   if (error) return <EmptyState title="Could not load visits" text={error} action={<Button onClick={load}>Try again</Button>} />;
   if (!data) return <Loader />;
 
-  const { visits } = data;
+  const { visits, configured, connected, pending } = data;
   const selected = dayDate(day);
   const first = shiftDay(day, -selected.getUTCDay());
   const week = Array.from({ length: 7 }, (_, i) => shiftDay(first, i));
@@ -235,8 +272,36 @@ export default function DailyTask() {
               ))}
             </div>
           </section>}
+          <section className="rounded-2xl border border-line bg-surface shadow-sm p-5">
+            <SectionTitle icon={CalendarDays}>Google Calendar</SectionTitle>
+            {connected ? (
+              <>
+                <p className={`my-4 flex items-start gap-2 text-sm ${pending ? 'text-warning' : 'text-success'}`}>
+                  {pending ? <CalendarClock className="size-5 shrink-0" /> : <Check className="size-5" />}
+                  {pending ? 'Some changes are waiting to sync.' : 'Connected · automatic sync on'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="secondary" loading={busy} onClick={() => handleCalendar(syncCalendar)}>
+                    {!busy && <RefreshCw className="size-4" />} Sync now
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDisconnecting(true)}>Disconnect</Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="my-4 text-sm leading-6 text-ink-3">{configured ? 'Add your visits to your primary calendar. New visits and time changes sync automatically.' : 'Google Calendar setup is missing on the server. Your visits are still available here.'}</p>
+                <Button className="w-full" disabled={!configured} loading={busy} onClick={() => handleCalendar(connectCalendar)}>Connect Google Calendar</Button>
+              </>
+            )}
+          </section>
         </aside>
       </div>
+      <Modal open={disconnecting} onClose={() => setDisconnecting(false)} title="Disconnect Google Calendar?" description="This removes synced FixFlow visits from Google Calendar. Your schedule stays in FixFlow.">
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setDisconnecting(false)}>Keep connected</Button>
+          <Button variant="danger" loading={busy} onClick={() => handleCalendar(disconnectCalendar)}>Disconnect</Button>
+        </div>
+      </Modal>
     </div>
   );
 }

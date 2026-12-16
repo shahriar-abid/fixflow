@@ -84,5 +84,8 @@ router.patch('/jobs/:id/decline', allow('vendor'), declineRules, validate, ctrl.
 router.patch('/requests/:id/visits/:kind/reschedule', allow('resident'), rescheduleRules, validate, ctrl.requestReschedule);
 
 router.get('/daily-task', allow('technician'), ctrl.dailyTask);
+router.post('/calendar/connect', allow('technician'), ctrl.connectCalendar);
+router.post('/calendar/sync', allow('technician'), ctrl.syncCalendar);
+router.delete('/calendar', allow('technician'), ctrl.disconnectCalendar);
 
 module.exports = router;

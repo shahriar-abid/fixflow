@@ -6,6 +6,7 @@ const Building = require('../buildings/building.model');
 const { notify } = require('../notifications/notification.service');
 const Request = require('../requests/request.model');
 const { changeStatus } = require('../requests/request.status');
+const { syncCalendar } = require('./dailyTask.service');
 
 // Member-2
 // Review and dispatch work on the Request model, so this module has no model of its own.
@@ -236,6 +237,7 @@ async function scheduleVisit(vendor, id, kind, { at, endAt }, technicianId) {
     const action = visit.at ? 'rescheduled' : 'scheduled';
     visit.at = at;
     visit.endAt = endAt;
+    visit.calendarSynced = false;
     const message = `${technician.name} · ${kind} ${action} from ${formatVisit(at)} to ${formatVisit(endAt)}`;
 
     if (technicianId) {
@@ -255,6 +257,7 @@ async function scheduleVisit(vendor, id, kind, { at, endAt }, technicianId) {
   });
 
   const request = await populateRequest(Request.findById(id));
+  syncCalendar(request.technician._id).catch(() => console.warn('Calendar sync pending for', request.code));
   await notify(request.reportedBy._id, `${request.code}: ${note}.`, id);
   await notify(request.technician._id, `${request.code}: ${note}.`, id);
   return request;
