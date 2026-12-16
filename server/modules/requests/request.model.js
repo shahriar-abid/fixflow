@@ -51,6 +51,7 @@ const requestSchema = new mongoose.Schema(
     area: { type: String, enum: COMMON_AREAS },
     floor: { type: Number, default: null },
     asset: { type: ObjectId, ref: 'Asset', default: null },
+    preventiveDue: Date,
 
     category: { type: String, enum: CATEGORIES, required: true },
     priority: { type: String, enum: PRIORITIES, required: true },
@@ -126,6 +127,11 @@ const requestSchema = new mongoose.Schema(
 requestSchema.index({ reportedBy: 1, createdAt: -1 });
 // common-area issues of one building
 requestSchema.index({ building: 1, scope: 1 });
+
+// Manual requests can share an asset. Only scheduled service dates must be unique.
+requestSchema.index({ asset: 1, preventiveDue: 1 }, {
+  unique: true, partialFilterExpression: { preventiveDue: { $type: 'date' } },
+});
 
 requestSchema.pre('init', function (data) {
   for (const visit of [data.inspectionVisit, data.repairVisit]) {

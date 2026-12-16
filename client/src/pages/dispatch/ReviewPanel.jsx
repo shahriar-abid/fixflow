@@ -19,7 +19,7 @@ const BILL_TO_OPTIONS = [
 export default function ReviewPanel({ request, onDone }) {
   const [priority, setPriority] = useState(request.priority);
   const [billTo, setBillTo] = useState(request.billTo);
-  const [asset, setAsset] = useState('');
+  const [asset, setAsset] = useState(request.preventiveDue ? request.asset?._id || '' : '');
   const [reason, setReason] = useState('');
   const [assets, setAssets] = useState([]);
   const [errors, setErrors] = useState({});
@@ -89,7 +89,8 @@ export default function ReviewPanel({ request, onDone }) {
         <Select label="Who pays" name="billTo" value={billTo} onChange={(e) => setBillTo(e.target.value)} options={BILL_TO_OPTIONS} error={errors.billTo} />
       )}
       <Select
-        label="Linked asset (optional)"
+        label={request.preventiveDue ? 'Scheduled asset' : 'Linked asset (optional)'}
+        disabled={Boolean(request.preventiveDue)}
         name="asset"
         value={asset}
         onChange={(e) => setAsset(e.target.value)}

@@ -81,6 +81,9 @@ async function approveRequest(manager, id, data) {
     request.billTo = data.billTo;
   }
 
+  if (request.preventiveDue && data.asset !== undefined && !request.asset?.equals(data.asset)) {
+    throw new AppError(400, 'A preventive maintenance request must keep its scheduled asset');
+  }
   if (data.asset) {
     const asset = await Asset.findById(data.asset);
     if (!asset) throw new AppError(404, 'Asset not found');
