@@ -65,6 +65,12 @@ function VisitRow({ visit, showDate, schedule }) {
           </span>
         </div>
       </Link>
+      {visit.asset && (
+        <div className="flex flex-wrap items-center gap-3 px-4 pb-4 sm:pl-[8.5rem]">
+          <Link to={`/assets/${visit.asset}/history`} state={{ schedule }}
+            className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary-soft">Asset history</Link>
+        </div>
+      )}
     </article>
   );
 }

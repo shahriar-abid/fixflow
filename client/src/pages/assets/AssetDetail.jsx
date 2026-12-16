@@ -116,6 +116,9 @@ export default function AssetDetail() {
 
         <aside className="space-y-2 rounded-xl border border-line bg-surface p-5 lg:self-start">
           <h2 className="mb-2 font-semibold">Actions</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to={`/assets/${id}/history`} className="text-sm font-semibold text-primary hover:underline">View history</Link>
+          </div>
           <Button variant="secondary" className="w-full" onClick={() => navigate(`/manager/assets/${id}/edit`)}>
             <Pencil className="size-4" /> Edit asset
           </Button>

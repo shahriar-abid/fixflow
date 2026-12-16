@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
@@ -11,6 +11,7 @@ import Button from '../../components/Button';
 
 export default function Login() {
   const { login } = useAuth();
+  const { state } = useLocation();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ email: '', password: '' });
@@ -28,7 +29,8 @@ export default function Login() {
     try {
       const user = await login(form.email, form.password);
       toast.success(`Welcome back, ${user.name}`);
-      navigate(HOME_PATH[user.role]);
+      const history = /^\/assets\/[a-f0-9]{24}\/history\/?$/i.test(state?.from);
+      navigate(history ? state.from : HOME_PATH[user.role], { replace: true });
     } catch (err) {
       setErrors(toFieldErrors(err));
       toast.error(err.message);
