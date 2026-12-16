@@ -2,7 +2,7 @@ import { TechnicianHeader, SectionTitle } from './TechnicianUI';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { List, CalendarCheck, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, MapPin, RefreshCw, Search, Wrench } from 'lucide-react';
+import { CloudRain, List, CalendarCheck, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, MapPin, RefreshCw, Search, Wrench } from 'lucide-react';
 
 import { connectCalendar, disconnectCalendar, getDailyTask, syncCalendar } from '../../api/dispatch';
 import { PriorityLabel } from '../requests/RequestBits';
@@ -251,6 +251,21 @@ export default function DailyTask() {
         </section>
 
         <aside className="min-w-0 space-y-5">
+          <section className="space-y-3 rounded-2xl border border-sky-200 bg-linear-to-br from-sky-50 to-white p-5 shadow-sm">
+            <SectionTitle icon={CloudRain} tone="bg-sky-100 text-sky-800">Weather inspections</SectionTitle>
+            {(data.weather || []).filter(w => allDates || dayKey(w.at) === day || (w.demo && day === today)).map(w => (
+              <Link key={w.id + w.phase} to={`/technician/weather?id=${w.id}&phase=${w.phase}`}
+                className="block rounded-xl border border-sky-100 bg-white p-3 text-sm wrap-anywhere hover:border-sky-400">
+                <strong className="capitalize">{w.demo && 'Demo · '}{w.phase} {w.condition}</strong>
+                <span className="block text-ink-2">{w.building}</span>
+                <span className="text-xs text-ink-3">{shortDate(new Date(w.at))} · {time(w.at)}</span>
+                <span className="mt-2 flex items-center gap-1 font-semibold text-primary">Open checklist <ChevronRight className="size-4" /></span>
+              </Link>
+            ))}
+            <Link className="flex min-h-10 items-center justify-center gap-1 rounded-xl bg-sky-100 text-sm font-semibold text-sky-900 transition hover:bg-sky-200" to="/technician/weather">
+              All inspections &amp; reports <ChevronRight className="size-4" />
+            </Link>
+          </section>
           {!allDates && ongoing.length > 0 && (
             <section className="space-y-3 rounded-2xl border border-line bg-surface shadow-sm p-5">
               <SectionTitle icon={Wrench}>Ongoing repairs</SectionTitle>

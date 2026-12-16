@@ -28,6 +28,7 @@ manager: [
     { to: '/manager/requests', label: 'Requests' },
     // Member-3
     { to: '/manager/assets', label: 'Assets' },
+    { to: '/manager/weather', label: 'Weather' },
     { to: '/manager/parts', label: 'Parts' },
     // Member-4
     { to: '/manager/vendors', label: 'Vendors' },
@@ -76,8 +77,8 @@ export default function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = NAV_LINKS[user.role] || [];
   const wideMenu = user.role === 'manager' || user.role === 'technician';
-  const desktop = wideMenu ? 'lg:flex' : 'md:flex';
-  const mobile = wideMenu ? 'lg:hidden' : 'md:hidden';
+  const desktop = user.role === 'manager' ? 'xl:flex' : wideMenu ? 'lg:flex' : 'md:flex';
+  const mobile = user.role === 'manager' ? 'xl:hidden' : wideMenu ? 'lg:hidden' : 'md:hidden';
 
   function handleLogout() {
     logout();
@@ -91,7 +92,7 @@ export default function DashboardLayout() {
           <div className="flex items-center gap-2 sm:gap-8">
             <span className="text-lg font-bold text-primary">FixFlow</span>
             {user.role === 'manager' && (
-              <div className="lg:hidden">
+              <div className="xl:hidden">
                 <NavLink to="/manager/parts" className={linkClass} onClick={() => setMenuOpen(false)}>
                   Parts
                 </NavLink>
