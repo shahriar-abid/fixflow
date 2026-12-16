@@ -1,35 +1,25 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { X } from 'lucide-react';
 
-// A pop-up window, built on shadcn/ui's Dialog.
-//   <Modal open={showCancel} onClose={() => setShowCancel(false)}
-//          title="Cancel this request?" description="This can't be undone."
-//          footer={<Button>Yes</Button>}>
-//     ...form fields...
-//   </Modal>
-// The Dialog already handles: dark background, Esc key, clicking outside,
-// keeping keyboard focus inside the window, and the X close button.
 export default function Modal({ open, onClose, title, description, icon, footer, children }) {
+  if (!open) return null;
+
   return (
-    // onOpenChange(false) is called on Esc, outside click and the X button
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          {icon && <div className="mb-2">{icon}</div>}
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
+    // clicking the dark background closes it
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      {/* stopPropagation: a click inside the box must not reach the background */}
+      <div className="relative w-full max-w-lg rounded-xl bg-surface p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 text-ink-3 hover:text-ink">
+          <X className="size-4" />
+        </button>
 
-        {children}
+        {icon && <div className="mb-3">{icon}</div>}
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {description && <p className="mt-1 text-sm text-ink-3">{description}</p>}
 
-        {footer && <DialogFooter>{footer}</DialogFooter>}
-      </DialogContent>
-    </Dialog>
+        <div className="mt-4">{children}</div>
+
+        {footer && <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>}
+      </div>
+    </div>
   );
 }
