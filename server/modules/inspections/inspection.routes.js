@@ -29,7 +29,7 @@ router.post('/check', manager, async (req, res) => {
 });
 
 router.post('/demo', manager, async (req, res) => {
-  if (!service.demoEnabled) throw new AppError(403, 'Demo Weather is only available in development');
+  if (!service.demoEnabled) throw new AppError(403, 'Demo Weather is turned off on this server');
   const alert = await weather.simulate(await service.ownBuilding(req.user), req.body?.condition);
   res.status(201).json({ success: true, data: alert._id, message: 'Demo checklist created' });
 });

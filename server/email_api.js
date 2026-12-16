@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const AppError = require('./shared/AppError');
+const { isDemoMode } = require('./shared/demoMode');
 const mongoose = require('mongoose');
 const { setTimeout: delay } = require('node:timers/promises');
 const Asset = require('./modules/assets/asset.model');
@@ -124,7 +125,7 @@ async function resend(path, options = {}) {
 
 async function sendReport(manager, today, text, manual = false) {
   const id = manual ? `manual-${randomUUID()}` : `daily-${manager.building}-${manager._id}-${today}`;
-  const demo = process.env.NODE_ENV === 'development' && manager.email === 'farhana@fixflow.test';
+  const demo = isDemoMode() && manager.email === 'farhana@fixflow.test';
   const to = (demo && process.env.RESEND_TEST_TO) || manager.email;
   const subject = `FixFlow maintenance report - ${today}`;
   // On restart, retry failed or interrupted sends with the same Resend key.
@@ -146,7 +147,7 @@ async function sendReport(manager, today, text, manual = false) {
   let result;
   try {
     const from = process.env.RESEND_FROM || 'onboarding@resend.dev';
-    if (to.endsWith('.test')) throw new Error('Set RESEND_TEST_TO for the demo manager in development');
+    if (to.endsWith('.test')) throw new Error('Set RESEND_TEST_TO for the demo manager');
     result = await resend('', {
       method: 'POST',
       headers: { 'Idempotency-Key': id },

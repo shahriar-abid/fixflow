@@ -7,9 +7,10 @@ const { notify } = require('../notifications/notification.service');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const { Counter } = require('../../shared/counter.model');
 const AppError = require('../../shared/AppError');
+const { isDemoMode } = require('../../shared/demoMode');
 const weather = require('../../weather_api');
 
-const demoEnabled = process.env.NODE_ENV === 'development';
+const demoEnabled = isDemoMode();
 const phases = ['before', 'after'];
 
 async function ownBuilding(user) {

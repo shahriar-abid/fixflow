@@ -14,6 +14,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # classroom demo features on the live site; change to "false" to turn them off
+      - key: DEMO_MODE
+        value: "true"
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET

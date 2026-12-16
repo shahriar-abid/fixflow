@@ -130,7 +130,7 @@ The app flags heavy rain at 10 mm in an hour or weather code 65 or 82, thunderst
 
 ### Classroom demo
 
-1. Start the API with `NODE_ENV=development`. Sign in as Farhana and open **Weather > Demo Weather**. Choose a condition and click **Create demo inspection**. Repeat to try another condition.
+1. Start the API with `NODE_ENV=development`, or `DEMO_MODE=true` on the live site. Sign in as Farhana and open **Weather > Demo Weather**. Choose a condition and click **Create demo inspection**. Repeat to try another condition.
 2. Select **Before**, choose Sohel Rana and assign him. Repeat for **After**. Different technicians can handle the two phases.
 3. Sign in as Sohel in another browser session. Open **My schedule > All inspections & reports**. Submit each checklist. Choose **Damaged** for one item and add a note. Optional photos use the existing Cloudinary settings. Both demo phases are available immediately. Live after reports can be submitted once the forecast window ends.
 4. Return to Farhana's Weather page and click **Refresh**. Review findings and photos. **Create request** adds a saved, high-priority Submitted request to the normal queue. Demo requests carry a demo label. Each damaged finding links to at most one request.
@@ -147,7 +147,7 @@ For a phone demo, use a frontend URL the phone can open. The QR uses the browser
 
 The API checks each active manager's building on startup and every 24 hours while running. Automatic sends are limited to one per manager and building per Dhaka calendar day. Managers can also click `Run Maintenance Check` in the top bar at any time. Each click can send a fresh report without duplicating requests. Keep the server running for scheduled checks. Reports include overdue service, service due today, service and warranty deadlines within 30 days, and parts at or below minimum stock. Empty reports are skipped.
 
-Set `RESEND_API_KEY` and `RESEND_FROM` in `server/.env`, then restart the API. For a send-only key, set `RESEND_TRACK_DELIVERY=false`. In development, set `RESEND_TEST_TO` to your Resend account email for the seeded manager. Other managers receive reports at their own addresses. MongoDB's `emaillogs` collection records each send. With a Full access key and `RESEND_TRACK_DELIVERY=true`, the server checks pending deliveries every minute for up to seven days. A status of `sent` means the provider accepted the message.
+Set `RESEND_API_KEY` and `RESEND_FROM` in `server/.env`, then restart the API. For a send-only key, set `RESEND_TRACK_DELIVERY=false`. In development or with `DEMO_MODE=true`, set `RESEND_TEST_TO` to your Resend account email for the seeded manager. Other managers receive reports at their own addresses. MongoDB's `emaillogs` collection records each send. With a Full access key and `RESEND_TRACK_DELIVERY=true`, the server checks pending deliveries every minute for up to seven days. A status of `sent` means the provider accepted the message.
 
 Even without a key, each non-retired asset with a last service date and service interval gets one Submitted request per due date when due or overdue. Managers can review it under Requests. Update the asset's last service date after servicing to schedule the next cycle.
 

@@ -7,9 +7,10 @@ const Request = require('../requests/request.model');
 const Quote = require('../quotes/quote.model');
 const Part = require('../parts/part.model');
 const { lockTechnician } = require('./dispatch.service');
+const { isDemoMode } = require('../../shared/demoMode');
 
 const stages = ['before', 'after'];
-const allowEarlyStart = process.env.NODE_ENV === 'development';
+const allowEarlyStart = isDemoMode();
 
 async function findJob(user, id, session = null) {
   const job = await Request.findById(id).select('+work').session(session);
