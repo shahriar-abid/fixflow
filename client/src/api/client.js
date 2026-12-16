@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 // the one axios instance, used by every file in src/api
-const client = axios.create({ baseURL: import.meta.env.VITE_API_URL });
+// in production the site and the API share one address
+const client = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
 // send the login token with every request
 client.interceptors.request.use((config) => {

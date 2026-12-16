@@ -1,0 +1,13 @@
+{
+  "name": "fixflow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Builds and starts FixFlow as one service (the website and the API on one address)",
+  "scripts": {
+    "build": "npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client",
+    "start": "npm start --prefix server"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
