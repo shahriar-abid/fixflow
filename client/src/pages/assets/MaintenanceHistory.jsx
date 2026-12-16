@@ -8,6 +8,7 @@ import { formatDate, formatDateTime } from '../../lib/format';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
+import AssetQR from './AssetQR';
 import { AssetStatusBadge, dateOrDash, placeLabel, WarrantyLabel } from './assetBits';
 
 const groups = [
@@ -128,6 +129,7 @@ export default function MaintenanceHistory() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <AssetStatusBadge status={asset.status} />
+          <AssetQR id={id} label={asset.code + ' - ' + asset.name} />
         </div>
       </div>
       <div className="grid gap-4 text-sm sm:grid-cols-2">

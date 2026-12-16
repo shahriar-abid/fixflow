@@ -6,6 +6,7 @@ import { CloudRain, List, CalendarCheck, CalendarClock, CalendarDays, Check, Che
 
 import { connectCalendar, disconnectCalendar, getDailyTask, syncCalendar } from '../../api/dispatch';
 import { PriorityLabel } from '../requests/RequestBits';
+import AssetQR from '../assets/AssetQR';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
@@ -69,6 +70,7 @@ function VisitRow({ visit, showDate, schedule }) {
         <div className="flex flex-wrap items-center gap-3 px-4 pb-4 sm:pl-[8.5rem]">
           <Link to={`/assets/${visit.asset}/history`} state={{ schedule }}
             className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary-soft">Asset history</Link>
+          <AssetQR id={visit.asset} label={`Asset for ${visit.code}`} />
         </div>
       )}
     </article>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 
 import { getAssets } from '../../api/assets';
+import AssetQR from './AssetQR';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
@@ -47,8 +48,8 @@ export default function AssetList() {
       {!loading && !error && assets.length > 0 && (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {assets.map((asset) => (
-            <li key={asset._id}>
-              <Link to={`/manager/assets/${asset._id}`} className="block p-4 hover:bg-page">
+            <li key={asset._id} className="sm:flex sm:items-center">
+              <Link to={`/manager/assets/${asset._id}`} className="block min-w-0 flex-1 p-4 hover:bg-page">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-mono text-xs text-ink-3">{asset.code}</p>
@@ -70,6 +71,9 @@ export default function AssetList() {
                   </p>
                 </div>
               </Link>
+              <div className="px-4 pb-4 sm:py-4">
+                <AssetQR id={asset._id} label={asset.code + ' - ' + asset.name} />
+              </div>
             </li>
           ))}
         </ul>

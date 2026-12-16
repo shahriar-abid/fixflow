@@ -135,6 +135,12 @@ The app flags heavy rain at 10 mm in an hour or weather code 65 or 82, thunderst
 
 Demo alerts are saved separately from the live forecast. Assignments and submissions generate in-app notifications. Use a transaction-capable MongoDB deployment, as for dispatch.
 
+## Asset QR codes and history
+
+Managers can open **Assets > QR code** and download the PNG for an equipment label. An assigned technician can scan the code with a phone camera or select **Asset history** on a visit under **My schedule**. The link contains the asset ID. Sign-in and a server-side access check are required. History includes all linked jobs, with parts and notes from submitted work reports only.
+
+For a phone demo, use a frontend URL the phone can open. The QR uses the browser origin by default. To generate codes from a different computer address, set `VITE_QR_ORIGIN` in `client/.env` to the reachable frontend origin. For local Wi-Fi testing, run the client with `npm run dev -- --host`, open its network address, set `VITE_API_URL` to the reachable backend address ending in `/api`, and set the server's `CLIENT_URL` to the frontend origin. Restart after configuration changes. A phone's localhost points to the phone itself.
+
 ## Daily maintenance emails
 
 The API checks each active manager's building on startup and every 24 hours while running. Automatic sends are limited to one per manager and building per Dhaka calendar day. Managers can also click `Run Maintenance Check` in the top bar at any time. Each click can send a fresh report without duplicating requests. Keep the server running for scheduled checks. Reports include overdue service, service due today, service and warranty deadlines within 30 days, and parts at or below minimum stock. Empty reports are skipped.
