@@ -179,6 +179,9 @@ async function getRequestById(user, id) {
   }
 
   if (!allowed) throw new AppError(403, 'You are not involved in this request');
+  if (request.reportedBy.equals(user._id) && [REQUEST_STATUS.PENDING_VERIFICATION, REQUEST_STATUS.COMPLETED, REQUEST_STATUS.REOPENED].includes(request.status)) {
+    return findRequestForClient(id).select('+work');
+  }
   return findRequestForClient(id);
 }
 

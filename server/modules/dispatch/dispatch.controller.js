@@ -1,6 +1,7 @@
 const { REQUEST_STATUS } = require('../../shared/constants');
 const dispatchService = require('./dispatch.service');
 const dailyTaskService = require('./dailyTask.service');
+const workService = require('./workProgress.service');
 
 // GET /api/dispatch/requests?status=Submitted
 async function listForManager(req, res) {
@@ -98,7 +99,18 @@ async function disconnectCalendar(req, res) {
   res.json({ success: true, message: 'Google Calendar disconnected' });
 }
 
+async function getWork(req, res) {
+  const data = await workService.getWork(req.user, req.params.id);
+  res.json({ success: true, data });
+}
+
+async function updateWork(req, res) {
+  const data = await workService.updateWork(req.user, req.params.id, req.params.action, req.body, req.files);
+  res.json({ success: true, data });
+}
+
 module.exports = {
+  getWork, updateWork,
   listForManager, approve, reject, send, listVendorJobs, listVendorTechnicians, assign, schedule, requestReschedule, decline,
   dailyTask, connectCalendar, googleCallback, syncCalendar, disconnectCalendar,
 };

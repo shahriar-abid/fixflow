@@ -4,6 +4,7 @@ const { body, param, query } = require('express-validator');
 const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const validate = require('../../middleware/validate');
+const upload = require('../../middleware/upload');
 const { REQUEST_STATUS, PRIORITIES, BILL_TO } = require('../../shared/constants');
 const ctrl = require('./dispatch.controller');
 
@@ -84,6 +85,12 @@ router.patch('/jobs/:id/decline', allow('vendor'), declineRules, validate, ctrl.
 router.patch('/requests/:id/visits/:kind/reschedule', allow('resident'), rescheduleRules, validate, ctrl.requestReschedule);
 
 router.get('/daily-task', allow('technician'), ctrl.dailyTask);
+router.get('/jobs/:id/work', allow('technician'), idRule, validate, ctrl.getWork);
+router.patch('/jobs/:id/work/:action', allow('technician'), idRule,
+  param('action').isIn(['start', 'save', 'submit']).withMessage('Invalid work action'),
+  validate,
+  upload.fields([{ name: 'before', maxCount: 5 }, { name: 'after', maxCount: 5 }]),
+  body('version').isInt({ min: 0 }).toInt(), validate, ctrl.updateWork);
 router.post('/calendar/connect', allow('technician'), ctrl.connectCalendar);
 router.post('/calendar/sync', allow('technician'), ctrl.syncCalendar);
 router.delete('/calendar', allow('technician'), ctrl.disconnectCalendar);

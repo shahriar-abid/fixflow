@@ -20,6 +20,22 @@ const visitSchema = {
   calendarSynced: { type: Boolean },
 };
 
+const workPhoto = { url: String, publicId: String };
+const workSchema = new mongoose.Schema({
+  quote: { type: ObjectId, ref: 'Quote', required: true },
+  version: { type: Number, default: 0 },
+  startedAt: Date,
+  labourMs: { type: Number, default: 0 },
+  diagnosis: { type: String, trim: true, maxlength: 1000 },
+  completionNotes: { type: String, trim: true, maxlength: 1500 },
+  updates: [{ note: String, at: Date, technicianNote: Boolean }],
+  buildingParts: [{ part: { type: ObjectId, ref: 'Part' }, name: String, quantity: Number }],
+  broughtParts: [{ name: String, quantity: Number, unitCost: Number }],
+  before: [workPhoto],
+  after: [workPhoto],
+  submittedAt: Date,
+}, { _id: false });
+
 // Member-1
 const requestSchema = new mongoose.Schema(
   {
@@ -82,6 +98,7 @@ const requestSchema = new mongoose.Schema(
     technician: { type: ObjectId, ref: 'User', default: null },
     inspectionVisit: visitSchema,
     repairVisit: visitSchema,
+    work: { type: workSchema, select: false },
     reschedule: {
       kind: { type: String, enum: ['inspection', 'repair'] },
       wantAt: { type: Date },

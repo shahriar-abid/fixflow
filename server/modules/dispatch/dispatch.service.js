@@ -316,6 +316,7 @@ async function declineJob(vendor, id, reason) {
 }
 
 module.exports = {
+  lockTechnician,
   listForManager,
   approveRequest,
   rejectRequest,
