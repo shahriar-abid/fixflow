@@ -11,6 +11,7 @@ import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import StatusBadge from '../../components/StatusBadge';
 import VisitPanel from '../dispatch/VisitPanel';
+import { WorkReport } from '../dispatch/WorkProgress';
 import CancelRequestModal from './CancelRequestModal';
 import RepairCheck from './RepairCheck';
 import RequestComments from './RequestComments';
@@ -163,6 +164,7 @@ export default function RequestDetail() {
       </div>
 
       <div className="mt-6 max-w-3xl space-y-6">
+        {isMine && request.work?.submittedAt && <WorkReport work={request.work} />}
         <RequestTimeline history={request.statusHistory} />
         {/* someone else's common-area request: the timeline only */}
         {isMine && <RequestComments requestId={id} />}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 import { getRequest } from '../../api/requests';
 import { formatDateTime } from '../../lib/format';
@@ -14,6 +15,7 @@ import { placeLabel } from './requestOptions';
 // /manager/requests/:id/activity, /vendor/requests/:id, /technician/requests/:id
 export default function RequestView() {
   const { id } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [request, setRequest] = useState(null);
@@ -50,6 +52,9 @@ export default function RequestView() {
         </div>
 
         <p className="mt-4 whitespace-pre-line text-sm text-ink-2">{request.description}</p>
+        {user.role === 'technician' && request.repairVisit?.at && (
+          <Link to={`/technician/requests/${id}/work`} className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">Open repair report →</Link>
+        )}
 
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
           <Detail label="Reported by">

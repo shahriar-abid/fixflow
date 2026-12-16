@@ -20,6 +20,8 @@ export const declineJob = (id, reason) => client.patch(`/dispatch/jobs/${id}/dec
 
 // technician
 export const getDailyTask = () => client.get('/dispatch/daily-task');
+export const getWork = (id) => client.get(`/dispatch/jobs/${id}/work`);
+export const updateWork = (id, action, body) => client.patch(`/dispatch/jobs/${id}/work/${action}`, body);
 export const connectCalendar = () => client.post('/dispatch/calendar/connect', {}, { withCredentials: true });
 export const syncCalendar = () => client.post('/dispatch/calendar/sync');
 export const disconnectCalendar = () => client.delete('/dispatch/calendar');

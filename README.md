@@ -112,6 +112,21 @@ npm run dev              # http://localhost:5173
 npm run build            # must pass before a pull request
 ```
 
+## Weather inspections
+
+The API checks [Open-Meteo](https://open-meteo.com/en/docs) on startup and every three hours for the next 48 hours. No weather API key is needed for this non-commercial project. The sample buildings use approximate Dhanmondi and Gulshan locations. Managers can save precise coordinates on **Weather** and click **Check Weather Now**. Buildings without coordinates or a recognized sample neighborhood are skipped.
+
+The app flags heavy rain at 10 mm in an hour or weather code 65 or 82, thunderstorms at codes 95, 96, 97 or 99, gusts of 60 km/h or more, and temperatures of 40 °C or higher. These are project thresholds. Matching hours are grouped by building, condition and Dhaka calendar day. Each checklist uses relevant areas, non-retired assets and previous jobs. The history keeps earlier alerts even if the forecast changes.
+
+### Classroom demo
+
+1. Start the API with `NODE_ENV=development`. Sign in as Farhana and open **Weather > Demo Weather**. Choose a condition and click **Create demo inspection**. Repeat to try another condition.
+2. Select **Before**, choose Sohel Rana and assign him. Repeat for **After**. Different technicians can handle the two phases.
+3. Sign in as Sohel in another browser session. Open **My schedule > All inspections & reports**. Submit each checklist. Choose **Damaged** for one item and add a note. Optional photos use the existing Cloudinary settings. Both demo phases are available immediately. Live after reports can be submitted once the forecast window ends.
+4. Return to Farhana's Weather page and click **Refresh**. Review findings and photos. **Create request** adds a saved, high-priority Submitted request to the normal queue. Demo requests carry a demo label. Each damaged finding links to at most one request.
+
+Demo alerts are saved separately from the live forecast. Assignments and submissions generate in-app notifications. Use a transaction-capable MongoDB deployment, as for dispatch.
+
 ## Test accounts
 
 Created by `npm run seed`. Password for all: `Pass@1234`

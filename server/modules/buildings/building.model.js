@@ -3,6 +3,11 @@ const mongoose = require('mongoose');
 const buildingSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
+    latitude: { type: Number, min: -90, max: 90 },
+    longitude: { type: Number, min: -180, max: 180 },
+    forecast: {
+      checkedAt: Date, maxRain: Number, maxWind: Number, maxHeat: Number, alerts: [String],
+    },
     area: { type: String, trim: true },
     address: { type: String, required: true, trim: true },
     // monthly amount per flat, whole taka

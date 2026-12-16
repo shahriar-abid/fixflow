@@ -10,4 +10,5 @@ connectDB().then(() => {
   app.listen(PORT, () => console.log(`FixFlow API running on port ${PORT}`));
   // polling, not a webhook: a webhook needs a public URL and we run on localhost
   setInterval(checkForStartMessages, 5000);
+  require('./weather_api').startWeatherChecks();
 });

@@ -6,8 +6,8 @@ const Notification = require('./notification.model');
 const LIST_LIMIT = 30;
 
 // saves the notification, then copies it to the user's Telegram if they linked it
-async function notify(userId, text, requestId = null) {
-  const notification = await Notification.create({ to: userId, text, request: requestId });
+async function notify(userId, text, requestId = null, session = null) {
+  const notification = await new Notification({ to: userId, text, request: requestId }).save({ session });
 
   const user = await User.findById(userId);
   if (user && user.telegramChatId) {
