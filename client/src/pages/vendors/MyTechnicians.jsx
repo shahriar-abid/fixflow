@@ -10,6 +10,7 @@ import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
 import RatingLabel from './RatingLabel';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', password: '', skills: '' };
@@ -66,35 +67,45 @@ export default function MyTechnicians() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">My technicians</h1>
-          <p className="mt-1 text-sm text-ink-3">The people you send to inspect and repair.</p>
-        </div>
-        <Button onClick={() => setShowForm(true)}>
-          <Plus className="size-4" /> Add technician
-        </Button>
-      </div>
+      <PageHeader
+        title="My technicians"
+        subtitle="The people you send to inspect and repair."
+        action={
+          <Button onClick={() => setShowForm(true)}>
+            <Plus className="size-4" /> Add technician
+          </Button>
+        }
+      />
 
       {loading && <Loader />}
       {!loading && error && <EmptyState title="Could not load your technicians" text={error} />}
       {!loading && !error && technicians.length === 0 && <EmptyState title="No technicians yet" text="Add your first technician." />}
 
       {technicians.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {technicians.map((technician) => (
-            <li key={technician._id} className="flex items-start justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="font-semibold">{technician.name}</p>
-                <p className="truncate text-xs text-ink-3">{technician.email}</p>
-                <p className="mt-1 text-sm text-ink-2">{technician.skills.join(', ') || 'No skills listed'}</p>
+            <div key={technician._id} className="rounded-xl bg-surface p-6">
+              <div className="flex items-center justify-between">
+                <span className="flex size-12 items-center justify-center rounded-full bg-ink text-lg font-semibold text-white">
+                  {technician.name.charAt(0).toUpperCase()}
+                </span>
+                <span className="text-sm">
+                  <RatingLabel rating={technician.rating} />
+                </span>
               </div>
-              <p className="shrink-0 text-sm">
-                <RatingLabel rating={technician.rating} />
-              </p>
-            </li>
+              <p className="mt-5 text-lg font-semibold">{technician.name}</p>
+              <p className="truncate text-sm text-ink-3">{technician.email}</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {technician.skills.length === 0 && <span className="text-sm text-ink-3">No skills listed</span>}
+                {technician.skills.map((skill) => (
+                  <span key={skill} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
 
       <Modal open={showForm} onClose={() => setShowForm(false)} title="Add technician" description="The technician logs in with this email and starting password.">

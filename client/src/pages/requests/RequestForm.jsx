@@ -86,8 +86,8 @@ export default function RequestForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-line bg-surface">
-      <div className="space-y-8 p-5 sm:p-6">
+    <form onSubmit={handleSubmit} noValidate className="rounded-xl bg-surface">
+      <div className="space-y-10 p-6 sm:p-8">
         <section>
           <StepTitle number="1" title="Where is the problem?" />
 
@@ -138,10 +138,10 @@ export default function RequestForm({
           )}
         </section>
 
-        <section className="border-t border-line pt-8">
+        <section className="border-t border-line pt-10">
           <StepTitle number="2" title="What kind of issue is it?" />
 
-          <p className="mb-2 text-sm font-medium text-ink-2">Category *</p>
+          <p className="mb-2 text-sm font-medium text-ink">Category *</p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {CATEGORY_OPTIONS.map(({ value, icon: Icon }) => (
               <ChoiceButton key={value} selected={values.category === value} onClick={() => setValue('category', value)}>
@@ -152,7 +152,7 @@ export default function RequestForm({
           </div>
           <FieldError message={errorFor('category')} />
 
-          <p className="mb-2 mt-5 text-sm font-medium text-ink-2">Priority *</p>
+          <p className="mb-2 mt-5 text-sm font-medium text-ink">Priority *</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PRIORITY_OPTIONS.map(({ value, hint, dot }) => (
               <ChoiceButton key={value} selected={values.priority === value} onClick={() => setValue('priority', value)} className="text-left">
@@ -167,7 +167,7 @@ export default function RequestForm({
           <FieldError message={errorFor('priority')} />
         </section>
 
-        <section className="border-t border-line pt-8">
+        <section className="border-t border-line pt-10">
           <StepTitle number="3" title="Describe the problem" />
           <div className="space-y-4">
             <Input
@@ -197,12 +197,12 @@ export default function RequestForm({
             </div>
 
             <div>
-              <p className="mb-2 text-sm font-medium text-ink-2">
+              <p className="mb-2 text-sm font-medium text-ink">
                 Photos <span className="font-normal text-ink-3">(up to {MAX_PHOTOS})</span>
               </p>
               {photoCount < MAX_PHOTOS && (
                 <label
-                  className="flex cursor-pointer flex-col items-center rounded-lg border border-dashed border-line bg-page px-4 py-6 text-center hover:border-primary"
+                  className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-line px-4 py-8 text-center hover:border-ink-3"
                   onDragOver={(e) => e.preventDefault()} // without this the browser refuses the drop
                   onDrop={(e) => {
                     e.preventDefault();
@@ -242,7 +242,7 @@ export default function RequestForm({
           </div>
         </section>
 
-        <section className="border-t border-line pt-8">
+        <section className="border-t border-line pt-10">
           <StepTitle number="4" title="The repair" />
           <div className="space-y-4">
             <Input
@@ -258,7 +258,7 @@ export default function RequestForm({
             {/* common-area repairs are always handled by the manager */}
             {!isCommon && (
               <div>
-                <p className="mb-2 text-sm font-medium text-ink-2">Who handles the repair quote?</p>
+                <p className="mb-2 text-sm font-medium text-ink">Who handles the repair quote?</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {HANDLER_OPTIONS.map((option) => (
                     <ChoiceButton key={option.value} selected={values.handler === option.value} onClick={() => setValue('handler', option.value)} className="text-left">
@@ -274,7 +274,7 @@ export default function RequestForm({
         </section>
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col-reverse gap-3 border-t border-line px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <span className="text-xs text-ink-3">Fields marked * are required</span>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button type="button" variant="secondary" onClick={onCancel}>
@@ -291,8 +291,8 @@ export default function RequestForm({
 
 function StepTitle({ number, title }) {
   return (
-    <h2 className="mb-4 flex items-center gap-3 font-semibold">
-      <span className="flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs text-primary">{number}</span>
+    <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold">
+      <span className="flex size-7 items-center justify-center rounded-full bg-ink text-sm text-white">{number}</span>
       {title}
     </h2>
   );
@@ -306,7 +306,7 @@ function ChoiceButton({ selected, onClick, className = '', children }) {
       onClick={onClick}
       aria-pressed={selected}
       className={`rounded-lg border px-3 py-3 transition ${
-        selected ? 'border-primary bg-primary-soft text-primary ring-1 ring-primary' : 'border-line hover:bg-page'
+        selected ? 'border-ink bg-page ring-1 ring-ink' : 'border-line hover:border-ink-3'
       } ${className}`}
     >
       {children}

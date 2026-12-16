@@ -2,18 +2,22 @@
 
 /* Each --color-NAME becomes Tailwind classes: bg-NAME, text-NAME, border-NAME */
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* free font close to the one on mobbin.com */
+  --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-primary-soft: #eff6ff;
+  /* black and greys instead of a brand colour; only statuses are coloured */
+  --color-primary: #141414;
+  --color-primary-dark: #000000;
+  --color-primary-soft: #f0f0f0;
 
-  --color-page: #f5f7fb;     /* page background */
+  --color-page: #f7f7f7;     /* page background, light grey */
   --color-surface: #ffffff;  /* cards */
-  --color-line: #e4e7ec;     /* borders */
-  --color-ink: #0f172a;      /* main text */
-  --color-ink-2: #344054;    /* labels */
-  --color-ink-3: #667085;    /* grey helper text */
+  --color-muted: #f0f0f0;    /* grey buttons, active menu link */
+  --color-line: #e4e4e4;     /* borders */
+  --color-ink: #141414;      /* main text */
+  --color-ink-2: #404040;    /* labels */
+  --color-ink-3: #6b6b6b;    /* grey helper text */
 
   --color-success: #16a34a;
   --color-success-soft: #ecfdf3;
@@ -21,6 +25,17 @@
   --color-warning-soft: #fffaeb;
   --color-danger: #d92d20;
   --color-danger-soft: #fef3f2;
+
+  /* bold text a bit lighter than 700, like the reference site */
+  --font-weight-bold: 650;
+
+  /* page titles (text-2xl) are 32px */
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.25rem;
+
+  /* rounder corners: rounded-lg for small things, rounded-xl for cards */
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.5rem;
 }
 
 /* Keep forecast text legible even when gradient rendering is unavailable. */
@@ -44,5 +59,25 @@
 
   body {
     @apply bg-page text-ink font-sans antialiased;
+  }
+
+  /* big headings sit a little tighter */
+  h1,
+  h2 {
+    letter-spacing: -0.01em;
+  }
+
+  /* a clear ring when moving around with the Tab key */
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* people who turn off motion in their system settings */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
   }
 }

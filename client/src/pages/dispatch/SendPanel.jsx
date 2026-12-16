@@ -55,7 +55,7 @@ export default function SendPanel({ request, onDone }) {
 
   return (
     <div className="space-y-4">
-      <h2 className="font-semibold">Send to a vendor</h2>
+      <h2 className="text-xl font-semibold">Send to a vendor</h2>
       <p className="text-sm text-ink-3">Vendors that offer {request.category}. The vendor chooses the technician.</p>
       <Select
         label="Vendor"

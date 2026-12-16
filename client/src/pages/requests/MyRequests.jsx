@@ -9,6 +9,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import StatusBadge from '../../components/StatusBadge';
 import { CategoryIcon, PriorityLabel } from './RequestBits';
@@ -85,17 +86,13 @@ export default function MyRequests() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">My Requests</h1>
-          <p className="mt-1 text-sm text-ink-3">
-            Your own requests, and the common-area issues reported in your building.
-          </p>
-        </div>
-        {newRequestButton}
-      </div>
+      <PageHeader
+        title="My Requests"
+        subtitle="Your own requests, and the common-area issues reported in your building."
+        action={newRequestButton}
+      />
 
-      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-4 grid gap-3 rounded-xl bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
         <Select label="Status" name="status" value={status} onChange={(e) => setParam('status', e.target.value)} placeholder="Any status" options={STATUS_OPTIONS} />
         <Select label="Place" name="place" value={place} onChange={(e) => setParam('place', e.target.value)} placeholder="Anywhere" options={PLACE_OPTIONS} />
         <Input label="Created from" name="from" type="date" value={from} onChange={(e) => setParam('from', e.target.value)} />
@@ -128,7 +125,7 @@ export default function MyRequests() {
           action={newRequestButton}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="overflow-hidden rounded-xl bg-surface">
           {/* phone: one card per request */}
           <ul className="divide-y divide-line md:hidden">
             {requests.map((r) => (
@@ -158,14 +155,14 @@ export default function MyRequests() {
 
           {/* wider screens: a table */}
           <table className="hidden w-full text-sm md:table">
-            <thead className="bg-page text-left text-xs font-semibold text-ink-3">
+            <thead className="border-b border-line text-left text-sm text-ink-3">
               <tr>
-                <th className="px-5 py-3">Request</th>
-                <th className="px-3 py-3">Category</th>
-                <th className="px-3 py-3">Priority</th>
-                <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Submitted</th>
-                <th className="px-3 py-3">Last update</th>
+                <th className="px-6 py-4 font-medium">Request</th>
+                <th className="px-3 py-4 font-medium">Category</th>
+                <th className="px-3 py-4 font-medium">Priority</th>
+                <th className="px-3 py-4 font-medium">Status</th>
+                <th className="px-3 py-4 font-medium">Submitted</th>
+                <th className="px-3 py-4 font-medium">Last update</th>
                 <th className="w-10" />
               </tr>
             </thead>
@@ -177,7 +174,7 @@ export default function MyRequests() {
                   onClick={() => navigate(`/resident/requests/${r._id}`)}
                   className="cursor-pointer hover:bg-page"
                 >
-                  <td className="px-5 py-4">
+                  <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <CategoryIcon category={r.category} />
                       <div>
@@ -201,7 +198,7 @@ export default function MyRequests() {
             </tbody>
           </table>
 
-          <div className="flex items-center justify-between border-t border-line px-5 py-3 text-sm text-ink-3">
+          <div className="flex items-center justify-between border-t border-line px-6 py-4 text-sm text-ink-3">
             <span>
               Showing {first}-{last} of {meta.total} requests
             </span>

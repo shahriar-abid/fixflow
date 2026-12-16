@@ -10,6 +10,7 @@ import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
 import Textarea from '../../components/Textarea';
 import { taka } from './quoteBits';
 
@@ -69,29 +70,30 @@ export default function JobsToQuote() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Jobs to quote</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">After inspecting, post your diagnosis and price.</p>
+      <PageHeader title="Jobs to quote" subtitle="After inspecting, post your diagnosis and price." />
 
       {jobs.length === 0 && <EmptyState title="Nothing to quote" text="Jobs appear here when your vendor assigns you an inspection." />}
 
-      <ul className="space-y-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {jobs.map((item) => (
-          <li key={item._id} className="rounded-xl border border-line bg-surface p-4">
+          <div key={item._id} className="flex flex-col rounded-xl bg-surface p-6">
             <p className="font-mono text-xs text-ink-3">{item.code}</p>
-            <p className="font-semibold">{item.title}</p>
-            <p className="text-xs text-ink-3">
+            <p className="text-lg font-semibold">{item.title}</p>
+            <p className="mt-1 text-sm text-ink-3">
               {item.building.name} · {item.scope === 'common' ? `Common area: ${item.area}` : `Flat ${item.flat.no}`} · {item.category}
             </p>
             {item.inspectionVisit && item.inspectionVisit.at && (
-              <p className="mt-1 text-sm">Inspection: {formatDateTime(item.inspectionVisit.at)}</p>
+              <p className="mt-4 inline-flex self-start rounded-full bg-page px-3 py-1 text-sm font-medium">
+                Inspection {formatDateTime(item.inspectionVisit.at)}
+              </p>
             )}
-            <p className="mt-2 text-sm text-ink-2">{item.description}</p>
-            <Button className="mt-3" onClick={() => openForm(item)}>
-              Post quote
-            </Button>
-          </li>
+            <p className="mt-4 text-ink-2">{item.description}</p>
+            <div className="mt-auto pt-6">
+              <Button onClick={() => openForm(item)}>Post quote</Button>
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
 
       <Modal open={job !== null} onClose={() => setJob(null)} title="Post quote" description={job ? `${job.code}: ${job.title}` : ''}>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -102,8 +104,8 @@ export default function JobsToQuote() {
             <Input label="Parts *" name="parts" type="number" min="0" value={form.parts} onChange={handleChange} error={errors.parts} />
           </div>
           <Input label="Note" name="note" maxLength={300} placeholder="What the price covers" value={form.note} onChange={handleChange} error={errors.note} />
-          <p className="text-sm">
-            Total: <span className="font-semibold">{taka(total)}</span>. The visit fee is paid even if the quote is rejected.
+          <p className="rounded-xl bg-page p-4 text-sm">
+            Total: <span className="text-lg font-bold">{taka(total)}</span>. The visit fee is paid even if the quote is rejected.
           </p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="secondary" onClick={() => setJob(null)}>

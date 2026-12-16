@@ -1,13 +1,13 @@
 const STATUS_COLOURS = {
   Pending: 'bg-warning-soft text-warning',
-  Countered: 'bg-primary-soft text-primary',
+  Countered: 'bg-blue-50 text-blue-700',
   Accepted: 'bg-success-soft text-success',
   Rejected: 'bg-danger-soft text-danger',
 };
 
 export function QuoteStatusBadge({ status }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLOURS[status]}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLOURS[status]}`}>
       {status}
     </span>
   );
