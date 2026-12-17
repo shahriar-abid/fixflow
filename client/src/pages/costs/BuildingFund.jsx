@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { addExpense, getFund, payVendor } from '../../api/costs';
@@ -37,7 +37,9 @@ const TABS = [
 
 // Member-4: the manager's building fund: balance, payments, spending and history
 export default function BuildingFund() {
-  const [tab, setTab] = useState('fund');
+  // the home page links to a tab with ?tab=
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(params.get('tab') || 'fund');
   const [fund, setFund] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -53,9 +55,9 @@ export default function BuildingFund() {
       .finally(() => setLoading(false));
   }
 
-  // bills and withdrawals change the fund, so it loads again when its tab opens
+  // bills and withdrawals change the fund, so it loads again when the tab changes
   useEffect(() => {
-    if (tab === 'fund') load();
+    load();
   }, [tab]);
 
   function handleChange(e) {

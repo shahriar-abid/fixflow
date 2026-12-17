@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 
 import { getRequestsByStatus } from '../../api/dispatch';
 import { getJobsToClose } from '../../api/requests';
@@ -25,7 +25,9 @@ const TABS = [
 
 export default function ReviewList() {
   const { requestVersion } = useOutletContext();
-  const [status, setStatus] = useState(REQUEST_STATUS.SUBMITTED);
+  // the home page links to a tab with ?tab=
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState(params.get('tab') || REQUEST_STATUS.SUBMITTED);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

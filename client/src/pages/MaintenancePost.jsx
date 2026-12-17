@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowDown, MessageCircle, Plus, ChartNoAxesColumn, RefreshCw, X, Clock, CheckCircle2 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import client from '../api/client';
 import Button from '../components/Button';
@@ -197,8 +198,10 @@ function Poll({ poll, manager, send, busy }) {
 export default function MaintenancePost() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [building, setBuilding] = useState('');
-  const [tab, setTab] = useState('Posts');
+  // the home page links to the notices of a building
+  const [params] = useSearchParams();
+  const [building, setBuilding] = useState(params.get('building') || '');
+  const [tab, setTab] = useState(params.get('tab') || 'Posts');
   const [editor, setEditor] = useState('');
   const [busy, setBusy] = useState(false);
   const sequence = useRef(0);

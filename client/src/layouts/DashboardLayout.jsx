@@ -9,8 +9,8 @@ import { runMaintenanceCheck } from '../api/assets';
 import Button from '../components/Button';
 import NotificationBell from '../components/NotificationBell';
 
-// menu links per role, also used for the shortcuts on the home page
-export const NAV_LINKS = {
+// menu links per role
+const NAV_LINKS = {
 
   resident: [
     { to: '/resident', label: 'Home' },
@@ -60,6 +60,7 @@ manager: [
     { to: '/maintenance-posts', label: 'Posts' },
     { to: '/community', label: 'Community' },
     // Member-4
+    { to: '/owner/quotes', label: 'Quotes' },
     { to: '/owner/costs', label: 'Costs' },
     { to: '/profile', label: 'Profile' },
   ],
@@ -224,7 +225,7 @@ export default function DashboardLayout() {
 }
 
 // an icon for each menu label; a label not listed gets no icon
-export const NAV_ICONS = {
+const NAV_ICONS = {
   Home: House,
   'My Requests': ClipboardList,
   'New Request': SquarePlus,

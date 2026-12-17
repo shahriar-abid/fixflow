@@ -130,7 +130,7 @@ async function listQuotes(user) {
 async function listRequestQuotes(user, requestId) {
   const request = await Request.findById(requestId)
     .populate('building', 'name manager')
-    .populate('flat', 'no')
+    .populate('flat', 'no owner')
     .populate('reportedBy', 'name');
   if (!request) throw new AppError(404, 'Request not found');
 
@@ -138,9 +138,10 @@ async function listRequestQuotes(user, requestId) {
   const isHandler = Boolean(handlerId) && handlerId.equals(user._id);
   const isManager = user.role === 'manager' && request.building._id.equals(user.building);
   const isReporter = request.reportedBy._id.equals(user._id);
+  const isFlatOwner = Boolean(request.flat) && request.flat.owner.equals(user._id);
 
   let filter = { request: request._id };
-  if (!isHandler && !isManager && !isReporter) {
+  if (!isHandler && !isManager && !isReporter && !isFlatOwner) {
     // a vendor or technician sees only their own quotes, not the other vendors' prices
     if (user.role === 'vendor') filter.vendor = user._id;
     else if (user.role === 'technician') filter.technician = user._id;

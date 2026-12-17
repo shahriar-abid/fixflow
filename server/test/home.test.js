@@ -12,9 +12,11 @@ const FundEntry = require('../modules/costs/fundEntry.model');
 const MonthlyBill = require('../modules/money/monthlyBill.model');
 const OwnerEntry = require('../modules/money/ownerEntry.model');
 const RepairBill = require('../modules/money/repairBill.model');
+const Withdrawal = require('../modules/money/withdrawal.model');
 const Quote = require('../modules/quotes/quote.model');
 const Request = require('../modules/requests/request.model');
 const { getHome } = require('../modules/home/home.service');
+const { listRequestQuotes } = require('../modules/quotes/quote.service');
 const { listMyFlats, getMyFlat } = require('../modules/buildings/myFlats.service');
 
 before(startDb);
@@ -97,6 +99,18 @@ test('the payer is asked to answer the quote only while it waits for them', asyn
   assert.equal((await getHome(home.vendor)).quotesToRevise, 1);
 });
 
+test("a flat's owner can read a quote that someone else answers", async () => {
+  const home = await createHome();
+  const request = await home.addRequest('Quote Pending');
+  await home.addQuote(request, 'Pending');
+
+  const data = await listRequestQuotes(home.nusrat, request._id);
+  assert.equal(data.quotes.length, 1);
+  assert.equal(data.canDecide, false);
+  const stranger = await addUser('stranger', 'owner');
+  await assert.rejects(listRequestQuotes(stranger, request._id), { statusCode: 403 });
+});
+
 test('an owner sees each flat with its rent, repair costs and open repairs', async () => {
   const home = await createHome();
   await home.addMonthlyBill(home.flat, home.rahim, { rent: 20000, total: 23500, status: 'Paid' });
@@ -106,9 +120,12 @@ test('an owner sees each flat with its rent, repair costs and open repairs', asy
   await home.addRequest('Submitted');
   await OwnerEntry.create({ owner: home.nusrat._id, building: home.building._id, amount: 20000, kind: 'rent', text: 'Rent', by: home.rahim._id });
 
+  // already asked for, so it cannot be withdrawn again
+  await Withdrawal.create({ owner: home.nusrat._id, building: home.building._id, amount: 5000, bankDetails: 'City Bank' });
+
   const data = await getHome(home.nusrat);
   assert.deepEqual(data.owed, { bills: 2, amount: 5500 });
-  assert.equal(data.rentHeld, 20000);
+  assert.equal(data.rentAvailable, 15000);
   const [rented, vacant] = data.flats;
   assert.deepEqual([rented.no, rented.occupant.name, rented.openRepairs, rented.rentCollected, rented.repairCosts], ['5B', 'rahim', 1, 20000, 2000]);
   assert.deepEqual([vacant.no, vacant.occupant, vacant.rentCollected], ['7A', null, 0]);
@@ -119,6 +136,12 @@ test('a resident who owns a flat sees it too', async () => {
   await Flat.updateOne({ _id: home.empty._id }, { owner: home.rahim._id });
   assert.deepEqual((await getHome(home.rahim)).flats.map((flat) => flat.no), ['7A']);
   assert.equal((await listMyFlats(home.rahim)).length, 1);
+});
+
+test('someone living in their own flat is not asked for a move-in check', async () => {
+  const home = await createHome();
+  await Flat.updateOne({ _id: home.flat._id }, { owner: home.rahim._id });
+  assert.equal((await getHome(home.rahim)).moveInDue, false);
 });
 
 test('the flat page shows repairs and appliances to its owner only', async () => {

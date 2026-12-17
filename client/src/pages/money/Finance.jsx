@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { getFinance } from '../../api/money';
-import Card from '../../components/Card';
-import Detail from '../../components/Detail';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import PageHeader from '../../components/PageHeader';
 import Tabs from '../../components/Tabs';
 import { taka } from '../quotes/quoteBits';
-import { Figure, monthName } from './moneyBits';
+import BuildingResult from './BuildingResult';
+import { Figure } from './moneyBits';
 
 const RANGES = [
   { value: 'month', label: 'This month' },
@@ -46,24 +45,7 @@ export default function Finance() {
 
       <h2 className="mb-3 mt-8 text-xl font-semibold">Buildings</h2>
       <div className="grid gap-4 lg:grid-cols-2">
-        {buildings.map((building) => {
-          const result = building.income - building.spending;
-          return (
-            <Card key={building._id} title={building.name}>
-              <dl className="grid grid-cols-2 gap-5">
-                <Detail label="Income">{taka(building.income)}</Detail>
-                <Detail label="Spending">{taka(building.spending)}</Detail>
-                <Detail label="Result">
-                  <span className={result < 0 ? 'text-danger' : 'text-success'}>{result < 0 ? '−' : ''}{taka(Math.abs(result))}</span>
-                </Detail>
-                <Detail label={`Collected, ${monthName(data.month)}`}>{building.collectionRate === null ? 'No bills yet' : `${building.collectionRate}%`}</Detail>
-                <Detail label="Fund can spend">{taka(building.balance)}</Detail>
-                <Detail label="Held for owners">{taka(building.owed)}</Detail>
-                <Detail label="Open repairs">{building.openRepairs}</Detail>
-              </dl>
-            </Card>
-          );
-        })}
+        {buildings.map((building) => <BuildingResult key={building._id} building={building} month={data.month} />)}
       </div>
     </div>
   );

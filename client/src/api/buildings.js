@@ -18,3 +18,5 @@ export const setOwner = (buildingId, flatId, user) => client.patch(`/buildings/$
 
 // the flats I own
 export const getMyFlats = () => client.get('/buildings/my-flats');
+// { flat, requests, assets }
+export const getMyFlat = (flatId) => client.get(`/buildings/my-flats/${flatId}`);

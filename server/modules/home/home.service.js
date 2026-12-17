@@ -96,7 +96,7 @@ async function getOwnerHome(user) {
     getBalances(user._id),
     getNews(linked.map((flat) => flat.building)),
   ]);
-  return { owed, quotesToAnswer, flats, rentHeld: balances.reduce((sum, row) => sum + row.balance, 0), news };
+  return { owed, quotesToAnswer, flats, rentAvailable: balances.reduce((sum, row) => sum + row.available, 0), news };
 }
 
 async function getResidentHome(user) {
@@ -105,7 +105,9 @@ async function getResidentHome(user) {
     Request.find({ reportedBy: user._id, status: { $nin: CLOSED } }).sort({ createdAt: -1 }).select('code title category status createdAt'),
     Flat.findOne({ occupant: user._id }),
   ]);
-  const moveInDue = Boolean(home) && !(await MoveInCheck.exists({ flat: home._id, by: user._id }));
+  // the check protects a tenant, so someone in their own flat does not need it
+  const isTenant = Boolean(home) && !home.owner.equals(user._id);
+  const moveInDue = isTenant && !(await MoveInCheck.exists({ flat: home._id, by: user._id }));
   return { ...common, requests, moveInDue };
 }
 

@@ -8,7 +8,7 @@ import DashboardLayout from './layouts/DashboardLayout';
 import Loader from './components/Loader';
 
 import Login from './pages/auth/Login';
-import RoleHome from './pages/RoleHome';
+import RoleHome from './pages/home/RoleHome';
 import NotFound from './pages/NotFound';
 import Profile from './pages/profile/Profile';
 
@@ -52,6 +52,7 @@ import Finance from './pages/money/Finance';
 import MyMoney from './pages/money/MyMoney';
 import Flats from './pages/setup/Flats';
 import MoveInCheck from './pages/setup/MoveInCheck';
+import MyFlat from './pages/setup/MyFlat';
 import MyFlats from './pages/setup/MyFlats';
 
 const MaintenancePost = lazy(() => import('./pages/MaintenancePost'));
@@ -113,6 +114,9 @@ export default function App() {
         <Route path="issues" element={<BuildingIssues />} />
         <Route path="move-in" element={<MoveInCheck />} />
         <Route path="money" element={<MyMoney />} />
+        {/* a resident can also own flats */}
+        <Route path="flats" element={<MyFlats />} />
+        <Route path="flats/:id" element={<MyFlat />} />
 
         {/* Member-4 */}
         <Route path="quotes" element={<QuoteList />} />
@@ -152,8 +156,11 @@ export default function App() {
       <Route path="/owner" element={roleLayout('owner')}>
         <Route index element={<RoleHome />} />
         <Route path="flats" element={<MyFlats />} />
+        <Route path="flats/:id" element={<MyFlat />} />
         <Route path="money" element={<MyMoney />} />
         {/* Member-4 */}
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
         <Route path="costs" element={<CostList />} />
         <Route path="costs/:requestId" element={<JobCost />} />
       </Route>
