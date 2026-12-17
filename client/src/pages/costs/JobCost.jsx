@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
@@ -11,6 +11,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import { taka } from '../quotes/quoteBits';
 
@@ -80,23 +81,18 @@ export default function JobCost() {
 
   return (
     <div className="max-w-2xl">
-      <Link to={`${HOME_PATH[user.role]}/costs`} className="text-sm font-semibold text-primary hover:underline">
-        ← Back to Job costs
-      </Link>
-
-      <div className="mb-6 mt-3 flex items-start justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs text-ink-3">{job.code}</p>
-          <h1 className="text-xl font-bold sm:text-2xl">{job.title}</h1>
-        </div>
-        <StatusBadge status={job.status} />
-      </div>
+      <PageHeader
+        back={{ to: `${HOME_PATH[user.role]}/costs`, label: 'Job costs' }}
+        code={job.code}
+        title={job.title}
+        badge={<StatusBadge status={job.status} />}
+      />
 
       {data.estimated === null ? (
         <EmptyState title="No cost yet" text="The costs appear after a quote is accepted." />
       ) : (
         <>
-          <section className="rounded-xl border border-line bg-surface p-5">
+          <section className="rounded-xl bg-surface p-5 sm:p-6">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-ink-3">Estimated cost (quote {data.quoteCode})</dt>
@@ -124,12 +120,12 @@ export default function JobCost() {
           </section>
 
           <section className="mt-6">
-            <h2 className="mb-3 text-lg font-semibold">Extra costs</h2>
+            <h2 className="mb-3 text-xl font-semibold">Extra costs</h2>
             {extras.length === 0 && <p className="text-sm text-ink-3">No extra cost has been asked for.</p>}
 
             <ul className="space-y-3">
               {extras.map((extra) => (
-                <li key={extra._id} className="rounded-xl border border-line bg-surface p-4">
+                <li key={extra._id} className="rounded-xl bg-surface p-5 sm:px-6">
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-semibold">{taka(extra.amount)}</p>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${BADGE[extra.status]}`}>
@@ -157,7 +153,7 @@ export default function JobCost() {
           </section>
 
           {data.canRequestExtra && (
-            <form onSubmit={handleAsk} noValidate className="mt-6 space-y-4 rounded-xl border border-line bg-surface p-5">
+            <form onSubmit={handleAsk} noValidate className="mt-6 space-y-4 rounded-xl bg-surface p-5 sm:p-6">
               <h2 className="font-semibold">Ask for an extra amount</h2>
               <Input
                 label="Amount (taka) *"

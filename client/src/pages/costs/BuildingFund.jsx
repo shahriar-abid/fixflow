@@ -115,12 +115,12 @@ export default function BuildingFund() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section>
-              <h2 className="mb-3 text-lg font-semibold">Vendors to pay</h2>
+            <section className="min-w-0">
+              <h2 className="mb-3 text-xl font-semibold">Vendors to pay</h2>
               {fund.unpaidJobs.length === 0 && <p className="text-sm text-ink-3">No completed job is waiting for payment.</p>}
               <ul className="space-y-3">
                 {fund.unpaidJobs.map((job) => (
-                  <li key={job._id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+                  <li key={job._id} className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4">
                     <div className="min-w-0">
                       <Link to={`/manager/costs/${job._id}`} className="font-mono text-xs text-primary hover:underline">
                         {job.code}
@@ -128,7 +128,7 @@ export default function BuildingFund() {
                       <p className="truncate font-semibold">{job.title}</p>
                       <p className="text-xs text-ink-3">{job.vendor}</p>
                     </div>
-                    <Button size="sm" loading={working} onClick={() => handlePay(job)}>
+                    <Button size="sm" className="shrink-0 whitespace-nowrap" loading={working} onClick={() => handlePay(job)}>
                       Pay {taka(job.amount)}
                     </Button>
                   </li>
@@ -136,7 +136,7 @@ export default function BuildingFund() {
               </ul>
             </section>
 
-            <form onSubmit={handleExpense} noValidate className="space-y-4 rounded-xl border border-line bg-surface p-5">
+            <form onSubmit={handleExpense} noValidate className="space-y-4 rounded-xl bg-surface p-5 sm:p-6">
               <h2 className="font-semibold">Record other spending</h2>
               <Input label="Name *" name="name" maxLength={150} placeholder="e.g. Cleaning" value={form.name} onChange={handleChange} error={errors.name} />
               <Input label="Details" name="details" maxLength={300} value={form.details} onChange={handleChange} error={errors.details} />
@@ -148,10 +148,10 @@ export default function BuildingFund() {
           </div>
 
           <section className="mt-8">
-            <h2 className="mb-3 text-lg font-semibold">History</h2>
-            <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+            <h2 className="mb-3 text-xl font-semibold">History</h2>
+            <ul className="divide-y divide-line rounded-xl bg-surface">
               {fund.entries.map((entry) => (
-                <li key={entry._id} className="flex items-start justify-between gap-3 p-4 text-sm">
+                <li key={entry._id} className="flex items-start justify-between gap-3 px-5 py-4 text-sm sm:px-6">
                   <div className="min-w-0">
                     <p className="font-semibold">{entry.text}</p>
                     <p className="text-xs text-ink-3">

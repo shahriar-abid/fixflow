@@ -1,4 +1,4 @@
-import { TechnicianHeader, SectionTitle } from './TechnicianUI';
+import { SectionTitle } from './TechnicianUI';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarClock, Clock3, Save, Send, Camera, CheckCircle2, ClipboardList, History, Package, Play, Plus, Trash2, Wrench, X } from 'lucide-react';
@@ -12,12 +12,13 @@ import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import StatusBadge from '../../components/StatusBadge';
 import Textarea from '../../components/Textarea';
 import { formatVisit } from './VisitPanel';
 
-const card = 'space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5';
+const card = 'space-y-4 rounded-xl bg-surface p-5 sm:p-6';
 const stages = ['before', 'after'];
 
 function duration(ms) {
@@ -43,7 +44,7 @@ function StartWork({ data, busy, onStart }) {
     <section className={card}>
       <SectionTitle icon={Wrench}>Repair progress</SectionTitle>
       <p className="text-sm text-ink-3">Start work to record updates, time spent and parts used.</p>
-      <Button className="h-12! w-full rounded-xl! bg-teal-700! font-semibold! shadow-sm hover:bg-teal-800!" disabled={early && !data.allowEarlyStart} loading={busy} onClick={onStart}>
+      <Button className="w-full" disabled={early && !data.allowEarlyStart} loading={busy} onClick={onStart}>
         <Play className="size-4" />Start work
       </Button>
       {early && (
@@ -59,7 +60,7 @@ function Log({ updates }) {
   return (
     <ol className="max-h-72 space-y-3 overflow-auto text-sm">
       {[...updates].reverse().map((entry) => (
-        <li key={entry._id} className={`rounded-r-lg border-l-[3px] p-3 ${entry.technicianNote ? "border-teal-500 bg-teal-50" : "border-blue-300 bg-page"}`}>
+        <li key={entry._id} className={`rounded-lg p-3 ${entry.technicianNote ? 'bg-page' : 'border border-line'}`}>
           <p className="wrap-anywhere whitespace-pre-line">{entry.note}</p>
           <p className="mt-1 text-xs text-ink-3">{entry.technicianNote ? 'Technician' : 'System'} · {formatDateTime(entry.at)}</p>
         </li>
@@ -110,7 +111,7 @@ function Photos({ photos, onChange }) {
             ))}
           </div>
           {onChange && photos[stage].length < 5 && (
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-primary-soft py-6 text-sm font-semibold text-primary-dark transition hover:border-primary hover:bg-blue-100 focus-within:ring-2">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-ink-3 bg-page py-6 text-sm font-semibold transition-colors hover:bg-muted focus-within:ring-2 focus-within:ring-ink">
               <Camera className="size-4" /> Add {stage} photos
               <input type="file" className="sr-only" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => {
                 addFiles(stage, Array.from(e.target.files));
@@ -135,7 +136,7 @@ function Parts({ rows, inventory, onChange }) {
     <section className="space-y-2 border-t border-line pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{title}</h3>
-        <Button type="button" variant="secondary" className="border-blue-200! bg-primary-soft! text-primary-dark! hover:bg-blue-100!" aria-label={`Add to ${title}`} disabled={building && rows.length >= inventory.length} onClick={() => onChange([...rows, empty])}>
+        <Button type="button" variant="secondary" size="sm" aria-label={`Add to ${title}`} disabled={building && rows.length >= inventory.length} onClick={() => onChange([...rows, empty])}>
           <Plus className="size-4" />Add part
         </Button>
       </div>
@@ -294,34 +295,32 @@ export default function WorkProgress() {
   const editable = [S.REPAIR_SCHEDULED, S.IN_PROGRESS].includes(status) && !work?.submittedAt;
   return (
     <div className="space-y-5">
-      <Link to={schedule} className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-ink-2 shadow-sm transition hover:bg-primary-soft hover:text-primary"
+      <Link to={schedule} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-3 hover:text-ink"
         onClick={(e) => { if (dirty && !window.confirm('Leave without saving your changes?')) e.preventDefault(); }}>
         <ArrowLeft className="size-4" /> My schedule
       </Link>
-      <TechnicianHeader icon={Wrench} title={data.title}
+      <PageHeader code={data.code} title={data.title} badge={<StatusBadge status={status} />}
         subtitle={<span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-semibold">{data.code} · {editable && work ? 'Update progress' : 'Repair report'}</span>
+          <span className="font-semibold">{editable && work ? 'Update progress' : 'Repair report'}</span>
           <span className="inline-flex items-center gap-1.5"><CalendarClock className="size-4 shrink-0" />{formatVisit(data.visit)}</span>
-        </span>}>
-        <StatusBadge status={status} />
-      </TechnicianHeader>
+        </span>} />
       {!editable ? (
         work?.submittedAt ? <WorkReport work={work} /> : <EmptyState title="No work report recorded" text="See the request timeline for earlier work." action={<Link to={`/technician/requests/${id}`}>View request</Link>} />
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
           <aside className={work ? 'order-last min-w-0 space-y-4 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1' : 'min-w-0'}>
             <section className={card}>
-              <SectionTitle icon={ClipboardList} tone="bg-indigo-50 text-indigo-700">Reported issue</SectionTitle>
+              <SectionTitle icon={ClipboardList}>Reported issue</SectionTitle>
               <p className="whitespace-pre-line text-sm text-ink-2 wrap-anywhere">{data.description}</p>
               {!work && <p className="rounded-lg bg-page p-3 text-sm wrap-anywhere"><strong className="mb-1 block">Diagnosis from accepted quote</strong>{data.diagnosis}</p>}
-              <div className="flex flex-wrap gap-2 text-sm font-semibold text-primary-dark [&>a]:rounded-lg [&>a]:bg-primary-soft [&>a]:px-3 [&>a]:py-2 [&>a:hover]:bg-blue-100">
+              <div className="flex flex-wrap gap-2 text-sm font-semibold [&>a]:rounded-full [&>a]:bg-muted [&>a]:px-4 [&>a]:py-2 [&>a:hover]:bg-line">
                 <Link to={`/technician/requests/${id}`} target="_blank" rel="noreferrer">Request details ↗</Link>
                 <Link to={`/technician/costs/${id}`} target="_blank" rel="noreferrer">Costs ↗</Link>
               </div>
             </section>
             {work && (
               <section className={card}>
-                <SectionTitle icon={History} tone="bg-slate-100 text-slate-700">Work log</SectionTitle>
+                <SectionTitle icon={History}>Work log</SectionTitle>
                 <Log updates={work.updates} />
               </section>
             )}
@@ -330,14 +329,14 @@ export default function WorkProgress() {
             <StartWork data={data} busy={Boolean(busy)} onStart={() => perform('start')} />
           ) : draft && (
             <form className="min-w-0 lg:col-start-1 lg:row-start-1" onSubmit={review}>
-              <fieldset disabled={Boolean(busy)} className="min-w-0 space-y-4 [&_textarea:focus]:ring-2 [&_textarea:focus]:ring-blue-100 [&_input:focus]:ring-2 [&_input:focus]:ring-blue-100">
+              <fieldset disabled={Boolean(busy)} className="min-w-0 space-y-4">
                 <section className={card}>
-                  <SectionTitle icon={Wrench} tone="bg-teal-50 text-teal-700">Repair progress</SectionTitle>
+                  <SectionTitle icon={Wrench}>Repair progress</SectionTitle>
                   <Textarea name="progress" label="New progress update" placeholder="What have you done since the last update?" rows={2} maxLength={500} value={draft.progress} onChange={(e) => change('progress', e.target.value)} />
                   <p className="text-xs text-ink-3">Saving the draft adds this update to your work log.</p>
                   <Textarea name="diagnosis" label="Diagnosis" rows={2} maxLength={1000} value={draft.diagnosis} onChange={(e) => change('diagnosis', e.target.value)} />
-                  <fieldset className="flex flex-wrap items-end gap-3 rounded-xl bg-teal-50 p-4">
-                    <div className="flex min-w-36 flex-1 items-center gap-2 self-center text-sm font-semibold text-teal-900"><Clock3 className="size-5" /> Total time spent</div>
+                  <fieldset className="flex flex-wrap items-end gap-3 rounded-lg bg-page p-4">
+                    <div className="flex min-w-36 flex-1 items-center gap-2 self-center text-sm font-semibold"><Clock3 className="size-5" /> Total time spent</div>
                     <div className="grid w-full grid-cols-2 gap-3 sm:w-52">
                       <Input label="Hours" name="labourHours" type="number" min={0} step={1} placeholder="0" className="min-w-0"
                         value={draft.labourHours} onChange={(e) => change('labourHours', e.target.value)} />
@@ -347,28 +346,28 @@ export default function WorkProgress() {
                   </fieldset>
                 </section>
                 <section className={card}>
-                  <SectionTitle icon={Package} tone="bg-amber-50 text-amber-800">Parts used</SectionTitle>
+                  <SectionTitle icon={Package}>Parts used</SectionTitle>
                   <Parts rows={draft.buildingParts} inventory={data.inventory} onChange={(rows) => change('buildingParts', rows)} />
                   <Parts rows={draft.broughtParts} onChange={(rows) => change('broughtParts', rows)} />
                 </section>
                 <section className={card}>
-                  <SectionTitle icon={Camera} tone="bg-violet-50 text-violet-700">Repair photos</SectionTitle>
+                  <SectionTitle icon={Camera}>Repair photos</SectionTitle>
                   <p className="text-sm text-ink-3">Up to 5 photos per group. JPG, PNG or WebP up to 5 MB each.</p>
                   <Photos photos={draft} onChange={change} />
                 </section>
                 <section className={card}>
                   <Textarea name="completionNotes" label="Completion notes" rows={3} maxLength={1500} placeholder="What was repaired and how did you test it?" value={draft.completionNotes} onChange={(e) => change('completionNotes', e.target.value)} />
                 </section>
-                <div className="sticky bottom-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_4px_24px_#0f172a1a] sm:p-4">
+                <div className="sticky bottom-2 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-4 shadow-lg">
                   <span className="mr-auto flex items-center gap-2 text-xs font-medium text-ink-2" role="status">
-                    <span className={`size-2 rounded-full ${dirty ? 'bg-amber-500' : 'bg-teal-600'}`} />
+                    <span className={`size-2 rounded-full ${dirty ? 'bg-warning' : 'bg-success'}`} />
                     {dirty ? 'Unsaved changes' : work.version > 1 ? 'Draft saved' : 'Work started'}
                   </span>
                   <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                    <Button type="button" variant="secondary" className="h-11! flex-auto rounded-xl! border-blue-200! bg-primary-soft! px-2! font-semibold! text-primary-dark! hover:bg-blue-100! sm:px-4!" loading={busy === 'save'} disabled={!dirty} onClick={() => perform('save')}>
+                    <Button type="button" variant="secondary" className="flex-auto" loading={busy === 'save'} disabled={!dirty} onClick={() => perform('save')}>
                       {busy !== 'save' && <Save className="size-4" />}Save draft
                     </Button>
-                    <Button type="submit" className="h-11! flex-auto rounded-xl! bg-teal-700! px-2! font-semibold! text-white shadow-sm hover:bg-teal-800! sm:px-4!">
+                    <Button type="submit" className="flex-auto">
                       <Send className="size-4" />Submit for verification
                     </Button>
                   </div>

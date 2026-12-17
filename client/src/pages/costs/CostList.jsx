@@ -7,6 +7,7 @@ import { HOME_PATH } from '../../constants';
 import { formatDate } from '../../lib/format';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import { taka } from '../quotes/quoteBits';
 
@@ -37,18 +38,15 @@ export default function CostList() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Job costs</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">
-        Estimated is the accepted quote. Actual adds the approved extra costs.
-      </p>
+      <PageHeader title="Job costs" subtitle="Estimated is the accepted quote. Actual adds the approved extra costs." />
 
       {jobs.length === 0 && <EmptyState title="No job costs yet" text="A job appears here after its quote is accepted." />}
 
       {jobs.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
           {jobs.map((job) => (
             <li key={job._id}>
-              <Link to={`${HOME_PATH[user.role]}/costs/${job._id}`} className="block p-4 hover:bg-page">
+              <Link to={`${HOME_PATH[user.role]}/costs/${job._id}`} className="block px-5 py-4 transition-colors hover:bg-page sm:px-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="font-mono text-xs text-ink-3">{job.code}</p>
@@ -86,12 +84,12 @@ export default function CostList() {
 
       {isVendor && (
         <section className="mt-8">
-          <h2 className="mb-3 text-lg font-semibold">Payments received</h2>
+          <h2 className="mb-3 text-xl font-semibold">Payments received</h2>
           {payments.length === 0 && <EmptyState title="No payments yet" />}
           {payments.length > 0 && (
-            <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+            <ul className="divide-y divide-line rounded-xl bg-surface">
               {payments.map((payment) => (
-                <li key={payment._id} className="flex items-center justify-between gap-3 p-4 text-sm">
+                <li key={payment._id} className="flex items-center justify-between gap-3 px-5 py-4 text-sm sm:px-6">
                   <div>
                     <p className="font-semibold">
                       {payment.request.code}: {payment.request.title}

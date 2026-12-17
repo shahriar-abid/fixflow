@@ -38,13 +38,6 @@
   --radius-xl: 1.5rem;
 }
 
-/* Keep forecast text legible even when gradient rendering is unavailable. */
-.forecast-banner {
-  background-color: #193879;
-  background-image: linear-gradient(120deg, #142c60, #1c428b 60%, #1d4ed8);
-  color: white;
-}
-
 @media (min-width: 64rem) {
   .forecast-summary {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;

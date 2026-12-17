@@ -1,20 +1,21 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarClock, ShieldCheck, Wrench } from 'lucide-react';
+import { CalendarClock, ShieldCheck, Wrench } from 'lucide-react';
 import { getMaintenanceHistory } from '../../api/assets';
 import { useAuth } from '../../context/AuthContext';
 import { REQUEST_STATUS as S } from '../../constants';
 import { formatDate, formatDateTime } from '../../lib/format';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import AssetQR from './AssetQR';
 import { AssetStatusBadge, dateOrDash, placeLabel, WarrantyLabel } from './assetBits';
 
 const groups = [
   { label: 'Open', color: 'bg-primary' },
-  { label: 'Completed', color: 'bg-teal-600' },
-  { label: 'Cancelled or rejected', color: 'bg-slate-400' },
+  { label: 'Completed', color: 'bg-success' },
+  { label: 'Cancelled or rejected', color: 'bg-ink-3' },
 ];
 
 function groupOf(job) {
@@ -28,7 +29,7 @@ function JobHistory({ jobs, role }) {
   const counts = groups.map((_, index) => jobs.filter(job => groupOf(job) === index).length);
   const visible = filter === null ? jobs : jobs.filter(job => groupOf(job) === filter);
   return (
-    <section className="rounded-xl border border-line bg-surface p-5">
+    <section className="rounded-xl bg-surface p-5 sm:p-6">
       <h2 className="flex items-center gap-2 font-semibold"><Wrench className="size-4" /> Linked jobs ({jobs.length})</h2>
       {!jobs.length ? <p className="mt-3 text-sm text-ink-3">No jobs linked yet.</p> : (
         <>
@@ -39,10 +40,10 @@ function JobHistory({ jobs, role }) {
           </div>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             <button onClick={() => setFilter(null)} aria-pressed={filter === null}
-              className="rounded-md px-3 py-1.5 aria-pressed:bg-primary-soft aria-pressed:text-primary">All jobs</button>
+              className="rounded-full px-3 py-1.5 font-semibold aria-pressed:bg-muted">All jobs</button>
             {groups.map(({ label, color }, i) => (
               <button key={label} disabled={!counts[i]} aria-pressed={filter === i} onClick={() => setFilter(i)}
-                className="flex items-center gap-2 rounded-md px-3 py-1.5 aria-pressed:bg-primary-soft disabled:opacity-60">
+                className="flex items-center gap-2 rounded-full px-3 py-1.5 aria-pressed:bg-muted disabled:opacity-60">
                 <span className={`size-2.5 rounded-full ${color}`} />{label} ({counts[i]})
               </button>
             ))}
@@ -118,22 +119,12 @@ export default function MaintenanceHistory() {
 
   return (
     <div className="space-y-5 wrap-anywhere">
-      <Link to={back} className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-        <ArrowLeft className="size-4" /> {manager ? 'Asset details' : 'My schedule'}
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-ink-3">{asset.code} · Maintenance history</p>
-          <h1 className="text-2xl font-bold">{asset.name}</h1>
-          <p className="mt-1 text-sm text-ink-2">{[asset.type, asset.model, placeLabel(asset), asset.location].filter(Boolean).join(' · ')}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <AssetStatusBadge status={asset.status} />
-          <AssetQR id={id} label={asset.code + ' - ' + asset.name} />
-        </div>
-      </div>
+      <PageHeader back={{ to: back, label: manager ? 'Asset details' : 'My schedule' }}
+        code={`${asset.code} · Maintenance history`} title={asset.name} badge={<AssetStatusBadge status={asset.status} />}
+        subtitle={[asset.type, asset.model, placeLabel(asset), asset.location].filter(Boolean).join(' · ')}
+        action={<AssetQR id={id} label={asset.code + ' - ' + asset.name} />} />
       <div className="grid gap-4 text-sm sm:grid-cols-2">
-        <section className="space-y-2 rounded-xl border border-line bg-surface p-5">
+        <section className="space-y-2 rounded-xl bg-surface p-5 sm:p-6">
           <h2 className="flex items-center gap-2 font-semibold"><CalendarClock className="size-4 text-primary" /> Next service</h2>
           <p className={`text-lg font-semibold ${due && due <= today ? 'text-warning' : ''}`}>
             {dueLabel}{due && ' · ' + formatDate(asset.nextServiceDue)}
@@ -141,7 +132,7 @@ export default function MaintenanceHistory() {
           <p>Last service · {dateOrDash(asset.lastServiceDate)}</p>
           <p>Interval · {asset.serviceIntervalDays ? asset.serviceIntervalDays + ' days' : 'Not set'}</p>
         </section>
-        <section className="space-y-2 rounded-xl border border-line bg-surface p-5">
+        <section className="space-y-2 rounded-xl bg-surface p-5 sm:p-6">
           <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-primary" /> Warranty</h2>
           <p className="text-lg"><WarrantyLabel status={asset.warrantyStatus} />{asset.warrantyEnd && ' · ' + formatDate(asset.warrantyEnd)}</p>
           <p>Installed · {dateOrDash(asset.installDate)}</p>

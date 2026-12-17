@@ -57,7 +57,7 @@ export default function AiSuggestion({ request, onApplied }) {
   const samePriority = suggestion.priority === request.priority;
 
   return (
-    <div className="mt-6 rounded-lg border border-primary/30 bg-primary-soft p-4">
+    <div className="mt-6 rounded-lg bg-page p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Sparkles className="size-4 text-primary" />

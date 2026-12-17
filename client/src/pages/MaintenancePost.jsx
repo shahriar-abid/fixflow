@@ -9,10 +9,12 @@ import Select from '../components/Select';
 import Textarea from '../components/Textarea';
 import Loader from '../components/Loader';
 import EmptyState from '../components/EmptyState';
+import PageHeader from '../components/PageHeader';
+import Tabs from '../components/Tabs';
 import Notices from './community/Notices';
 
 const path = '/maintenance-posts';
-const card = 'min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-5';
+const card = 'min-w-0 rounded-xl bg-surface p-5 sm:p-6';
 const date = value => new Date(value).toLocaleString('en-GB', {
   timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
@@ -68,7 +70,7 @@ function Composer({ poll, save, close, busy }) {
       ) : (
         <label className="block text-sm font-medium">Photos (optional)
           <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"
-            className="mt-2 block w-full text-xs file:mr-3 file:rounded-md file:bg-primary-soft file:px-3 file:py-2 file:text-primary" />
+            className="mt-2 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-4 file:py-2 file:font-semibold file:text-ink" />
           <span className="mt-1 block text-xs font-normal text-ink-3">Up to 5 photos, 5 MB each</span>
         </label>
       )}
@@ -96,7 +98,7 @@ function Discussion({ post, send, busy }) {
               {value === -1 && <span className="min-w-6 text-center text-sm font-semibold" aria-label="Post score">{post.score}</span>}
               <button disabled={busy} aria-label={value === 1 ? 'Upvote' : 'Downvote'} aria-pressed={selected}
                 onClick={() => send('/reaction', { value: selected ? 0 : value }, 'put')}
-                className={'rounded-full p-2 hover:bg-slate-200 ' + (selected ? 'bg-primary text-white hover:bg-primary-dark' : 'text-ink-2')}>
+                className={'rounded-full p-2 hover:bg-muted ' + (selected ? 'bg-primary text-white hover:bg-primary-dark' : 'text-ink-2')}>
                 <Icon className="size-4" />
               </button>
             </div>;
@@ -133,10 +135,10 @@ function Decision({ poll, manager, send, busy }) {
   }
 
   return (
-    <section className="space-y-3 rounded-xl bg-page p-4 text-sm">
+    <section className="space-y-3 rounded-lg bg-page p-4 text-sm">
       <h3 className="font-semibold">Most votes · {options[winner].label} · {money(options[winner].cost)}</h3>
       {!latest && <p className="text-ink-3">Waiting for the manager’s decision</p>}
-      {latest && <ol className="space-y-3 border-l-2 border-blue-200 pl-4">
+      {latest && <ol className="space-y-3 border-l-2 border-line pl-4">
         {history.map((entry, i) => <li key={i}>
           <p className="font-semibold">{entry.status}</p>
           <p className="whitespace-pre-wrap">{entry.note}</p>
@@ -168,8 +170,8 @@ function Poll({ poll, manager, send, busy }) {
         const percent = poll.total ? Math.round(option.count * 100 / poll.total) : 0;
         const mine = poll.myVote === i;
         return (
-          <label key={i} className={'block rounded-xl border p-3 text-sm ' + (canVote ? 'cursor-pointer hover:border-primary ' : '') +
-            ((canVote && selected === i) || mine ? 'border-primary bg-primary-soft' : '')}>
+          <label key={i} className={'block rounded-lg border p-4 text-sm ' + (canVote ? 'cursor-pointer hover:border-primary ' : '') +
+            ((canVote && selected === i) || mine ? 'border-ink bg-page' : '')}>
             <span className="flex flex-wrap items-center gap-2">
               {canVote && <input type="radio" name="option" checked={selected === i} onChange={() => setSelected(i)} />}
               <span className="font-semibold">{option.label}</span>
@@ -177,7 +179,7 @@ function Poll({ poll, manager, send, busy }) {
               <span className="ml-auto font-medium">{money(option.cost)}</span>
             </span>
             <span className="mt-2 flex items-center gap-3">
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
+              <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
                 <span className="block h-full rounded-full bg-primary" style={{ width: percent + '%' }} />
               </span>
               <span className="text-xs tabular-nums text-ink-2">{option.count} · {percent}%</span>
@@ -264,30 +266,23 @@ export default function MaintenancePost() {
   const name = buildings.find(b => b._id === data.building)?.name;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 wrap-anywhere">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Maintenance posts</h1>
-          {buildings.length === 1 ? <p className="mt-1 text-sm text-ink-3">{name}</p> :
-            <Select name="building" className="mt-2" aria-label="Building" value={data.building} disabled={busy || Boolean(editor)}
-              options={buildings.map(b => ({ value: b._id, label: b.name }))}
-              onChange={e => { setData(null); setBuilding(e.target.value); }} />}
-        </div>
-        <div className="flex flex-wrap gap-2">
+    <div className="max-w-3xl space-y-4 wrap-anywhere">
+      <PageHeader title="Posts" subtitle={name} action={(
+        <>
           <Button size="icon" variant="secondary" aria-label="Refresh board" onClick={load} disabled={busy}><RefreshCw className="size-4" /></Button>
           {canPoll && <Button variant="secondary" disabled={busy} onClick={() => setEditor('poll')}>
             <ChartNoAxesColumn className="size-4" /> New poll
           </Button>}
           <Button disabled={busy} onClick={() => setEditor('post')}><Plus className="size-4" /> New post</Button>
-        </div>
-      </div>
+        </>
+      )} />
+      {buildings.length > 1 && <Select name="building" className="max-w-xs" aria-label="Building" value={data.building} disabled={busy || Boolean(editor)}
+        options={buildings.map(b => ({ value: b._id, label: b.name }))}
+        onChange={e => { setData(null); setBuilding(e.target.value); }} />}
       {editor && <Composer key={editor} poll={editor === 'poll'} save={send} close={() => setEditor('')} busy={busy} />}
-      <div className="flex rounded-xl border bg-surface p-1">
-        {tabs.map(label => <button key={label} aria-pressed={tab === label} onClick={() => setTab(label)}
-          className="flex-1 rounded-lg px-1 py-2 text-xs font-semibold text-ink-2 aria-pressed:bg-primary-soft aria-pressed:text-primary sm:text-sm">
-          {label}{label !== 'Notices' && ` (${items.filter(item => tabOf(item) === label).length})`}
-        </button>)}
-      </div>
+      <Tabs value={tab} onChange={setTab} tabs={tabs.map(value => ({
+        value, label: value === 'Notices' ? value : `${value} (${items.filter(item => tabOf(item) === value).length})`,
+      }))} />
       {tab === 'Notices' && <Notices building={data.building} manager={manager} />}
       {tab !== 'Notices' && !visible.length && <EmptyState title={'No ' + tab.toLowerCase() + ' yet'}
         text={tab === 'Posts' ? 'Share an improvement idea or discuss a maintenance issue.' :
@@ -302,7 +297,7 @@ export default function MaintenancePost() {
               <span>{date(post.createdAt)}</span>
             </div>
             <div>
-              {post.poll && <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">Official poll · Estimated costs</p>}
+              {post.poll && <p className="mb-1 text-sm text-ink-3">Official poll · Estimated costs</p>}
               <h2 className="text-lg font-semibold">{post.title}</h2>
               {post.text && <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-ink-2">{post.text}</p>}
             </div>
