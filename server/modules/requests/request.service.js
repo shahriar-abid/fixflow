@@ -5,6 +5,7 @@ const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploa
 const Asset = require('../assets/asset.model');
 const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
+const { createRepairBill, removeUnpaidRepairBill } = require('../money/bill.service');
 const { notify, notifyMany } = require('../notifications/notification.service');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
@@ -328,6 +329,7 @@ async function confirmRepair(user, id) {
 
   request.completedAt = new Date();
   await changeStatus(request, REQUEST_STATUS.COMPLETED, user._id, 'Confirmed fixed by the resident');
+  await createRepairBill(request);
   await notifyRepairTeam(request, `${request.code}: ${user.name} confirmed the repair. The job is Completed.`);
 
   return findRequestForClient(request._id);
@@ -357,6 +359,7 @@ async function reopenRequest(user, id, reason) {
   // the redo is rated again
   request.rating = undefined;
   await changeStatus(request, REQUEST_STATUS.REOPENED, user._id, reason);
+  await removeUnpaidRepairBill(request._id);
   await notifyRepairTeam(request, `${request.code}: ${user.name} says it is not fixed. Reason: ${reason}`);
 
   return findRequestForClient(request._id);

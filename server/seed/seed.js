@@ -40,7 +40,7 @@ async function seedBuildings() {
 
 async function seedPeople() {
   // the admin account is the company itself
-  await addUser('admin', { name: 'Shapla Properties Ltd.', role: 'admin' });
+  await addUser('admin', { name: 'Shapla Properties Ltd.', role: 'admin', walletBalance: 50000 });
 
   await addUser('farhana', { name: 'Farhana Akter', role: 'manager', phone: '01711-480220', building: data.buildings.greenView._id });
   data.buildings.greenView.manager = data.users.farhana._id;
@@ -138,6 +138,7 @@ async function seed() {
   await require('./quotes.seed')(data);
   await require('./costs.seed')(data);
   await require('./analytics.seed')(data);
+  await require('./money.seed')(data);
 
   const userCount = Object.keys(data.users).length;
   const flatCount = Object.keys(data.flats).length;

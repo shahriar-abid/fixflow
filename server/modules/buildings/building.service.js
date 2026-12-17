@@ -1,6 +1,7 @@
 const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS: S } = require('../../shared/constants');
 const User = require('../auth/user.model');
+const Tenancy = require('../money/tenancy.model');
 const Request = require('../requests/request.model');
 const Building = require('./building.model');
 const Flat = require('./flat.model');
@@ -97,12 +98,18 @@ async function checkNoOpenRequests(flat) {
   if (open) throw new AppError(409, `Flat ${flat.no} has an open request (${open.code}). Finish it first.`);
 }
 
+// the rent stops when the tenant leaves, or becomes the owner
+function endTenancy(flat) {
+  return Tenancy.updateMany({ flat: flat._id, endedAt: null }, { endedAt: new Date() });
+}
+
 // userId null = the occupant moves out
 async function setOccupant(user, buildingId, flatId, userId) {
   const flat = await findFlat(user, buildingId, flatId);
 
   if (!userId) {
     await checkNoOpenRequests(flat);
+    await endTenancy(flat);
     flat.occupant = null;
     return flat.save();
   }
@@ -135,6 +142,7 @@ async function setOwner(user, buildingId, flatId, userId) {
   }
 
   await checkNoOpenRequests(flat);
+  if (owner._id.equals(flat.occupant)) await endTenancy(flat);
   flat.owner = owner._id;
   return flat.save();
 }

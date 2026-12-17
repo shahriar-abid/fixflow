@@ -2,6 +2,9 @@ const AppError = require('../../shared/AppError');
 const User = require('../auth/user.model');
 const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
+const MonthlyBill = require('../money/monthlyBill.model');
+const RepairBill = require('../money/repairBill.model');
+const { getBalances } = require('../money/withdrawal.service');
 
 // who may create which accounts
 const CAN_CREATE = {
@@ -104,6 +107,16 @@ async function listPeople(user) {
   return list;
 }
 
+// an account is not switched off while it owes money or has rent to receive
+async function checkNoOpenMoney(person) {
+  const owes = (await MonthlyBill.exists({ payer: person._id, status: 'Unpaid' }))
+    || (await RepairBill.exists({ payer: person._id, status: { $in: ['Unpaid', 'Added'] } }));
+  if (owes) throw new AppError(409, `${person.name} still has an unpaid bill`);
+
+  const balances = await getBalances(person._id);
+  if (balances.some((row) => row.balance > 0)) throw new AppError(409, `${person.name} still has rent to withdraw`);
+}
+
 // switch an account off (it can no longer log in) or on again
 async function setActive(user, id, isActive) {
   const person = await User.findById(id);
@@ -115,6 +128,8 @@ async function setActive(user, id, isActive) {
   if (!isActive) {
     const flat = await Flat.findOne({ $or: [{ occupant: person._id }, { owner: person._id }] });
     if (flat) throw new AppError(409, `${person.name} is still linked to flat ${flat.no}. Remove that link first.`);
+
+    await checkNoOpenMoney(person);
 
     if (person.role === 'manager') {
       await Building.updateMany({ manager: person._id }, { manager: null });

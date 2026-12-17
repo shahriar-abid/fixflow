@@ -5,6 +5,7 @@ const { REQUEST_STATUS } = require('../../shared/constants');
 const Building = require('../buildings/building.model');
 const { notify } = require('../notifications/notification.service');
 const { taka } = require('../quotes/quote.service');
+const OwnerEntry = require('../money/ownerEntry.model');
 const Request = require('../requests/request.model');
 const FundEntry = require('./fundEntry.model');
 const { findAcceptedQuote, findExtras, addUp, vendorAmount } = require('./cost.service');
@@ -18,7 +19,7 @@ function oneAtATime(task) {
   return result;
 }
 
-// balance = the sum of all the building's entries
+// everything the fund holds = the sum of all the building's entries
 async function getBalance(buildingId) {
   const [row] = await FundEntry.aggregate([
     { $match: { building: buildingId } },
@@ -27,10 +28,26 @@ async function getBalance(buildingId) {
   return row ? row.total : 0;
 }
 
+// the rent held for the owners of the flats
+async function getOwed(buildingId) {
+  const [row] = await OwnerEntry.aggregate([
+    { $match: { building: buildingId } },
+    { $group: { _id: null, total: { $sum: '$amount' } } },
+  ]);
+  return row ? row.total : 0;
+}
+
+// total held, the part owed to owners, and the rest: what the building can spend
+async function getMoney(buildingId) {
+  const total = await getBalance(buildingId);
+  const owed = await getOwed(buildingId);
+  return { total, owed, balance: total - owed };
+}
+
 async function ensureEnough(buildingId, amount) {
-  const balance = await getBalance(buildingId);
+  const { balance } = await getMoney(buildingId);
   if (amount > balance) {
-    throw new AppError(409, `Not enough money in the fund: it has ${taka(balance)}, this needs ${taka(amount)}`);
+    throw new AppError(409, `Not enough money in the fund: it can spend ${taka(balance)}, this needs ${taka(amount)}`);
   }
 }
 
@@ -67,9 +84,9 @@ async function listUnpaidJobs(buildingId) {
 // balance, history and the jobs waiting for payment
 async function getFund(manager) {
   const buildingId = buildingOf(manager);
-  const [building, balance, entries, unpaidJobs] = await Promise.all([
+  const [building, money, entries, unpaidJobs] = await Promise.all([
     Building.findById(buildingId).select('name'),
-    getBalance(buildingId),
+    getMoney(buildingId),
     FundEntry.find({ building: buildingId })
       .sort({ at: -1 })
       .populate('by', 'name')
@@ -77,7 +94,7 @@ async function getFund(manager) {
       .populate('request', 'code'),
     listUnpaidJobs(buildingId),
   ]);
-  return { building, balance, entries, unpaidJobs };
+  return { building, ...money, entries, unpaidJobs };
 }
 
 // any other building cost: guard salary, electricity, cleaning
@@ -139,4 +156,4 @@ function listVendorPayments(vendor) {
     .populate('request', 'code title');
 }
 
-module.exports = { getBalance, getFund, addExpense, payVendor, listVendorPayments };
+module.exports = { oneAtATime, buildingOf, getBalance, getMoney, getFund, addExpense, payVendor, listVendorPayments };

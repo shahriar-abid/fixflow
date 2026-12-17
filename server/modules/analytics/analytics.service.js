@@ -137,6 +137,7 @@ async function spendingByMonth(buildingId, from, to) {
   const entries = await FundEntry.find({
     building: buildingId,
     amount: { $lt: 0 },
+    kind: { $ne: 'withdrawal' }, // rent paid out to an owner is not building spending
     at: { $gte: from || start, $lte: end },
   });
   for (const entry of entries) {
