@@ -1,4 +1,5 @@
 const buildingService = require('./building.service');
+const myFlatsService = require('./myFlats.service');
 
 async function list(req, res) {
   const buildings = await buildingService.listBuildings();
@@ -46,8 +47,13 @@ async function setOwner(req, res) {
 }
 
 async function listMine(req, res) {
-  const flats = await buildingService.listMyFlats(req.user);
+  const flats = await myFlatsService.listMyFlats(req.user);
   res.json({ success: true, data: flats });
 }
 
-module.exports = { list, listFlats, create, update, setManager, createFlat, updateFlat, setOccupant, setOwner, listMine };
+async function getMine(req, res) {
+  const flat = await myFlatsService.getMyFlat(req.user, req.params.flatId);
+  res.json({ success: true, data: flat });
+}
+
+module.exports = { list, listFlats, create, update, setManager, createFlat, updateFlat, setOccupant, setOwner, listMine, getMine };

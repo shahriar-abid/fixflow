@@ -147,11 +147,6 @@ async function setOwner(user, buildingId, flatId, userId) {
   return flat.save();
 }
 
-// the flats a person owns
-function listMyFlats(owner) {
-  return Flat.find({ owner: owner._id }).sort('no').populate('building', 'name').populate('occupant', 'name');
-}
-
 module.exports = {
   listBuildings,
   listFlats,
@@ -162,5 +157,4 @@ module.exports = {
   updateFlat,
   setOccupant,
   setOwner,
-  listMyFlats,
 };

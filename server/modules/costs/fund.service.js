@@ -156,4 +156,4 @@ function listVendorPayments(vendor) {
     .populate('request', 'code title');
 }
 
-module.exports = { oneAtATime, buildingOf, getBalance, getMoney, getFund, addExpense, payVendor, listVendorPayments };
+module.exports = { oneAtATime, buildingOf, getBalance, getMoney, listUnpaidJobs, getFund, addExpense, payVendor, listVendorPayments };

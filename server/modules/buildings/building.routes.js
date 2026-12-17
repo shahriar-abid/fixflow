@@ -27,6 +27,7 @@ const personRule = body('user').optional({ values: 'falsy' }).isMongoId().withMe
 
 router.get('/', protect, ctrl.list);
 router.get('/my-flats', protect, allow('owner', 'resident'), ctrl.listMine);
+router.get('/my-flats/:flatId', protect, allow('owner', 'resident'), flatIdRule, validate, ctrl.getMine);
 router.get('/:id/flats', protect, ctrl.listFlats);
 
 // the admin sets up the buildings
