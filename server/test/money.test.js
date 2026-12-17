@@ -16,6 +16,7 @@ const { confirmRepair, reopenRequest } = require('../modules/requests/request.se
 const { setOccupant } = require('../modules/buildings/building.service');
 const { setActive } = require('../modules/users/user.service');
 const fund = require('../modules/costs/fund.service');
+const { decideExtra } = require('../modules/costs/cost.service');
 const bills = require('../modules/money/bill.service');
 const withdrawals = require('../modules/money/withdrawal.service');
 const { getFinance } = require('../modules/money/finance.service');
@@ -221,4 +222,32 @@ test('company finance: building income without rent, and the company\'s own flat
   assert.equal(row.spending, 1000);
   assert.equal(row.collectionRate, 100);
   assert.deepEqual(company, { flats: 1, occupied: 1, rentCollected: 20000, repairCosts: 0 });
+});
+
+test('the vendor is paid the quote plus the approved extra, the same amount the payer is billed', async () => {
+  const home = await createHome();
+  await FundEntry.create({ building: home.building._id, amount: 10000, kind: 'openingBalance', text: 'Opening', by: home.admin._id });
+  const request = await addRepair(home, 'occupant');
+  await confirmRepair(home.tenant, request._id);
+
+  const payment = await fund.payVendor(home.manager, request._id);
+  assert.equal(payment.amount, -2500);
+  assert.equal((await RepairBill.findOne()).amount, 2500);
+});
+
+test('an extra approved after completion is added to the bill, but not once the bill is paid', async () => {
+  const home = await createHome();
+  const request = await addRepair(home, 'occupant');
+  const askExtra = () => ExtraCost.create({ request: request._id, amount: 300, reason: 'Tape', requestedBy: request.technician });
+  const first = await askExtra();
+  await confirmRepair(home.tenant, request._id);
+
+  await decideExtra(home.manager, first._id, 'Approved');
+  const bill = await RepairBill.findOne();
+  assert.equal(bill.amount, 2800);
+
+  const second = await askExtra();
+  await bills.payRepairBill(home.tenant, bill._id);
+  await assert.rejects(decideExtra(home.manager, second._id, 'Approved'), { statusCode: 409 });
+  await decideExtra(home.manager, second._id, 'Rejected');
 });

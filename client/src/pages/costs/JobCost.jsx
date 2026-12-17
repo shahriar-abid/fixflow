@@ -118,7 +118,7 @@ export default function JobCost() {
                 <Button loading={working} onClick={handlePay}>
                   Pay vendor {taka(data.vendorAmount)}
                 </Button>
-                <p className="mt-2 text-xs text-ink-3">The accepted quote amount leaves the building fund.</p>
+                <p className="mt-2 text-xs text-ink-3">The accepted quote and the approved extras leave the building fund.</p>
               </div>
             )}
           </section>
