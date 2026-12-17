@@ -7,7 +7,7 @@ async function list(req, res) {
 }
 
 async function listFlats(req, res) {
-  const flats = await buildingService.listFlats(req.params.id);
+  const flats = await buildingService.listFlats(req.user, req.params.id);
   res.json({ success: true, data: flats });
 }
 

@@ -1,6 +1,7 @@
 const AppError = require('../../shared/AppError');
 const User = require('../auth/user.model');
 const Building = require('../buildings/building.model');
+const { checkNoOpenRequests } = require('../buildings/building.service');
 const Flat = require('../buildings/flat.model');
 const MonthlyBill = require('../money/monthlyBill.model');
 const RepairBill = require('../money/repairBill.model');
@@ -50,6 +51,7 @@ async function createAccount(creator, data) {
     if (role === 'owner') {
       const currentOwner = await User.findById(flat.owner);
       if (currentOwner.role !== 'admin') throw new AppError(409, 'This flat already has an owner');
+      await checkNoOpenRequests(flat);
     }
   }
 

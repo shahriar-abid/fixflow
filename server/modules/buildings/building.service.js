@@ -1,6 +1,7 @@
 const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS: S } = require('../../shared/constants');
 const User = require('../auth/user.model');
+const RepairBill = require('../money/repairBill.model');
 const Tenancy = require('../money/tenancy.model');
 const Request = require('../requests/request.model');
 const Building = require('./building.model');
@@ -16,8 +17,8 @@ async function findBuilding(id) {
   return building;
 }
 
-async function listFlats(buildingId) {
-  await findBuilding(buildingId);
+async function listFlats(user, buildingId) {
+  await checkAccess(user, buildingId);
   return Flat.find({ building: buildingId }).sort('no').populate('owner', 'name role').populate('occupant', 'name');
 }
 
@@ -48,10 +49,9 @@ async function setManager(buildingId, managerId) {
   await User.updateMany({ role: 'manager', building: building._id }, { $unset: { building: 1 } });
   await Building.updateMany({ manager: manager._id }, { manager: null });
 
-  manager.building = building._id;
-  await manager.save();
-  building.manager = manager._id;
-  return building.save();
+  // written directly: save() would skip a value that looks unchanged
+  await User.updateOne({ _id: manager._id }, { building: building._id });
+  return Building.findByIdAndUpdate(building._id, { manager: manager._id }, { returnDocument: 'after' });
 }
 
 // Manager (own building) and admin (any building): flats and who is linked to them
@@ -110,6 +110,8 @@ async function setOccupant(user, buildingId, flatId, userId) {
   if (!userId) {
     await checkNoOpenRequests(flat);
     await endTenancy(flat);
+    // they get no more monthly bills here, so repair bills waiting for one are due now
+    await RepairBill.updateMany({ flat: flat._id, payer: flat.occupant, status: 'Added' }, { status: 'Unpaid' });
     flat.occupant = null;
     return flat.save();
   }
@@ -157,4 +159,5 @@ module.exports = {
   updateFlat,
   setOccupant,
   setOwner,
+  checkNoOpenRequests,
 };

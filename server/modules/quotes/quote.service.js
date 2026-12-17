@@ -172,6 +172,17 @@ async function takeOver(user, requestId) {
   return request;
 }
 
+// Saves the change only if nobody answered or changed the price since the quote was read
+async function changeQuote(quote, change) {
+  const updated = await Quote.findOneAndUpdate(
+    { _id: quote._id, status: quote.status, offers: { $size: quote.offers.length } },
+    change,
+    { returnDocument: 'after' }
+  );
+  if (!updated) throw new AppError(409, 'This quote just changed. Refresh the page.');
+  return updated;
+}
+
 async function acceptQuote(user, quoteId) {
   const { quote, request } = await loadForHandler(user, quoteId);
 
@@ -180,8 +191,7 @@ async function acceptQuote(user, quoteId) {
     throw new AppError(409, `Only a Pending quote can be accepted, this one is ${quote.status}`);
   }
 
-  quote.status = 'Accepted';
-  await quote.save();
+  await changeQuote(quote, { status: 'Accepted' });
 
   const amount = taka(currentAmount(quote));
   await changeStatus(request, REQUEST_STATUS.REPAIR_SCHEDULED, user._id, `Quote accepted at ${amount}`);
@@ -214,15 +224,13 @@ async function billVisitFee(request, quote) {
 }
 
 async function rejectQuote(user, quoteId, note) {
-  const { request } = await loadForHandler(user, quoteId);
+  const { quote, request } = await loadForHandler(user, quoteId);
 
-  // changes it only if it is still open, so two clicks cannot make two bills
-  const quote = await Quote.findOneAndUpdate(
-    { _id: quoteId, status: { $in: ['Pending', 'Countered'] } },
-    { status: 'Rejected', visitFeePaid: false },
-    { returnDocument: 'after' }
-  );
-  if (!quote) throw new AppError(409, 'This quote is already answered');
+  if (quote.status !== 'Pending' && quote.status !== 'Countered') {
+    throw new AppError(409, 'This quote is already answered');
+  }
+  // visitFeePaid false = the vendor is still waiting for the visit fee
+  await changeQuote(quote, { status: 'Rejected', visitFeePaid: false });
 
   // back to the manager, who asks another vendor: this vendor is off the job.
   // changeStatus saves these two with the new status.
@@ -247,9 +255,7 @@ async function counterQuote(user, quoteId, { amount, note }) {
     throw new AppError(409, `You can counter-offer only a Pending quote, this one is ${quote.status}`);
   }
 
-  quote.offers.push({ by: user._id, amount, note });
-  quote.status = 'Countered';
-  await quote.save();
+  await changeQuote(quote, { status: 'Countered', $push: { offers: { by: user._id, amount, note } } });
 
   await notifyMany([quote.vendor, quote.technician], `${request.code}: ${user.name} counter-offered ${taka(amount)}.`, request._id);
 
@@ -267,9 +273,7 @@ async function reviseQuote(user, quoteId, { amount, note }) {
     throw new AppError(409, `This quote is already ${quote.status}`);
   }
 
-  quote.offers.push({ by: user._id, amount, note });
-  quote.status = 'Pending';
-  await quote.save();
+  await changeQuote(quote, { status: 'Pending', $push: { offers: { by: user._id, amount, note } } });
 
   const request = await Request.findById(quote.request);
   const handlerId = await findHandlerId(request);
