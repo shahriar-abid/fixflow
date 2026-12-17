@@ -32,6 +32,9 @@ const RESCHEDULE_STATUSES = ['Pending', 'Accepted', 'Changed'];
 
 const ASSET_TYPES = ['AC', 'Lift', 'Generator', 'Pump', 'Fire safety', 'CCTV', 'Water heater', 'Appliance', 'Other'];
 const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired'];
+// the move-in check of a flat
+const MOVE_IN_CONDITIONS = ['Working', 'Not working', 'Missing'];
+const NEW_ITEM_STATUSES = ['Pending', 'Approved', 'Rejected'];
 const STOCK_ACTIONS = ['Receive', 'Consume', 'Adjust'];
 const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 
@@ -50,6 +53,8 @@ module.exports = {
   RESCHEDULE_STATUSES,
   ASSET_TYPES,
   ASSET_STATUSES,
+  MOVE_IN_CONDITIONS,
+  NEW_ITEM_STATUSES,
   STOCK_ACTIONS,
   QUOTE_STATUSES,
   REOPEN_DAYS,

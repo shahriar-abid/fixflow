@@ -79,4 +79,51 @@ async function createAccount(creator, data) {
   return User.findById(user._id);
 }
 
-module.exports = { createAccount, CAN_CREATE };
+// which accounts each role looks after on its People page
+const LOOKS_AFTER = {
+  admin: ['manager', 'resident', 'owner'],
+  manager: ['resident', 'owner'],
+};
+
+// The accounts this user looks after, with the flat they live in and the flats they own.
+// A manager gets the people of their own building, and people not linked to any flat.
+async function listPeople(user) {
+  const people = await User.find({ role: { $in: LOOKS_AFTER[user.role] } }).sort('name').populate('building', 'name');
+  const flats = await Flat.find().sort('no').populate('building', 'name');
+
+  const list = [];
+  for (const person of people) {
+    const data = person.toObject();
+    data.livesIn = flats.find((flat) => flat.occupant && flat.occupant.equals(person._id)) || null;
+    data.owns = flats.filter((flat) => flat.owner.equals(person._id));
+
+    const links = data.livesIn ? [data.livesIn, ...data.owns] : data.owns;
+    const inMyBuilding = links.some((flat) => flat.building._id.equals(user.building));
+    if (user.role === 'admin' || links.length === 0 || inMyBuilding) list.push(data);
+  }
+  return list;
+}
+
+// switch an account off (it can no longer log in) or on again
+async function setActive(user, id, isActive) {
+  const person = await User.findById(id);
+  if (!person) throw new AppError(404, 'Account not found');
+  if (!LOOKS_AFTER[user.role].includes(person.role)) {
+    throw new AppError(403, `Your role cannot change a ${person.role} account`);
+  }
+
+  if (!isActive) {
+    const flat = await Flat.findOne({ $or: [{ occupant: person._id }, { owner: person._id }] });
+    if (flat) throw new AppError(409, `${person.name} is still linked to flat ${flat.no}. Remove that link first.`);
+
+    if (person.role === 'manager') {
+      await Building.updateMany({ manager: person._id }, { manager: null });
+      person.building = undefined;
+    }
+  }
+
+  person.isActive = isActive;
+  return person.save();
+}
+
+module.exports = { createAccount, listPeople, setActive, CAN_CREATE };

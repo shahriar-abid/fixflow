@@ -32,6 +32,9 @@ export const RESCHEDULE_STATUSES = ['Pending', 'Accepted', 'Changed'];
 
 export const ASSET_TYPES = ['AC', 'Lift', 'Generator', 'Pump', 'Fire safety', 'CCTV', 'Water heater', 'Appliance', 'Other'];
 export const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired'];
+// the move-in check of a flat
+export const MOVE_IN_CONDITIONS = ['Working', 'Not working', 'Missing'];
+export const NEW_ITEM_STATUSES = ['Pending', 'Approved', 'Rejected'];
 export const STOCK_ACTIONS = ['Receive', 'Consume', 'Adjust'];
 export const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 

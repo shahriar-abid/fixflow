@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 
 const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
@@ -23,5 +23,10 @@ const createRules = [
 ];
 
 router.post('/', protect, allow('admin', 'manager', 'vendor'), createRules, validate, ctrl.create);
+router.get('/', protect, allow('admin', 'manager'), ctrl.list);
+router.patch('/:id/active', protect, allow('admin', 'manager'), [
+  param('id').isMongoId().withMessage('Invalid account id'),
+  body('isActive').isBoolean({ strict: true }).withMessage('Choose active or not active'),
+], validate, ctrl.setActive);
 
 module.exports = router;
