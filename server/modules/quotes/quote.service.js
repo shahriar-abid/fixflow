@@ -4,6 +4,7 @@ const { nextNumber } = require('../../shared/counter.model');
 const User = require('../auth/user.model');
 const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
+const RepairBill = require('../money/repairBill.model');
 const { notify, notifyMany } = require('../notifications/notification.service');
 const Request = require('../requests/request.model');
 const { changeStatus } = require('../requests/request.status');
@@ -189,27 +190,52 @@ async function acceptQuote(user, quoteId) {
   return populateQuote(Quote.findById(quote._id));
 }
 
+// The vendor did visit, so the payer of the job pays the visit fee of a rejected quote.
+// A common-area job is paid by the building, so nobody gets a bill.
+async function billVisitFee(request, quote) {
+  if (quote.visitFee === 0 || request.scope !== 'flat' || request.billTo === 'fund') return;
+
+  const flat = await Flat.findById(request.flat);
+  const payer = request.billTo === 'owner' ? flat.owner : flat.occupant;
+  if (!payer) return;
+
+  const number = await nextNumber('repairBill');
+  await RepairBill.create({
+    code: `RB-${String(number).padStart(4, '0')}`,
+    kind: 'visitFee',
+    request: request._id,
+    quote: quote._id,
+    building: request.building,
+    flat: flat._id,
+    payer,
+    amount: quote.visitFee,
+  });
+  await notify(payer, `${request.code}: the quote was rejected, but the visit costs ${taka(quote.visitFee)}. You can pay it under My money.`);
+}
+
 async function rejectQuote(user, quoteId, note) {
-  const { quote, request } = await loadForHandler(user, quoteId);
+  const { request } = await loadForHandler(user, quoteId);
 
-  if (quote.status !== 'Pending' && quote.status !== 'Countered') {
-    throw new AppError(409, `This quote is already ${quote.status}`);
-  }
-
-  quote.status = 'Rejected';
-  await quote.save();
+  // changes it only if it is still open, so two clicks cannot make two bills
+  const quote = await Quote.findOneAndUpdate(
+    { _id: quoteId, status: { $in: ['Pending', 'Countered'] } },
+    { status: 'Rejected', visitFeePaid: false },
+    { returnDocument: 'after' }
+  );
+  if (!quote) throw new AppError(409, 'This quote is already answered');
 
   // back to the manager, who asks another vendor: this vendor is off the job.
   // changeStatus saves these two with the new status.
   request.vendor = null;
   request.technician = null;
   await changeStatus(request, REQUEST_STATUS.APPROVED, user._id, note || `Quote ${quote.code} rejected`);
-  await notifyMany([quote.vendor, quote.technician], `${request.code}: your quote was rejected.`, request._id);
+  await notifyMany([quote.vendor, quote.technician], `${request.code}: your quote was rejected.${quote.visitFee > 0 ? ` You still get the visit fee of ${taka(quote.visitFee)}.` : ''}`, request._id);
 
   const building = await Building.findById(request.building);
   if (building.manager && !building.manager.equals(user._id)) {
     await notify(building.manager, `${request.code}: ${user.name} rejected the quote. Request another vendor.`, request._id);
   }
+  await billVisitFee(request, quote);
 
   return populateQuote(Quote.findById(quote._id));
 }

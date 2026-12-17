@@ -94,7 +94,7 @@ export default function CostList() {
                     <p className="font-semibold">
                       {payment.request.code}: {payment.request.title}
                     </p>
-                    <p className="text-xs text-ink-3">{formatDate(payment.at)}</p>
+                    <p className="text-xs text-ink-3">{formatDate(payment.at)}{payment.kind === 'visitFee' ? ' · visit fee' : ''}</p>
                   </div>
                   {/* money out of the fund is money in for the vendor */}
                   <p className="font-semibold text-success">+{taka(-payment.amount)}</p>

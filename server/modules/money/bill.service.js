@@ -54,9 +54,14 @@ async function createRepairBill(request) {
   return bill;
 }
 
-// a reopened repair is not finished, so nobody owes for it yet
+// a reopened repair is not finished, so nobody owes for it yet; visit fees stay
 function removeUnpaidRepairBill(requestId) {
-  return RepairBill.deleteMany({ request: requestId, status: { $in: ['Unpaid', 'Added'] } });
+  return RepairBill.deleteMany({ request: requestId, kind: { $ne: 'visitFee' }, status: { $in: ['Unpaid', 'Added'] } });
+}
+
+// the name of a bill in the fund's history
+function billName(bill) {
+  return `${bill.kind === 'visitFee' ? 'Visit fee' : 'Repair bill'} ${bill.code}`;
 }
 
 async function findOwnBill(Model, user, id) {
@@ -106,7 +111,7 @@ async function payRepairBill(user, id) {
     await takeFromWallet(user, bill.amount, session);
     await FundEntry.create([{
       building: bill.building, amount: bill.amount, kind: 'repairBill',
-      text: `Repair bill ${bill.code}`, request: bill.request, by: user._id,
+      text: billName(bill), request: bill.request, by: user._id,
     }], { session });
     return bill;
   });
@@ -138,7 +143,7 @@ async function payMonthlyBill(user, id) {
     }
     const repairs = await RepairBill.find({ _id: { $in: bill.repairBills } }).session(session);
     for (const repair of repairs) {
-      entries.push({ ...common, amount: repair.amount, kind: 'repairBill', text: `Repair bill ${repair.code}`, request: repair.request });
+      entries.push({ ...common, amount: repair.amount, kind: 'repairBill', text: billName(repair), request: repair.request });
     }
     await FundEntry.create(entries, { session, ordered: true });
     await RepairBill.updateMany({ _id: { $in: bill.repairBills } }, { status: 'Paid', paidAt: new Date() }, { session });

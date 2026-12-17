@@ -63,11 +63,11 @@ export default function BuildingBills() {
         </ul>
       </Card>
 
-      <Card title="Repair bills" subtitle="Made when the resident confirms a repair inside a flat.">
+      <Card title="Repair bills" subtitle="Made when a repair inside a flat is confirmed, or for the visit when its quote is rejected.">
         {data.repairBills.length === 0 && <p className="text-sm text-ink-3">No repair bill yet.</p>}
         <ul className="divide-y divide-line">
           {data.repairBills.map((bill) => (
-            <MoneyRow key={bill._id} title={bill.request.title} meta={`${bill.request.code} · Flat ${bill.flat.no} · ${bill.payer.name}`} amount={bill.amount} status={bill.status} />
+            <MoneyRow key={bill._id} title={bill.request.title} meta={`${bill.kind === 'visitFee' ? 'Visit fee · ' : ''}${bill.request.code} · Flat ${bill.flat.no} · ${bill.payer.name}`} amount={bill.amount} status={bill.status} />
           ))}
         </ul>
       </Card>

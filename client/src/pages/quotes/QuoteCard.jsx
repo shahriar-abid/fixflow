@@ -38,6 +38,11 @@ export default function QuoteCard({ quote, canDecide, canRevise, onChanged }) {
     }
   }
 
+  function handleReject(reason) {
+    const fee = quote.visitFee > 0 ? ` The visit fee of ${taka(quote.visitFee)} is still paid.` : '';
+    if (window.confirm(`Reject this quote?${fee}`)) run(() => rejectQuote(quote._id, reason));
+  }
+
   return (
     <div className="rounded-xl bg-surface p-6">
       <div className="flex items-start justify-between gap-3">
@@ -81,7 +86,7 @@ export default function QuoteCard({ quote, canDecide, canRevise, onChanged }) {
             <Button className="flex-1" loading={working} onClick={() => run(() => acceptQuote(quote._id))}>
               Accept
             </Button>
-            <Button variant="danger" className="flex-1" loading={working} onClick={() => run(() => rejectQuote(quote._id, note))}>
+            <Button variant="danger" className="flex-1" loading={working} onClick={() => handleReject(note)}>
               Reject
             </Button>
           </div>
@@ -95,7 +100,7 @@ export default function QuoteCard({ quote, canDecide, canRevise, onChanged }) {
       {canDecide && quote.status === 'Countered' && (
         <div className="mt-4 space-y-2 border-t border-line pt-5">
           <p className="text-sm text-ink-3">Waiting for the vendor to answer your counter-offer. You can still reject.</p>
-          <Button variant="danger" className="w-full" loading={working} onClick={() => run(() => rejectQuote(quote._id, ''))}>
+          <Button variant="danger" className="w-full" loading={working} onClick={() => handleReject('')}>
             Reject
           </Button>
         </div>

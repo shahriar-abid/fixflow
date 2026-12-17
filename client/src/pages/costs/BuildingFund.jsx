@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-import { addExpense, getFund, payVendor } from '../../api/costs';
+import { addExpense, getFund, payVendor, payVisitFee } from '../../api/costs';
 import { formatDate } from '../../lib/format';
 import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
@@ -34,6 +34,20 @@ const TABS = [
   { value: 'bills', label: 'Bills' },
   { value: 'withdrawals', label: 'Withdrawals' },
 ];
+
+// one vendor who is waiting for money
+function PayRow({ item, to, note, working, onPay }) {
+  return (
+    <li className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4">
+      <div className="min-w-0">
+        <Link to={to} className="font-mono text-xs text-primary hover:underline">{item.code}</Link>
+        <p className="truncate font-semibold">{item.title}</p>
+        <p className="text-xs text-ink-3">{item.vendor}{note ? ` · ${note}` : ''}</p>
+      </div>
+      <Button size="sm" className="shrink-0 whitespace-nowrap" loading={working} onClick={onPay}>Pay {taka(item.amount)}</Button>
+    </li>
+  );
+}
 
 // Member-4: the manager's building fund: balance, payments, spending and history
 export default function BuildingFund() {
@@ -81,11 +95,12 @@ export default function BuildingFund() {
     }
   }
 
-  async function handlePay(job) {
+  // send is the function that calls the API
+  async function handlePay(job, send) {
     if (!window.confirm(`Pay ${taka(job.amount)} to ${job.vendor} for ${job.code}?`)) return;
     setWorking(true);
     try {
-      const res = await payVendor(job._id);
+      const res = await send();
       toast.success(res.message);
     } catch (err) {
       toast.error(err.message);
@@ -117,21 +132,13 @@ export default function BuildingFund() {
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <section className="min-w-0">
               <h2 className="mb-3 text-xl font-semibold">Vendors to pay</h2>
-              {fund.unpaidJobs.length === 0 && <p className="text-sm text-ink-3">No completed job is waiting for payment.</p>}
+              {fund.unpaidJobs.length + fund.unpaidVisitFees.length === 0 && <p className="text-sm text-ink-3">No vendor is waiting for payment.</p>}
               <ul className="space-y-3">
                 {fund.unpaidJobs.map((job) => (
-                  <li key={job._id} className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4">
-                    <div className="min-w-0">
-                      <Link to={`/manager/costs/${job._id}`} className="font-mono text-xs text-primary hover:underline">
-                        {job.code}
-                      </Link>
-                      <p className="truncate font-semibold">{job.title}</p>
-                      <p className="text-xs text-ink-3">{job.vendor}</p>
-                    </div>
-                    <Button size="sm" className="shrink-0 whitespace-nowrap" loading={working} onClick={() => handlePay(job)}>
-                      Pay {taka(job.amount)}
-                    </Button>
-                  </li>
+                  <PayRow key={job._id} item={job} to={`/manager/costs/${job._id}`} working={working} onPay={() => handlePay(job, () => payVendor(job._id))} />
+                ))}
+                {fund.unpaidVisitFees.map((fee) => (
+                  <PayRow key={fee._id} item={fee} to={`/manager/quotes/${fee.request}`} note="visit fee, quote rejected" working={working} onPay={() => handlePay(fee, () => payVisitFee(fee._id))} />
                 ))}
               </ul>
             </section>

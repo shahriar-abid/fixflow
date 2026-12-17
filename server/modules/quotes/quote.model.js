@@ -20,6 +20,10 @@ const quoteSchema = new mongoose.Schema(
 
     status: { type: String, enum: QUOTE_STATUSES, default: 'Pending' },
 
+    // Set when the quote is rejected: false = the vendor still has to get the visit fee.
+    // Empty = nothing to pay.
+    visitFeePaid: { type: Boolean },
+
     // every price put on the table, oldest first. The last one is the current price.
     offers: [
       {

@@ -7,7 +7,7 @@ const { listMyFlats } = require('../buildings/myFlats.service');
 const Complaint = require('../community/complaint.model');
 const Meeting = require('../community/meeting.model');
 const { listNotices } = require('../community/notice.service');
-const { buildingOf, getMoney, listUnpaidJobs, listVendorPayments } = require('../costs/fund.service');
+const { buildingOf, getMoney, listUnpaidJobs, listUnpaidVisitFees, listVendorPayments } = require('../costs/fund.service');
 const { scheduled } = require('../inspections/inspection.service');
 const { getFinance } = require('../money/finance.service');
 const MonthlyBill = require('../money/monthlyBill.model');
@@ -116,7 +116,7 @@ async function getManagerHome(user) {
   const countRequests = (...statuses) => Request.countDocuments({ building, status: { $in: statuses } });
 
   const [
-    toReview, toSend, waitingForVendor, toCheck, quotesToAnswer, unpaidJobs, withdrawals, openComplaints, unpaidBills, fund, nextMeeting,
+    toReview, toSend, waitingForVendor, toCheck, quotesToAnswer, unpaidJobs, visitFees, withdrawals, openComplaints, unpaidBills, fund, nextMeeting,
   ] = await Promise.all([
     countRequests(S.SUBMITTED),
     countRequests(S.APPROVED),
@@ -124,6 +124,7 @@ async function getManagerHome(user) {
     countRequests(S.PENDING_VERIFICATION, S.REOPENED),
     findQuotesToAnswer(user, { building }),
     listUnpaidJobs(building),
+    listUnpaidVisitFees(building),
     Withdrawal.countDocuments({ building, status: 'Pending' }),
     Complaint.countDocuments({ building, status: 'Open' }),
     countUnpaid({ building }),
@@ -131,7 +132,7 @@ async function getManagerHome(user) {
     findNextMeeting(building),
   ]);
   return {
-    toReview, toSend, waitingForVendor, toCheck, quotesToAnswer, vendorsToPay: unpaidJobs.length, withdrawals,
+    toReview, toSend, waitingForVendor, toCheck, quotesToAnswer, vendorsToPay: unpaidJobs.length + visitFees.length, withdrawals,
     openComplaints, unpaidBills, fund, nextMeeting,
   };
 }

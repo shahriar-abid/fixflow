@@ -132,7 +132,7 @@ export default function MyMoney() {
               <MoneyRow
                 key={bill._id}
                 title={bill.request.title}
-                meta={`${bill.request.code} · Flat ${bill.flat.no} · ${formatDate(bill.createdAt)}`}
+                meta={`${bill.kind === 'visitFee' ? 'Visit fee, quote rejected · ' : ''}${bill.request.code} · Flat ${bill.flat.no} · ${formatDate(bill.createdAt)}`}
                 amount={bill.amount}
                 status={bill.status}
               >

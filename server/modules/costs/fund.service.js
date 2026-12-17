@@ -6,6 +6,7 @@ const Building = require('../buildings/building.model');
 const { notify } = require('../notifications/notification.service');
 const { taka } = require('../quotes/quote.service');
 const OwnerEntry = require('../money/ownerEntry.model');
+const Quote = require('../quotes/quote.model');
 const Request = require('../requests/request.model');
 const FundEntry = require('./fundEntry.model');
 const { findAcceptedQuote, findExtras, addUp, vendorAmount } = require('./cost.service');
@@ -81,10 +82,27 @@ async function listUnpaidJobs(buildingId) {
   return jobs;
 }
 
-// balance, history and the jobs waiting for payment
+// rejected quotes whose vendor is still waiting for the visit fee
+async function listUnpaidVisitFees(buildingId) {
+  const quotes = await Quote.find({ status: 'Rejected', visitFeePaid: false, visitFee: { $gt: 0 } })
+    .populate({ path: 'request', match: { building: buildingId }, select: 'code title' })
+    .populate('vendor', 'name');
+
+  // request is null when the quote belongs to another building
+  return quotes.filter((quote) => quote.request).map((quote) => ({
+    _id: quote._id,
+    request: quote.request._id,
+    code: quote.request.code,
+    title: quote.request.title,
+    vendor: quote.vendor.name,
+    amount: quote.visitFee,
+  }));
+}
+
+// balance, history and the payments that are waiting
 async function getFund(manager) {
   const buildingId = buildingOf(manager);
-  const [building, money, entries, unpaidJobs] = await Promise.all([
+  const [building, money, entries, unpaidJobs, unpaidVisitFees] = await Promise.all([
     Building.findById(buildingId).select('name'),
     getMoney(buildingId),
     FundEntry.find({ building: buildingId })
@@ -93,8 +111,9 @@ async function getFund(manager) {
       .populate('vendor', 'name')
       .populate('request', 'code'),
     listUnpaidJobs(buildingId),
+    listUnpaidVisitFees(buildingId),
   ]);
-  return { building, ...money, entries, unpaidJobs };
+  return { building, ...money, entries, unpaidJobs, unpaidVisitFees };
 }
 
 // any other building cost: guard salary, electricity, cleaning
@@ -149,11 +168,42 @@ function payVendor(manager, requestId) {
   });
 }
 
+// pay the vendor the visit fee of a rejected quote, once
+function payVisitFee(manager, quoteId) {
+  return oneAtATime(async () => {
+    const quote = await Quote.findById(quoteId).populate('request', 'code building');
+    if (!quote) throw new AppError(404, 'Quote not found');
+    if (!quote.request.building.equals(buildingOf(manager))) {
+      throw new AppError(403, 'This quote is not in your building');
+    }
+    if (quote.status !== 'Rejected' || quote.visitFeePaid !== false || quote.visitFee === 0) {
+      throw new AppError(409, 'There is no visit fee to pay for this quote');
+    }
+    await ensureEnough(quote.request.building, quote.visitFee);
+
+    const entry = await FundEntry.create({
+      building: quote.request.building,
+      amount: -quote.visitFee,
+      kind: 'visitFee',
+      text: `Visit fee for ${quote.request.code}`,
+      request: quote.request._id,
+      vendor: quote.vendor,
+      by: manager._id,
+    });
+    await Quote.updateOne({ _id: quote._id }, { visitFeePaid: true });
+
+    await notify(quote.vendor, `${quote.request.code}: you were paid the visit fee of ${taka(quote.visitFee)}.`, quote.request._id);
+    return entry;
+  });
+}
+
 // the vendor's payment history
 function listVendorPayments(vendor) {
-  return FundEntry.find({ vendor: vendor._id, kind: 'vendorPayment' })
+  return FundEntry.find({ vendor: vendor._id, kind: { $in: ['vendorPayment', 'visitFee'] } })
     .sort({ at: -1 })
     .populate('request', 'code title');
 }
 
-module.exports = { oneAtATime, buildingOf, getBalance, getMoney, listUnpaidJobs, getFund, addExpense, payVendor, listVendorPayments };
+module.exports = {
+  oneAtATime, buildingOf, getBalance, getMoney, listUnpaidJobs, listUnpaidVisitFees, getFund, addExpense, payVendor, payVisitFee, listVendorPayments,
+};
