@@ -28,5 +28,9 @@ router.patch('/:id/active', protect, allow('admin', 'manager'), [
   param('id').isMongoId().withMessage('Invalid account id'),
   body('isActive').isBoolean({ strict: true }).withMessage('Choose active or not active'),
 ], validate, ctrl.setActive);
+router.patch('/:id/committee', protect, allow('admin'), [
+  param('id').isMongoId().withMessage('Invalid account id'),
+  body('title').isString().withMessage('Enter a title').trim().isLength({ max: 40 }).withMessage('A title can be at most 40 characters'),
+], validate, ctrl.setCommittee);
 
 module.exports = router;

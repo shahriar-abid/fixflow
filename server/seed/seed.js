@@ -139,6 +139,7 @@ async function seed() {
   await require('./costs.seed')(data);
   await require('./analytics.seed')(data);
   await require('./money.seed')(data);
+  await require('./community.seed')(data);
 
   const userCount = Object.keys(data.users).length;
   const flatCount = Object.keys(data.flats).length;

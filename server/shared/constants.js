@@ -35,6 +35,7 @@ const ASSET_STATUSES = ['Working', 'Needs Repair', 'Under Maintenance', 'Retired
 // the move-in check of a flat
 const MOVE_IN_CONDITIONS = ['Working', 'Not working', 'Missing'];
 const NEW_ITEM_STATUSES = ['Pending', 'Approved', 'Rejected'];
+const COMPLAINT_STATUSES = ['Open', 'Manager replied', 'Added to next meeting', 'Resolved'];
 const STOCK_ACTIONS = ['Receive', 'Consume', 'Adjust'];
 const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 
@@ -55,6 +56,7 @@ module.exports = {
   ASSET_STATUSES,
   MOVE_IN_CONDITIONS,
   NEW_ITEM_STATUSES,
+  COMPLAINT_STATUSES,
   STOCK_ACTIONS,
   QUOTE_STATUSES,
   REOPEN_DAYS,

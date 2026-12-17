@@ -18,4 +18,10 @@ async function setActive(req, res) {
   res.json({ success: true, data: { _id: user._id, isActive: user.isActive }, message: user.isActive ? 'Account activated' : 'Account deactivated' });
 }
 
-module.exports = { create, list, setActive };
+// PATCH /api/users/:id/committee
+async function setCommittee(req, res) {
+  const user = await userService.setCommittee(req.params.id, req.body.title);
+  res.json({ success: true, data: { _id: user._id, committee: user.committee }, message: user.committee ? 'Added to the committee' : 'Removed from the committee' });
+}
+
+module.exports = { setCommittee, create, list, setActive };

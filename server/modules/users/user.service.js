@@ -141,4 +141,15 @@ async function setActive(user, id, isActive) {
   return person.save();
 }
 
-module.exports = { createAccount, listPeople, setActive, CAN_CREATE };
+// the committee badge: a title like "Secretary", or empty to take it away
+async function setCommittee(id, title) {
+  const person = await User.findById(id);
+  if (!person) throw new AppError(404, 'Account not found');
+  if (title && (person.role === 'admin' || !(await Flat.exists({ owner: person._id })))) {
+    throw new AppError(400, 'Only the owner of a flat can be on the committee');
+  }
+  person.committee = title || undefined;
+  return person.save();
+}
+
+module.exports = { setCommittee, createAccount, listPeople, setActive, CAN_CREATE };

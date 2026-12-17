@@ -33,6 +33,7 @@ app.use('/api/inspections', require('./modules/inspections/inspection.routes'));
 // Member-3
 app.use('/api/assets', require('./modules/assets/asset.routes'));
 app.use('/api/parts', require('./modules/parts/part.routes'));
+app.use('/api/community', require('./modules/community/community.routes'));
 app.use('/api/money', require('./modules/money/money.routes'));
 app.use('/api/move-in', require('./modules/moveIn/moveIn.routes'));
 
