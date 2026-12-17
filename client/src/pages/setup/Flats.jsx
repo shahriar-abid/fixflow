@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 
 import { useAuth } from '../../context/AuthContext';
 import { createFlat, getFlats, setOccupant, setOwner, updateFlat } from '../../api/buildings';
+import { getTenancies, setTenancy } from '../../api/money';
 import { getPeople } from '../../api/users';
 import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
@@ -14,6 +15,7 @@ import Modal from '../../components/Modal';
 import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import Tabs from '../../components/Tabs';
+import { taka } from '../quotes/quoteBits';
 import AccountModal from './AccountModal';
 import ChecksModal from './ChecksModal';
 import PeopleTable from './PeopleTable';
@@ -23,6 +25,8 @@ const TABS = [
   { value: 'people', label: 'Residents and owners' },
 ];
 
+const WINDOW_TITLES = { flat: 'Edit', occupant: 'Move into', owner: 'Owner of', rent: 'Rent of' };
+
 // manager: the flats of the building, who lives in them and who owns them
 export default function Flats() {
   const { user } = useAuth();
@@ -31,18 +35,20 @@ export default function Flats() {
   const [tab, setTab] = useState('flats');
   const [flats, setFlats] = useState([]);
   const [people, setPeople] = useState([]);
+  const [tenancies, setTenancies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // the open window: { type: 'flat' | 'occupant' | 'owner' | 'checks', flat } or { type: 'resident' | 'newOwner' }
+  // the open window: { type: 'flat' | 'occupant' | 'owner' | 'rent' | 'checks', flat } or { type: 'resident' | 'newOwner' }
   const [open, setOpen] = useState(null);
-  const [form, setForm] = useState({ no: '', floor: '', user: '' });
+  const [form, setForm] = useState({ no: '', floor: '', user: '', rent: '', since: '' });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
   async function load() {
     try {
-      const [flatsRes, peopleRes] = await Promise.all([getFlats(buildingId), getPeople()]);
+      const [flatsRes, peopleRes, tenanciesRes] = await Promise.all([getFlats(buildingId), getPeople(), getTenancies()]);
+      setTenancies(tenanciesRes.data);
       setFlats(flatsRes.data);
       setPeople(peopleRes.data);
     } catch (err) {
@@ -62,6 +68,9 @@ export default function Flats() {
   if (error) return <EmptyState title="Could not load the flats" text={error} />;
 
   const companyOwned = (flat) => flat.owner.role === 'admin';
+  // rent is only for an occupant who is not the owner
+  const isRented = (flat) => Boolean(flat.occupant) && flat.occupant._id !== flat.owner._id;
+  const tenancyOf = (flat) => tenancies.find((tenancy) => tenancy.flat === flat._id);
   const toOptions = (list) => list.map((flat) => ({ value: flat._id, label: `Flat ${flat.no}` }));
   const active = people.filter((person) => person.isActive);
   const withoutHome = active.filter((person) => person.role === 'resident' && !person.livesIn);
@@ -69,7 +78,14 @@ export default function Flats() {
   function openWindow(type, flat = null) {
     let floor = '';
     if (flat && flat.floor !== undefined) floor = flat.floor;
-    setForm({ no: flat ? flat.no : '', floor, user: type === 'owner' && !companyOwned(flat) ? flat.owner._id : '' });
+    const tenancy = flat ? tenancyOf(flat) : null;
+    setForm({
+      no: flat ? flat.no : '',
+      floor,
+      user: type === 'owner' && !companyOwned(flat) ? flat.owner._id : '',
+      rent: tenancy ? tenancy.rent : '',
+      since: tenancy ? tenancy.since.slice(0, 10) : '',
+    });
     setErrors({});
     setOpen({ type, flat });
   }
@@ -104,6 +120,7 @@ export default function Flats() {
     save(() => {
       const body = { no: form.no, floor: form.floor };
       if (type === 'occupant') return setOccupant(buildingId, flat._id, form.user);
+      if (type === 'rent') return setTenancy(flat._id, { rent: form.rent, since: form.since });
       if (type === 'owner') return setOwner(buildingId, flat._id, form.user || null);
       return flat ? updateFlat(buildingId, flat._id, body) : createFlat(buildingId, body);
     });
@@ -153,6 +170,7 @@ export default function Flats() {
                 </p>
                 <p className="text-sm text-ink-3">
                   {flat.occupant ? `${flat.occupant.name} lives here` : 'Vacant'} · Owner: {flat.owner.name}
+                  {isRented(flat) && (tenancyOf(flat) ? ` · Rent ${taka(tenancyOf(flat).rent)}` : <span className="text-danger"> · Rent not set</span>)}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -161,6 +179,7 @@ export default function Flats() {
                 ) : (
                   <Button size="sm" onClick={() => openWindow('occupant', flat)}>Move in</Button>
                 )}
+                {isRented(flat) && <Button variant="secondary" size="sm" onClick={() => openWindow('rent', flat)}>Rent</Button>}
                 <Button variant="secondary" size="sm" onClick={() => openWindow('owner', flat)}>Change owner</Button>
                 <Button variant="secondary" size="sm" onClick={() => setOpen({ type: 'checks', flat })}>Move-in check</Button>
                 <Button variant="ghost" size="sm" onClick={() => openWindow('flat', flat)}>Edit</Button>
@@ -170,11 +189,11 @@ export default function Flats() {
         </ul>
       )}
 
-      {open && ['flat', 'occupant', 'owner'].includes(open.type) && (
+      {open && ['flat', 'occupant', 'owner', 'rent'].includes(open.type) && (
         <Modal
           open
           onClose={() => setOpen(null)}
-          title={open.type === 'flat' ? (open.flat ? `Edit flat ${open.flat.no}` : 'Add flat') : `${open.type === 'owner' ? 'Owner of' : 'Move into'} flat ${open.flat.no}`}
+          title={open.flat ? `${WINDOW_TITLES[open.type]} flat ${open.flat.no}` : 'Add flat'}
           description={open.type === 'occupant' ? 'Only residents who do not live in a flat are listed. For a new person, use Add resident.' : ''}
         >
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -186,6 +205,12 @@ export default function Flats() {
             )}
             {open.type === 'occupant' && (
               <Select label="Resident" name="user" placeholder="Select a resident" value={form.user} onChange={handleChange} error={errors.user} options={withoutHome.map((person) => ({ value: person._id, label: person.name }))} />
+            )}
+            {open.type === 'rent' && (
+              <>
+                <Input label="Rent a month (taka) *" name="rent" type="number" min="1" value={form.rent} onChange={handleChange} error={errors.rent} />
+                <Input label="Tenant since *" name="since" type="date" value={form.since} onChange={handleChange} error={errors.since} />
+              </>
             )}
             {open.type === 'owner' && (
               <Select label="Owner" name="user" placeholder="The company" value={form.user} onChange={handleChange} error={errors.user} options={active.map((person) => ({ value: person._id, label: `${person.name} (${person.role})` }))} />

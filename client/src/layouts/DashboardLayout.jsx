@@ -18,6 +18,7 @@ export const NAV_LINKS = {
     { to: '/resident/requests/new', label: 'New Request' },
     { to: '/resident/issues', label: 'Building issues' },
     { to: '/resident/move-in', label: 'Move-in check' },
+    { to: '/resident/money', label: 'My money' },
     { to: '/maintenance-posts', label: 'Posts' },
     // Member-4
     { to: '/resident/quotes', label: 'Quotes' },
@@ -28,6 +29,8 @@ export const NAV_LINKS = {
     { to: '/admin', label: 'Home' },
     { to: '/admin/buildings', label: 'Buildings' },
     { to: '/admin/people', label: 'People' },
+    { to: '/admin/finance', label: 'Finance' },
+    { to: '/admin/money', label: 'My money' },
     { to: '/profile', label: 'Profile' },
   ],
 manager: [
@@ -51,6 +54,7 @@ manager: [
   owner: [
     { to: '/owner', label: 'Home' },
     { to: '/owner/flats', label: 'My flats' },
+    { to: '/owner/money', label: 'My money' },
     { to: '/maintenance-posts', label: 'Posts' },
     // Member-4
     { to: '/owner/costs', label: 'Costs' },
@@ -228,6 +232,8 @@ export const NAV_ICONS = {
   People: Users,
   Flats: DoorOpen,
   'My flats': DoorOpen,
+  'My money': Wallet,
+  Finance: ChartColumn,
   Assets: Package,
   Weather: CloudSun,
   Posts: MessageSquare,

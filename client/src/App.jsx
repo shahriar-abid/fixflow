@@ -46,6 +46,8 @@ import WorkProgress from './pages/dispatch/WorkProgress';
 // Setup: buildings, flats, people, move-in check
 import AdminPeople from './pages/setup/AdminPeople';
 import Buildings from './pages/setup/Buildings';
+import Finance from './pages/money/Finance';
+import MyMoney from './pages/money/MyMoney';
 import Flats from './pages/setup/Flats';
 import MoveInCheck from './pages/setup/MoveInCheck';
 import MyFlats from './pages/setup/MyFlats';
@@ -106,6 +108,7 @@ export default function App() {
         <Route path="requests/:id/edit" element={<EditRequest />} />
         <Route path="issues" element={<BuildingIssues />} />
         <Route path="move-in" element={<MoveInCheck />} />
+        <Route path="money" element={<MyMoney />} />
 
         {/* Member-4 */}
         <Route path="quotes" element={<QuoteList />} />
@@ -145,6 +148,7 @@ export default function App() {
       <Route path="/owner" element={roleLayout('owner')}>
         <Route index element={<RoleHome />} />
         <Route path="flats" element={<MyFlats />} />
+        <Route path="money" element={<MyMoney />} />
         {/* Member-4 */}
         <Route path="costs" element={<CostList />} />
         <Route path="costs/:requestId" element={<JobCost />} />
@@ -186,6 +190,8 @@ export default function App() {
         <Route index element={<RoleHome />} />
         <Route path="buildings" element={<Buildings />} />
         <Route path="people" element={<AdminPeople />} />
+        <Route path="finance" element={<Finance />} />
+        <Route path="money" element={<MyMoney />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

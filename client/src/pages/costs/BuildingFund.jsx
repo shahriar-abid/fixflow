@@ -9,6 +9,11 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
+import Tabs from '../../components/Tabs';
+import BuildingBills from '../money/BuildingBills';
+import BuildingWithdrawals from '../money/BuildingWithdrawals';
+import { Figure } from '../money/moneyBits';
 import { taka } from '../quotes/quoteBits';
 
 const EMPTY_FORM = { name: '', details: '', amount: '' };
@@ -19,10 +24,20 @@ const KIND_LABELS = {
   visitFee: 'Visit fee',
   expense: 'Building spending',
   repairBill: 'Repair bill',
+  serviceCharge: 'Service charge',
+  rent: 'Rent',
+  withdrawal: 'Owner withdrawal',
 };
+
+const TABS = [
+  { value: 'fund', label: 'Fund' },
+  { value: 'bills', label: 'Bills' },
+  { value: 'withdrawals', label: 'Withdrawals' },
+];
 
 // Member-4: the manager's building fund: balance, payments, spending and history
 export default function BuildingFund() {
+  const [tab, setTab] = useState('fund');
   const [fund, setFund] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -38,9 +53,10 @@ export default function BuildingFund() {
       .finally(() => setLoading(false));
   }
 
+  // bills and withdrawals change the fund, so it loads again when its tab opens
   useEffect(() => {
-    load();
-  }, []);
+    if (tab === 'fund') load();
+  }, [tab]);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -82,68 +98,76 @@ export default function BuildingFund() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Building fund</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">{fund.building.name} · demo money</p>
+      <PageHeader title="Building fund" subtitle={`${fund.building.name} · demo money`} />
+      <Tabs tabs={TABS} value={tab} onChange={setTab} />
 
-      <div className="rounded-xl border border-line bg-surface p-5">
-        <p className="text-sm text-ink-3">Money you can spend</p>
-        <p className="text-3xl font-bold">{taka(fund.balance)}</p>
-      </div>
+      {tab === 'bills' && <BuildingBills />}
+      {tab === 'withdrawals' && <BuildingWithdrawals />}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Vendors to pay</h2>
-          {fund.unpaidJobs.length === 0 && <p className="text-sm text-ink-3">No completed job is waiting for payment.</p>}
-          <ul className="space-y-3">
-            {fund.unpaidJobs.map((job) => (
-              <li key={job._id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
-                <div className="min-w-0">
-                  <Link to={`/manager/costs/${job._id}`} className="font-mono text-xs text-primary hover:underline">
-                    {job.code}
-                  </Link>
-                  <p className="truncate font-semibold">{job.title}</p>
-                  <p className="text-xs text-ink-3">{job.vendor}</p>
-                </div>
-                <Button size="sm" loading={working} onClick={() => handlePay(job)}>
-                  Pay {taka(job.amount)}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {tab === 'fund' && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Figure label="Money you can spend" value={taka(fund.balance)} />
+            <Figure label="Held for owners" value={taka(fund.owed)} hint="Rent that belongs to them" />
+            <Figure label="Total in the fund" value={taka(fund.total)} />
+          </div>
 
-        <form onSubmit={handleExpense} noValidate className="space-y-4 rounded-xl border border-line bg-surface p-5">
-          <h2 className="font-semibold">Record other spending</h2>
-          <Input label="Name *" name="name" maxLength={150} placeholder="e.g. Cleaning" value={form.name} onChange={handleChange} error={errors.name} />
-          <Input label="Details" name="details" maxLength={300} value={form.details} onChange={handleChange} error={errors.details} />
-          <Input label="Amount (taka) *" name="amount" type="number" min="1" value={form.amount} onChange={handleChange} error={errors.amount} />
-          <Button type="submit" loading={working}>
-            Record spending
-          </Button>
-        </form>
-      </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <section>
+              <h2 className="mb-3 text-lg font-semibold">Vendors to pay</h2>
+              {fund.unpaidJobs.length === 0 && <p className="text-sm text-ink-3">No completed job is waiting for payment.</p>}
+              <ul className="space-y-3">
+                {fund.unpaidJobs.map((job) => (
+                  <li key={job._id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+                    <div className="min-w-0">
+                      <Link to={`/manager/costs/${job._id}`} className="font-mono text-xs text-primary hover:underline">
+                        {job.code}
+                      </Link>
+                      <p className="truncate font-semibold">{job.title}</p>
+                      <p className="text-xs text-ink-3">{job.vendor}</p>
+                    </div>
+                    <Button size="sm" loading={working} onClick={() => handlePay(job)}>
+                      Pay {taka(job.amount)}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-lg font-semibold">History</h2>
-        <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-          {fund.entries.map((entry) => (
-            <li key={entry._id} className="flex items-start justify-between gap-3 p-4 text-sm">
-              <div className="min-w-0">
-                <p className="font-semibold">{entry.text}</p>
-                <p className="text-xs text-ink-3">
-                  {formatDate(entry.at)} · {KIND_LABELS[entry.kind]} · by {entry.by.name}
-                  {entry.vendor ? ` · paid to ${entry.vendor.name}` : ''}
-                </p>
-                {entry.details && <p className="text-xs text-ink-2">{entry.details}</p>}
-              </div>
-              <p className={`shrink-0 font-semibold ${entry.amount > 0 ? 'text-success' : 'text-danger'}`}>
-                {entry.amount > 0 ? '+' : '−'}
-                {taka(Math.abs(entry.amount))}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
+            <form onSubmit={handleExpense} noValidate className="space-y-4 rounded-xl border border-line bg-surface p-5">
+              <h2 className="font-semibold">Record other spending</h2>
+              <Input label="Name *" name="name" maxLength={150} placeholder="e.g. Cleaning" value={form.name} onChange={handleChange} error={errors.name} />
+              <Input label="Details" name="details" maxLength={300} value={form.details} onChange={handleChange} error={errors.details} />
+              <Input label="Amount (taka) *" name="amount" type="number" min="1" value={form.amount} onChange={handleChange} error={errors.amount} />
+              <Button type="submit" loading={working}>
+                Record spending
+              </Button>
+            </form>
+          </div>
+
+          <section className="mt-8">
+            <h2 className="mb-3 text-lg font-semibold">History</h2>
+            <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+              {fund.entries.map((entry) => (
+                <li key={entry._id} className="flex items-start justify-between gap-3 p-4 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-semibold">{entry.text}</p>
+                    <p className="text-xs text-ink-3">
+                      {formatDate(entry.at)} · {KIND_LABELS[entry.kind]} · by {entry.by.name}
+                      {entry.vendor ? ` · paid to ${entry.vendor.name}` : ''}
+                    </p>
+                    {entry.details && <p className="text-xs text-ink-2">{entry.details}</p>}
+                  </div>
+                  <p className={`shrink-0 font-semibold ${entry.amount > 0 ? 'text-success' : 'text-danger'}`}>
+                    {entry.amount > 0 ? '+' : '−'}
+                    {taka(Math.abs(entry.amount))}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
     </div>
   );
 }
