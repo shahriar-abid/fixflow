@@ -8,6 +8,7 @@ import Select from '../components/Select';
 import Textarea from '../components/Textarea';
 import Loader from '../components/Loader';
 import EmptyState from '../components/EmptyState';
+import Notices from './community/Notices';
 
 const path = '/maintenance-posts';
 const card = 'min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-5';
@@ -15,7 +16,7 @@ const date = value => new Date(value).toLocaleString('en-GB', {
   timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
 const money = amount => '৳' + amount.toLocaleString('en-IN');
-const tabs = ['Posts', 'Open polls', 'Past polls'];
+const tabs = ['Posts', 'Notices', 'Open polls', 'Past polls'];
 const tabOf = post => !post.poll ? 'Posts' : post.poll.closed ? 'Past polls' : 'Open polls';
 
 function Composer({ poll, save, close, busy }) {
@@ -281,10 +282,11 @@ export default function MaintenancePost() {
       <div className="flex rounded-xl border bg-surface p-1">
         {tabs.map(label => <button key={label} aria-pressed={tab === label} onClick={() => setTab(label)}
           className="flex-1 rounded-lg px-1 py-2 text-xs font-semibold text-ink-2 aria-pressed:bg-primary-soft aria-pressed:text-primary sm:text-sm">
-          {label} ({items.filter(item => tabOf(item) === label).length})
+          {label}{label !== 'Notices' && ` (${items.filter(item => tabOf(item) === label).length})`}
         </button>)}
       </div>
-      {!visible.length && <EmptyState title={'No ' + tab.toLowerCase() + ' yet'}
+      {tab === 'Notices' && <Notices building={data.building} manager={manager} />}
+      {tab !== 'Notices' && !visible.length && <EmptyState title={'No ' + tab.toLowerCase() + ' yet'}
         text={tab === 'Posts' ? 'Share an improvement idea or discuss a maintenance issue.' :
           tab === 'Open polls' ? 'Active building decisions will appear here.' : 'Closed polls, results and implementation updates will appear here.'} />}
       {visible.map(post => {

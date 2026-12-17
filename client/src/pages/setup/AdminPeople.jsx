@@ -60,7 +60,7 @@ export default function AdminPeople() {
         }
       />
       <Tabs tabs={TABS} value={role} onChange={setRole} />
-      {shown.length === 0 ? <EmptyState title="Nobody here yet" /> : <PeopleTable people={shown} onChanged={load} />}
+      {shown.length === 0 ? <EmptyState title="Nobody here yet" /> : <PeopleTable people={shown} onChanged={load} canSetCommittee />}
 
       {adding && (
         <AccountModal

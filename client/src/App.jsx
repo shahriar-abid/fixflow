@@ -46,6 +46,8 @@ import WorkProgress from './pages/dispatch/WorkProgress';
 // Setup: buildings, flats, people, move-in check
 import AdminPeople from './pages/setup/AdminPeople';
 import Buildings from './pages/setup/Buildings';
+import Community from './pages/community/Community';
+import ComplaintDetail from './pages/community/ComplaintDetail';
 import Finance from './pages/money/Finance';
 import MyMoney from './pages/money/MyMoney';
 import Flats from './pages/setup/Flats';
@@ -90,6 +92,8 @@ export default function App() {
       </Route>
 
       <Route element={<ProtectedRoute roles={['resident', 'owner', 'manager']}><DashboardLayout /></ProtectedRoute>}>
+        <Route path="/community" element={<Community />} />
+        <Route path="/community/complaints/:id" element={<ComplaintDetail />} />
         <Route path="/maintenance-posts" element={<Suspense fallback={<Loader />}><MaintenancePost /></Suspense>} />
       </Route>
 
