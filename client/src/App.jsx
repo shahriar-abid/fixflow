@@ -43,6 +43,12 @@ import ReviewRequest from './pages/dispatch/ReviewRequest';
 import VendorJobs from './pages/dispatch/VendorJobs';
 import DailyTask from './pages/dispatch/DailyTask';
 import WorkProgress from './pages/dispatch/WorkProgress';
+// Setup: buildings, flats, people, move-in check
+import AdminPeople from './pages/setup/AdminPeople';
+import Buildings from './pages/setup/Buildings';
+import Flats from './pages/setup/Flats';
+import MoveInCheck from './pages/setup/MoveInCheck';
+import MyFlats from './pages/setup/MyFlats';
 
 const MaintenancePost = lazy(() => import('./pages/MaintenancePost'));
 const MaintenanceHistory = lazy(() => import('./pages/assets/MaintenanceHistory'));
@@ -99,6 +105,7 @@ export default function App() {
         <Route path="requests/:id" element={<RequestDetail />} />
         <Route path="requests/:id/edit" element={<EditRequest />} />
         <Route path="issues" element={<BuildingIssues />} />
+        <Route path="move-in" element={<MoveInCheck />} />
 
         {/* Member-4 */}
         <Route path="quotes" element={<QuoteList />} />
@@ -122,6 +129,7 @@ export default function App() {
         <Route path="assets/:id" element={<AssetDetail />} />
         <Route path="assets/:id/edit" element={<AssetForm />} />
         <Route path="parts" element={<PartList />} />
+        <Route path="flats" element={<Flats />} />
 
         {/* Member-4 */}
         <Route path="vendors" element={<VendorDirectory />} />
@@ -136,6 +144,7 @@ export default function App() {
       {/* Owner pages */}
       <Route path="/owner" element={roleLayout('owner')}>
         <Route index element={<RoleHome />} />
+        <Route path="flats" element={<MyFlats />} />
         {/* Member-4 */}
         <Route path="costs" element={<CostList />} />
         <Route path="costs/:requestId" element={<JobCost />} />
@@ -175,6 +184,8 @@ export default function App() {
       {/* Admin pages */}
       <Route path="/admin" element={roleLayout('admin')}>
         <Route index element={<RoleHome />} />
+        <Route path="buildings" element={<Buildings />} />
+        <Route path="people" element={<AdminPeople />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  Briefcase, Building2, CalendarDays, ChartColumn, ClipboardList, CloudSun, Cog, FileText, Hammer, House,
+  Briefcase, Building2, CalendarDays, ChartColumn, ClipboardCheck, ClipboardList, CloudSun, Cog, DoorOpen, FileText, Hammer, House,
   LogOut, Menu, MessageSquare, Package, Receipt, SquarePlus, Truck, User, Users, Wallet, Wrench, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -17,6 +17,7 @@ export const NAV_LINKS = {
     { to: '/resident/requests', label: 'My Requests' },
     { to: '/resident/requests/new', label: 'New Request' },
     { to: '/resident/issues', label: 'Building issues' },
+    { to: '/resident/move-in', label: 'Move-in check' },
     { to: '/maintenance-posts', label: 'Posts' },
     // Member-4
     { to: '/resident/quotes', label: 'Quotes' },
@@ -25,6 +26,8 @@ export const NAV_LINKS = {
   ],
   admin: [
     { to: '/admin', label: 'Home' },
+    { to: '/admin/buildings', label: 'Buildings' },
+    { to: '/admin/people', label: 'People' },
     { to: '/profile', label: 'Profile' },
   ],
 manager: [
@@ -32,6 +35,7 @@ manager: [
     // Member-2
     { to: '/manager/requests', label: 'Requests' },
     // Member-3
+    { to: '/manager/flats', label: 'Flats' },
     { to: '/manager/assets', label: 'Assets' },
     { to: '/manager/weather', label: 'Weather' },
     { to: '/maintenance-posts', label: 'Posts' },
@@ -46,6 +50,7 @@ manager: [
   ],
   owner: [
     { to: '/owner', label: 'Home' },
+    { to: '/owner/flats', label: 'My flats' },
     { to: '/maintenance-posts', label: 'Posts' },
     // Member-4
     { to: '/owner/costs', label: 'Costs' },
@@ -218,6 +223,11 @@ export const NAV_ICONS = {
   'New Request': SquarePlus,
   'Building issues': Building2,
   Requests: ClipboardList,
+  'Move-in check': ClipboardCheck,
+  Buildings: Building2,
+  People: Users,
+  Flats: DoorOpen,
+  'My flats': DoorOpen,
   Assets: Package,
   Weather: CloudSun,
   Posts: MessageSquare,
