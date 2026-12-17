@@ -7,8 +7,11 @@ import { deleteAsset, getAsset, retireAsset } from '../../api/assets';
 import { formatDate } from '../../lib/format';
 import AssetQR from './AssetQR';
 import Button from '../../components/Button';
+import Card from '../../components/Card';
+import Detail from '../../components/Detail';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import { AssetStatusBadge, ServiceDue, WarrantyLabel, dateOrDash, placeLabel } from './assetBits';
 
@@ -64,21 +67,37 @@ export default function AssetDetail() {
 
   return (
     <div>
-      <Link to="/manager/assets" className="text-sm font-semibold text-primary hover:underline">
-        ← Back to Assets
-      </Link>
+      <PageHeader
+        back={{ to: '/manager/assets', label: 'Assets' }}
+        code={asset.code}
+        title={asset.name}
+        badge={<AssetStatusBadge status={asset.status} />}
+        action={
+          <>
+            <Link to={`/assets/${id}/history`} className="inline-flex h-11 items-center rounded-full bg-muted px-5 font-semibold hover:bg-line">
+              View history
+            </Link>
+            <AssetQR id={id} label={asset.code + ' - ' + asset.name} />
+            <Button variant="secondary" onClick={() => navigate(`/manager/assets/${id}/edit`)}>
+              <Pencil className="size-4" /> Edit
+            </Button>
+            {asset.status !== 'Retired' && (
+              <Button variant="secondary" loading={working} onClick={handleRetire}>
+                Retire
+              </Button>
+            )}
+            {!hasHistory && (
+              <Button variant="danger" loading={working} onClick={handleDelete}>
+                Delete
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_300px]">
-        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-mono text-xs text-ink-3">{asset.code}</p>
-              <h1 className="mt-1 text-xl font-bold sm:text-2xl">{asset.name}</h1>
-            </div>
-            <AssetStatusBadge status={asset.status} />
-          </div>
-
-          <dl className="mt-6 grid gap-5 text-sm sm:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+        <Card title="Details">
+          <dl className="grid gap-6 sm:grid-cols-2">
             <Detail label="Type">{asset.type}</Detail>
             <Detail label="Where">
               {placeLabel(asset)}
@@ -97,12 +116,14 @@ export default function AssetDetail() {
               <ServiceDue date={asset.nextServiceDue} />
             </Detail>
           </dl>
+          {hasHistory && <p className="mt-6 text-sm text-ink-3">It has repair history, so it can be retired but not deleted.</p>}
+        </Card>
 
-          <h2 className="mt-8 text-sm font-semibold">Repair history ({asset.repairs.length})</h2>
-          {!hasHistory && <p className="mt-2 text-sm text-ink-3">No request has been linked to this asset yet.</p>}
-          <ul className="mt-2 divide-y divide-line">
+        <Card className="min-w-0" title={`Repair history (${asset.repairs.length})`}>
+          {!hasHistory && <p className="text-sm text-ink-3">No request has been linked to this asset yet.</p>}
+          <ul className="divide-y divide-line">
             {asset.repairs.map((repair) => (
-              <li key={repair._id} className="flex items-center justify-between gap-3 py-3 text-sm">
+              <li key={repair._id} className="flex items-center justify-between gap-3 py-3 text-sm first:pt-0">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{repair.title}</p>
                   <p className="text-xs text-ink-3">
@@ -113,39 +134,8 @@ export default function AssetDetail() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <aside className="space-y-2 rounded-xl border border-line bg-surface p-5 lg:self-start">
-          <h2 className="mb-2 font-semibold">Actions</h2>
-          <div className="flex flex-wrap items-center gap-3">
-            <AssetQR id={id} label={asset.code + ' - ' + asset.name} />
-            <Link to={`/assets/${id}/history`} className="text-sm font-semibold text-primary hover:underline">View history</Link>
-          </div>
-          <Button variant="secondary" className="w-full" onClick={() => navigate(`/manager/assets/${id}/edit`)}>
-            <Pencil className="size-4" /> Edit asset
-          </Button>
-          {asset.status !== 'Retired' && (
-            <Button variant="secondary" className="w-full" loading={working} onClick={handleRetire}>
-              Retire asset
-            </Button>
-          )}
-          {!hasHistory && (
-            <Button variant="danger" className="w-full" loading={working} onClick={handleDelete}>
-              Delete asset
-            </Button>
-          )}
-          {hasHistory && <p className="pt-2 text-xs text-ink-3">It has repair history, so it can be retired but not deleted.</p>}
-        </aside>
+        </Card>
       </div>
-    </div>
-  );
-}
-
-function Detail({ label, children }) {
-  return (
-    <div>
-      <dt className="text-xs text-ink-3">{label}</dt>
-      <dd className="mt-1 font-medium">{children}</dd>
     </div>
   );
 }

@@ -74,7 +74,7 @@ export default function ReviewPanel({ request, onDone }) {
 
   return (
     <div className="space-y-4">
-      <h2 className="font-semibold">Approve</h2>
+      <h2 className="text-xl font-semibold">Approve</h2>
       <Select
         label="Priority"
         name="priority"
@@ -102,7 +102,7 @@ export default function ReviewPanel({ request, onDone }) {
         Approve request
       </Button>
 
-      <h2 className="border-t border-line pt-4 font-semibold">Or reject</h2>
+      <h2 className="border-t border-line pt-6 text-xl font-semibold">Or reject</h2>
       <Textarea
         label="Reason the resident will see"
         name="reason"

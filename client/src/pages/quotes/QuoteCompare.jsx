@@ -8,6 +8,7 @@ import { HOME_PATH } from '../../constants';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import QuoteCard from './QuoteCard';
 
@@ -51,23 +52,16 @@ export default function QuoteCompare() {
 
   return (
     <div>
-      <Link to={`${HOME_PATH[user.role]}/quotes`} className="text-sm font-semibold text-primary hover:underline">
-        ← Back to Quotes
-      </Link>
-
-      <div className="mb-6 mt-3 flex items-start justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs text-ink-3">{request.code}</p>
-          <h1 className="text-xl font-bold sm:text-2xl">{request.title}</h1>
-          <p className="mt-1 text-sm text-ink-3">
-            {request.building.name} · {place} · reported by {request.reportedBy.name}
-          </p>
-        </div>
-        <StatusBadge status={request.status} />
-      </div>
+      <PageHeader
+        back={{ to: `${HOME_PATH[user.role]}/quotes`, label: 'Quotes' }}
+        code={request.code}
+        title={request.title}
+        badge={<StatusBadge status={request.status} />}
+        subtitle={`${request.building.name} · ${place} · reported by ${request.reportedBy.name}`}
+      />
 
       {!canDecide && !isVendorSide && (
-        <div className="mb-4 flex flex-col gap-3 rounded-lg bg-primary-soft p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-4 flex flex-col gap-3 rounded-xl bg-surface p-5 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
             {request.handler === 'payer' ? 'The resident is handling this quote.' : 'The manager is handling this quote.'} You can read it here.
           </p>

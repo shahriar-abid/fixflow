@@ -40,15 +40,15 @@ export default function Login() {
   }
 
   return (
-    <AuthCard title="Log in" subtitle="Enter your email and password to continue.">
+    <AuthCard title="Log in to FixFlow" subtitle="Enter your email and password to continue.">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <Input label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={handleChange} error={errors.email} />
         <Input label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" value={form.password} onChange={handleChange} error={errors.password} />
-        <Button type="submit" loading={submitting} className="w-full">
+        <Button type="submit" loading={submitting} className="mt-2 w-full">
           Log in
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-ink-3">
+      <p className="mt-6 text-sm text-ink-3">
         No account? Ask your building manager to create one.
       </p>
     </AuthCard>

@@ -11,6 +11,7 @@ import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import StatusBadge from '../../components/StatusBadge';
 import Textarea from '../../components/Textarea';
@@ -121,52 +122,59 @@ export default function VendorJobs() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Jobs</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">Assign technicians and manage inspection and repair visits.</p>
+      <PageHeader title="Jobs" subtitle="Assign technicians and manage inspection and repair visits." />
 
       {jobs.length === 0 && <EmptyState title="No jobs right now" text="New jobs appear here when a manager sends one." />}
 
-      <ul className="space-y-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {jobs.map((item) => (
-          <li key={item._id} className="rounded-xl border border-line bg-surface p-4">
+          <div key={item._id} className="flex flex-col rounded-xl bg-surface p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-xs text-ink-3">{item.code}</p>
-                <p className="font-semibold">{item.title}</p>
-                <p className="text-xs text-ink-3">
-                  {item.building.name} · {item.scope === 'common' ? `Common area: ${item.area}` : `Flat ${item.flat.no}`} · {item.category} · {item.priority}
-                </p>
+                <p className="text-lg font-semibold">{item.title}</p>
               </div>
               <StatusBadge status={item.status} />
             </div>
+            <p className="mt-1 text-sm text-ink-3">
+              {item.building.name} · {item.scope === 'common' ? `Common area: ${item.area}` : `Flat ${item.flat.no}`} · {item.category} · {item.priority}
+            </p>
 
-            <p className="mt-2 text-sm text-ink-2">{item.description}</p>
-            {item.preferredTech && (
-              <p className="mt-2 text-sm">
-                <span className="text-ink-3">Resident prefers: </span>
-                {item.preferredTech}
-              </p>
-            )}
-            {item.dispatchNote && (
-              <p className="text-sm">
-                <span className="text-ink-3">Manager's note: </span>
-                {item.dispatchNote}
-              </p>
-            )}
-
-            <Link to={`/vendor/requests/${item._id}`} className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">Timeline and comments</Link>
-            {item.status === REQUEST_STATUS.VENDOR_REQUESTED && (
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <Button onClick={() => openForm(item)}>Assign technician</Button>
-                <Button variant="secondary" onClick={() => openDecline(item)}>
-                  Decline job
-                </Button>
+            <p className="mt-4 text-ink-2">{item.description}</p>
+            {(item.preferredTech || item.dispatchNote) && (
+              <div className="mt-4 space-y-1 rounded-xl bg-page p-4 text-sm">
+                {item.preferredTech && (
+                  <p>
+                    <span className="text-ink-3">Resident prefers: </span>
+                    {item.preferredTech}
+                  </p>
+                )}
+                {item.dispatchNote && (
+                  <p>
+                    <span className="text-ink-3">Manager's note: </span>
+                    {item.dispatchNote}
+                  </p>
+                )}
               </div>
             )}
             <VisitPanel request={item} onSchedule={openForm} />
-          </li>
+
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
+              {item.status === REQUEST_STATUS.VENDOR_REQUESTED && (
+                <>
+                  <Button onClick={() => openForm(item)}>Assign technician</Button>
+                  <Button variant="secondary" onClick={() => openDecline(item)}>
+                    Decline job
+                  </Button>
+                </>
+              )}
+              <Link to={`/vendor/requests/${item._id}`} className="ml-auto text-sm font-semibold text-ink-3 hover:text-ink">
+                Timeline and comments
+              </Link>
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
 
       <Modal open={job !== null} onClose={() => setJob(null)} title={title} description={job ? `${job.code}: ${job.title}` : ''}>
         <form onSubmit={handleSchedule} className="max-h-[70vh] space-y-4 overflow-y-auto">
@@ -193,7 +201,7 @@ export default function VendorJobs() {
           )}
 
           {picked && (
-            <div className="max-h-32 overflow-y-auto rounded-lg bg-page p-3 text-sm">
+            <div className="max-h-32 overflow-y-auto rounded-xl bg-page p-4 text-sm">
               <p className="font-medium">{picked.name}'s other bookings</p>
               {bookings.length === 0 && <p className="text-ink-3">No other visits booked.</p>}
               {bookings.map((visit) => (
