@@ -1,5 +1,9 @@
 // same values as server/shared/constants.js - change both together
 
+// the name shown in the top bar and on the login page
+export const APP_NAME = 'FixFlow';
+export const COMPANY_NAME = 'Shapla Properties Ltd.';
+
 export const ROLES = ['admin', 'manager', 'resident', 'owner', 'vendor', 'technician'];
 
 export const REQUEST_STATUS = {

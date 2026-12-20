@@ -20,10 +20,11 @@ const PRIORITY_INFO = {
   Emergency: { hint: 'Safety risk, now', dot: 'bg-danger' },
 };
 
-export const CATEGORY_OPTIONS = CATEGORIES.map((value) => ({ value, icon: CATEGORY_ICON[value] }));
-export const PRIORITY_OPTIONS = PRIORITIES.map((value) => ({ value, hint: PRIORITY_INFO[value].hint, dot: PRIORITY_INFO[value].dot }));
-
+// a category without an icon gets the three dots
 export const categoryIcon = (value) => CATEGORY_ICON[value] || Ellipsis;
+export const CATEGORY_OPTIONS = CATEGORIES.map((value) => ({ value, icon: categoryIcon(value) }));
+export const PRIORITY_OPTIONS = PRIORITIES.map((value) => ({ value, ...PRIORITY_INFO[value] }));
+
 export const priorityDot = (value) => (PRIORITY_INFO[value] ? PRIORITY_INFO[value].dot : 'bg-slate-400');
 
 export const SCOPE_OPTIONS = [

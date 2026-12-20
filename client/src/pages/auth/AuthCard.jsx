@@ -1,3 +1,4 @@
+import { COMPANY_NAME } from '../../constants';
 import { Logo } from '../../layouts/DashboardLayout';
 
 // the three steps every request goes through, shown beside the form
@@ -20,7 +21,7 @@ export default function AuthCard({ title, subtitle, children }) {
           <div className="mt-8">{children}</div>
         </div>
 
-        <p className="text-xs text-ink-3">Shapla Properties Ltd.</p>
+        <p className="text-xs text-ink-3">{COMPANY_NAME}</p>
       </div>
 
       <div className="hidden p-4 lg:block">

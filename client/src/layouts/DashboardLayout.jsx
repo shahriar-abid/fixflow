@@ -1,89 +1,12 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import {
-  Briefcase, Building2, CalendarDays, ChartColumn, ClipboardCheck, ClipboardList, CloudSun, Cog, DoorOpen, FileText, Hammer, House,
-  LogOut, Menu, MessageSquare, Package, Receipt, SquarePlus, Truck, User, Users, Wallet, Wrench, X,
-} from 'lucide-react';
+import { LogOut, Menu, Wrench, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { runMaintenanceCheck } from '../api/assets';
+import { APP_NAME } from '../constants';
+import { NAV_LINKS } from '../constants/navLinks';
 import Button from '../components/Button';
 import NotificationBell from '../components/NotificationBell';
-
-// menu links per role
-const NAV_LINKS = {
-
-  resident: [
-    { to: '/resident', label: 'Home' },
-    { to: '/resident/requests', label: 'My Requests' },
-    { to: '/resident/requests/new', label: 'New Request' },
-    { to: '/resident/issues', label: 'Building issues' },
-    { to: '/resident/move-in', label: 'Move-in check' },
-    { to: '/resident/money', label: 'My money' },
-    { to: '/maintenance-posts', label: 'Posts' },
-    { to: '/community', label: 'Community' },
-    // Member-4
-    { to: '/resident/quotes', label: 'Quotes' },
-    { to: '/resident/costs', label: 'Costs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-  admin: [
-    { to: '/admin', label: 'Home' },
-    { to: '/admin/buildings', label: 'Buildings' },
-    { to: '/admin/people', label: 'People' },
-    { to: '/admin/finance', label: 'Finance' },
-    { to: '/admin/money', label: 'My money' },
-    { to: '/profile', label: 'Profile' },
-  ],
-manager: [
-    { to: '/manager', label: 'Home' },
-    // Member-2
-    { to: '/manager/requests', label: 'Requests' },
-    // Member-3
-    { to: '/manager/flats', label: 'Flats' },
-    { to: '/manager/assets', label: 'Assets' },
-    { to: '/manager/weather', label: 'Weather' },
-    { to: '/maintenance-posts', label: 'Posts' },
-    { to: '/community', label: 'Community' },
-    { to: '/manager/parts', label: 'Parts' },
-    // Member-4
-    { to: '/manager/vendors', label: 'Vendors' },
-    { to: '/manager/quotes', label: 'Quotes' },
-    { to: '/manager/costs', label: 'Costs' },
-    { to: '/manager/fund', label: 'Fund' },
-    { to: '/manager/analytics', label: 'Analytics' },
-    { to: '/profile', label: 'Profile' },
-  ],
-  owner: [
-    { to: '/owner', label: 'Home' },
-    { to: '/owner/flats', label: 'My flats' },
-    { to: '/owner/money', label: 'My money' },
-    { to: '/maintenance-posts', label: 'Posts' },
-    { to: '/community', label: 'Community' },
-    // Member-4
-    { to: '/owner/quotes', label: 'Quotes' },
-    { to: '/owner/costs', label: 'Costs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-vendor: [
-    { to: '/vendor', label: 'Home' },
-    // Member-4
-    { to: '/vendor/technicians', label: 'Technicians' },
-    { to: '/vendor/quotes', label: 'Quotes' },
-    { to: '/vendor/costs', label: 'Costs' },
-    // Member-2
-    { to: '/vendor/jobs', label: 'Jobs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-technician: [
-    { to: '/technician', label: 'Home' },
-    { to: '/technician/daily-task', label: 'My schedule' },
-    // Member-4
-    { to: '/technician/jobs', label: 'Jobs to quote' },
-    { to: '/technician/quotes', label: 'Quotes' },
-    { to: '/technician/costs', label: 'Costs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-};
 
 const linkClass = ({ isActive }) =>
   `flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors ${
@@ -224,37 +147,6 @@ export default function DashboardLayout() {
   );
 }
 
-// an icon for each menu label; a label not listed gets no icon
-const NAV_ICONS = {
-  Home: House,
-  'My Requests': ClipboardList,
-  'New Request': SquarePlus,
-  'Building issues': Building2,
-  Requests: ClipboardList,
-  'Move-in check': ClipboardCheck,
-  Buildings: Building2,
-  People: Users,
-  Flats: DoorOpen,
-  'My flats': DoorOpen,
-  'My money': Wallet,
-  Finance: ChartColumn,
-  Assets: Package,
-  Weather: CloudSun,
-  Posts: MessageSquare,
-  Community: Users,
-  Parts: Cog,
-  Vendors: Truck,
-  Quotes: FileText,
-  Costs: Receipt,
-  Fund: Wallet,
-  Analytics: ChartColumn,
-  Technicians: Users,
-  Jobs: Briefcase,
-  'My schedule': CalendarDays,
-  'Jobs to quote': Hammer,
-  Profile: User,
-};
-
 // black square with a wrench, then the name
 export function Logo({ light = false }) {
   return (
@@ -262,7 +154,7 @@ export function Logo({ light = false }) {
       <span className={`flex size-8 items-center justify-center rounded-[10px] ${light ? 'bg-white text-ink' : 'bg-ink text-white'}`}>
         <Wrench className="size-4" />
       </span>
-      <span className="text-xl font-bold">FixFlow</span>
+      <span className="text-xl font-bold">{APP_NAME}</span>
     </span>
   );
 }
@@ -278,7 +170,7 @@ function Avatar({ name }) {
 
 // one menu link, with its icon when there is room for it
 function MenuLink({ link, className, showIcon, onClick }) {
-  const Icon = NAV_ICONS[link.label];
+  const Icon = link.icon;
   return (
     <NavLink to={link.to} end className={className} onClick={onClick}>
       {showIcon && Icon && <Icon className="size-[18px] shrink-0" />}
