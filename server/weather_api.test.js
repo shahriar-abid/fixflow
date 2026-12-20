@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { forecastWindows, coordinates } = require('./weather_api');
+const { forecastWindows, coordinates, checkWeather } = require('./weather_api');
 
 const forecast = {
   time: ['2026-12-15T22:00', '2026-12-15T23:00', '2026-12-16T00:00'],
@@ -38,4 +38,22 @@ test('use saved coordinates first and skip unknown locations', () => {
   assert.equal(coordinates(location).approximate, true);
   assert.deepEqual(coordinates({ ...location, latitude: 0, longitude: 1 }), { latitude: 0, longitude: 1 });
   assert.equal(coordinates({ area: 'Unknown' }), null);
+});
+
+test('a failed check logs the real reason and tells the manager what to do', async (t) => {
+  const building = { latitude: 23.7, longitude: 90.4 };
+  const oldMode = process.env.DEMO_MODE;
+  t.after(() => { if (oldMode === undefined) delete process.env.DEMO_MODE; else process.env.DEMO_MODE = oldMode; });
+  const log = t.mock.method(console, 'error', () => {});
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ error: true, reason: 'Daily API request limit exceeded' }, { status: 429 }));
+
+  process.env.DEMO_MODE = 'true';
+  await assert.rejects(checkWeather(building), { statusCode: 502, message: 'Open-Meteo is unavailable. Try again later or use Demo Weather.' });
+  assert.match(log.mock.calls[0].arguments.join(' '), /429 .*Daily API request limit exceeded/);
+
+  process.env.DEMO_MODE = 'false';
+  fetchMock.mock.mockImplementation(async () => { throw new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } }); });
+  await assert.rejects(checkWeather(building), { message: 'Open-Meteo is unavailable. Try again later.' });
+  assert.match(log.mock.calls[1].arguments.join(' '), /fetch failed ECONNRESET/);
 });

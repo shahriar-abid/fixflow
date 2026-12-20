@@ -5,6 +5,7 @@ const Inspection = require('./modules/inspections/inspection.model');
 const { notify } = require('./modules/notifications/notification.service');
 const { COMMON_AREAS } = require('./shared/constants');
 const AppError = require('./shared/AppError');
+const { isDemoMode } = require('./shared/demoMode');
 
 const HOUR = 3600000;
 
@@ -150,10 +151,12 @@ async function checkWeather(building) {
   let result;
   try {
     const response = await fetch('https://api.open-meteo.com/v1/forecast?' + query, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error('Forecast unavailable');
+    if (!response.ok) throw new Error(response.status + ' ' + (await response.text()).slice(0, 200));
     result = forecastWindows((await response.json()).hourly);
-  } catch {
-    throw new AppError(502, 'Open-Meteo is unavailable. Try again later or use Demo Weather in development.');
+  } catch (err) {
+    // the manager sees a short message, the server log keeps the real reason
+    console.error('Open-Meteo failed:', err.message, err.cause?.code || '');
+    throw new AppError(502, 'Open-Meteo is unavailable. Try again later' + (isDemoMode() ? ' or use Demo Weather.' : '.'));
   }
   const { events, ...metrics } = result;
   const alerts = [];
