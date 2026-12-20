@@ -1,4 +1,4 @@
-﻿const Building = require('./modules/buildings/building.model');
+const Building = require('./modules/buildings/building.model');
 const Asset = require('./modules/assets/asset.model');
 const Request = require('./modules/requests/request.model');
 const Inspection = require('./modules/inspections/inspection.model');
@@ -7,10 +7,16 @@ const { COMMON_AREAS } = require('./shared/constants');
 const AppError = require('./shared/AppError');
 
 const HOUR = 3600000;
+
+// a forecast hour at or above one of these makes an alert
+const RAIN_MM = 10;
+const WIND_KMH = 60;
+const HEAT_C = 40;
+
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' });
 const rules = {
   'Heavy rain': {
-    matches: h => h.rain >= 10 || [65, 82].includes(h.code),
+    matches: h => h.rain >= RAIN_MM || [65, 82].includes(h.code),
     areas: [['Roof', 'Roof drains and leaks', 'Plumbing'], ['Parking', 'Parking drainage', 'Plumbing']],
     equipment: /pump|drain|water tank|basement|roof/i,
   },
@@ -20,12 +26,12 @@ const rules = {
     equipment: /generator|cctv|panel|camera|alarm|light|lift|electrical/i,
   },
   'Strong wind': {
-    matches: h => h.wind >= 60,
+    matches: h => h.wind >= WIND_KMH,
     areas: [['Roof', 'Rooftop fixtures', 'Structural'], ['Gate', 'Gate and outdoor fittings', 'Structural']],
     equipment: /roof|outdoor|gate|camera|cctv|window|balcony|sign|\bAC\b/i,
   },
   'Extreme heat': {
-    matches: h => h.heat >= 40,
+    matches: h => h.heat >= HEAT_C,
     areas: [['Lobby', 'Common ventilation', 'HVAC'], ['Generator', 'Generator room ventilation', 'Electrical']],
     equipment: /\bAC\b|fan|generator|panel|cooling|HVAC|heater/i,
   },
@@ -34,7 +40,7 @@ const rules = {
 function coordinates(building) {
   const { latitude, longitude } = building;
   if (Number.isFinite(latitude) && Number.isFinite(longitude)) return { latitude, longitude };
-  // Approximate neighborhood centers for existing sample records.
+  // no saved coordinates: the middle of the area is close enough
   if (/dhaka/i.test(building.address)) {
     if (building.area === 'Dhanmondi') return { latitude: 23.746, longitude: 90.376, approximate: true };
     if (building.area === 'Gulshan') return { latitude: 23.792, longitude: 90.407, approximate: true };
