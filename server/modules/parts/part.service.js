@@ -43,7 +43,7 @@ async function recordStock(user, id, { action, quantity, previousStock, reason }
     filter.stock = { $gte: quantity };
     change = -quantity;
   } else if (action === 'Adjust') {
-    // An adjustment is a physical count. Don't overwrite a newer movement.
+    // a counted stock must not overwrite a newer change
     if (previousStock === undefined || !reason) throw new AppError(400, 'Include the previous stock and a reason');
     if (quantity === previousStock) throw new AppError(400, 'The counted quantity is unchanged');
     filter.stock = previousStock;
@@ -52,7 +52,7 @@ async function recordStock(user, id, { action, quantity, previousStock, reason }
     filter.stock = { $lte: Number.MAX_SAFE_INTEGER - quantity };
   }
 
-  // Check availability, change the balance and write history in one atomic update.
+  // check the stock, change it and save the history in one step
   const part = await Part.findOneAndUpdate(
     filter,
     { $inc: { stock: change }, $push: { movements: { action, change, reason, by: user._id } } },

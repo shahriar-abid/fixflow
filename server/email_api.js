@@ -12,7 +12,7 @@ const { nextNumber } = require('./shared/counter.model');
 const { REQUEST_STATUS, COMMON_AREAS } = require('./shared/constants');
 
 const EmailLog = mongoose.model('EmailLog', new mongoose.Schema({
-  _id: String, // Daily date key or unique manual send key
+  _id: String, // one per day, or a random one for a manual check
   building: mongoose.Types.ObjectId,
   manager: mongoose.Types.ObjectId,
   to: String,
@@ -128,7 +128,7 @@ async function sendReport(manager, today, text, manual = false) {
   const demo = isDemoMode() && manager.email === 'farhana@fixflow.test';
   const to = (demo && process.env.RESEND_TEST_TO) || manager.email;
   const subject = `FixFlow maintenance report - ${today}`;
-  // On restart, retry failed or interrupted sends with the same Resend key.
+  // a failed or stuck email is sent again under the same id
   const fields = { building: manager.building, manager: manager._id, to, subject, status: 'sending' };
   try {
     await EmailLog.create({ _id: id, ...fields });
@@ -161,7 +161,7 @@ async function sendReport(manager, today, text, manual = false) {
   await EmailLog.updateOne({ _id: id }, { status: 'sent', resendId: result.id });
 }
 
-// A successful POST only confirms acceptance. Ask Resend for the actual outcome.
+// Resend accepting an email does not mean it arrived, so ask for its status later
 let deliveryPaused = false;
 async function refreshDelivery() {
   if (deliveryPaused || process.env.RESEND_TRACK_DELIVERY === 'false') return;

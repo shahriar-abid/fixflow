@@ -200,9 +200,9 @@ server/
 client/src/
   App.jsx           all page routes are registered here
   api/              one file per module; pages call these, never axios directly
-  constants/        same values as server/shared/constants.js
+  constants/        index.js (same values as server/shared/constants.js), navLinks.js (menus), statusColours.js
   context/          AuthContext: user, login, logout
-  components/       Button, Input, Select, Textarea, Modal, Card, Loader, EmptyState, StatusBadge, NotificationBell
+  components/       Button, Input, Select, Textarea, Modal, Card, Loader, EmptyState, Badge, StatusBadge, NotificationBell
   layouts/          DashboardLayout: navbar, bell and the menu per role
   pages/            one folder per feature
 ```
@@ -222,7 +222,7 @@ The only shared files you touch get one line each, under a `// Member-N` comment
 | --- | --- |
 | `server/app.js` | your router: `app.use('/api/assets', require('./modules/assets/asset.routes'));` |
 | `client/src/App.jsx` | your page routes, inside the role they belong to |
-| `client/src/layouts/DashboardLayout.jsx` | your menu link in `NAV_LINKS` |
+| `client/src/constants/navLinks.js` | your menu link and its icon |
 | `server/seed/seed.js` | your seed file: `await require('./assets.seed')(data);` |
 
 Your seed file exports one async function. It gets `data`, which holds everything the common

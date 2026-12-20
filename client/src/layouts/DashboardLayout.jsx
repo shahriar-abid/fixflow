@@ -19,8 +19,8 @@ const compactLinkClass = ({ isActive }) =>
     isActive ? 'bg-ink text-white' : 'text-ink-2 hover:bg-muted hover:text-ink'
   }`;
 
-// A floating rounded bar on top, the current page renders in <Outlet />.
-// The request list refreshes when a maintenance check creates requests.
+// top bar with the role's menu, the page itself is <Outlet />.
+// requestVersion changes after a maintenance check, so the request list reloads
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();

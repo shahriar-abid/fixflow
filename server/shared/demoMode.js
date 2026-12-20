@@ -1,6 +1,5 @@
-// Classroom demo features: Demo Weather, starting a repair before its visit time,
-// and sending the demo manager's report to RESEND_TEST_TO.
-// On in development. The live site runs in production, so there DEMO_MODE=true turns them on.
+// Demo Weather, starting a repair early and the demo manager's report email.
+// always on in development, on the live site with DEMO_MODE=true
 function isDemoMode(env = process.env) {
   return env.NODE_ENV === 'development' || env.DEMO_MODE === 'true';
 }

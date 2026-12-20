@@ -1,6 +1,5 @@
 // Member-4: the manager's analytics dashboard.
 // It only reads data (everyone's requests and the building fund) and counts it.
-// The data is small (one building), so plain loops are enough and easy to follow.
 const { REQUEST_STATUS: S } = require('../../shared/constants');
 const Request = require('../requests/request.model');
 const FundEntry = require('../costs/fundEntry.model');
