@@ -42,6 +42,16 @@ const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 // days after completion that a resident can still reopen a repair
 const REOPEN_DAYS = 7;
 
+// limits: photos per upload, size of one photo, text lengths, password length
+const MAX_PHOTOS = 5;
+const MAX_PHOTO_MB = 5;
+const MAX_TITLE = 120;
+const MAX_DESCRIPTION = 1000;
+const MIN_PASSWORD = 8;
+
+// an asset shows as expiring when its warranty ends within this many days
+const EXPIRING_DAYS = 30;
+
 module.exports = {
   ROLES,
   REQUEST_STATUS,
@@ -60,4 +70,10 @@ module.exports = {
   STOCK_ACTIONS,
   QUOTE_STATUSES,
   REOPEN_DAYS,
+  MAX_PHOTOS,
+  MAX_PHOTO_MB,
+  MAX_TITLE,
+  MAX_DESCRIPTION,
+  MIN_PASSWORD,
+  EXPIRING_DAYS,
 };

@@ -5,10 +5,9 @@ const Flat = require('../buildings/flat.model');
 const Request = require('../requests/request.model');
 const Asset = require('./asset.model');
 
-const { REQUEST_STATUS: S } = require('../../shared/constants');
+const { REQUEST_STATUS: S, EXPIRING_DAYS } = require('../../shared/constants');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const EXPIRING_DAYS = 30;
 
 // fields the manager can type in the form
 const FORM_FIELDS = ['name', 'type', 'flat', 'location', 'model', 'installDate', 'warrantyEnd', 'supplier', 'serviceIntervalDays', 'lastServiceDate'];
@@ -19,7 +18,7 @@ function warrantyStatus(asset) {
 
   const daysLeft = (asset.warrantyEnd - new Date()) / DAY_MS;
   if (daysLeft < 0) return 'Expired';
-  if (daysLeft <= EXPIRING_DAYS) return 'Expiring within 30 days';
+  if (daysLeft <= EXPIRING_DAYS) return `Expiring within ${EXPIRING_DAYS} days`;
   return 'Active';
 }
 
@@ -115,7 +114,7 @@ async function maintenanceHistory(user, id) {
     .sort({ createdAt: -1 })
     .lean();
 
-  // Share submitted service details without exposing drafts, prices or private request data.
+  // only submitted reports, without prices
   const history = jobs.map(({ work, technician, ...job }) => {
     const item = { ...job, canOpen: manager || Boolean(technician?.equals(user._id)) };
     if (work?.submittedAt) {

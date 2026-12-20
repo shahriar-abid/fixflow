@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CalendarClock, ShieldCheck, Wrench } from 'lucide-react';
 import { getMaintenanceHistory } from '../../api/assets';

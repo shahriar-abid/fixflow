@@ -1,10 +1,11 @@
 import Badge from '../../components/Badge';
+import { EXPIRING_DAYS } from '../../constants';
 import { ASSET_COLOURS } from '../../constants/statusColours';
 import { formatDate } from '../../lib/format';
 
 const WARRANTY_COLOURS = {
   Active: 'text-success',
-  'Expiring within 30 days': 'text-warning',
+  [`Expiring within ${EXPIRING_DAYS} days`]: 'text-warning',
   Expired: 'text-danger',
   None: 'text-ink-3',
 };

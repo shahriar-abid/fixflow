@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CloudRain, Wind, Thermometer, CloudLightning, RefreshCw, MapPin, FlaskConical, CheckCircle2, CloudSun, CalendarDays, ChevronRight, ClipboardCheck, CircleAlert, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getInspections, saveLocation, checkWeather, demoWeather, inspectionAction } from '../api/inspections';
+import { MAX_PHOTOS, MAX_PHOTO_MB } from '../constants';
 import { INSPECTION_COLOURS } from '../constants/statusColours';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
@@ -139,7 +140,7 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
       }
       return { item: _id, condition: conditions[_id], notes: fields.get('notes-' + _id) };
     });
-    if (body.getAll('photos').length > 5) return toast.error('Choose up to five photos per report');
+    if (body.getAll('photos').length > MAX_PHOTOS) return toast.error(`Choose up to ${MAX_PHOTOS} photos per report`);
     body.append('findings', JSON.stringify(rows));
     action('report', body);
   }
@@ -169,7 +170,7 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
         <div className="h-2 overflow-hidden rounded-full bg-muted">
           <div className="h-full bg-primary transition-all" style={{ width: 100 * completed / alert.items.length + '%' }} />
         </div>
-        <p className="text-xs text-ink-3">Add notes for damaged or skipped items. Up to 5 photos per report, 5 MB each.</p>
+        <p className="text-xs text-ink-3">Add notes for damaged or skipped items. Up to {MAX_PHOTOS} photos per report, {MAX_PHOTO_MB} MB each.</p>
       </div>}
       <form onSubmit={submit} onChange={() => onEdit(true)}>
         <ol className="divide-y divide-line border-y border-line">

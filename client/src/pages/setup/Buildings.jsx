@@ -13,6 +13,7 @@ import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
 import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
+import { taka } from '../quotes/quoteBits';
 
 const EMPTY_FORM = { name: '', area: '', address: '', serviceCharge: '', telegramChannel: '' };
 
@@ -113,7 +114,7 @@ export default function Buildings() {
             <p className="text-sm text-ink-3">{building.address}</p>
             <dl className="mt-5 grid grid-cols-2 gap-4">
               <Detail label="Manager">{building.manager ? building.manager.name : 'No manager'}</Detail>
-              <Detail label="Service charge">৳{building.serviceCharge.toLocaleString('en-US')} a month</Detail>
+              <Detail label="Service charge">{taka(building.serviceCharge)} a month</Detail>
             </dl>
             <div className="mt-auto flex flex-wrap gap-2 pt-6">
               <Button variant="secondary" size="sm" onClick={() => openForm(building)}>Edit</Button>

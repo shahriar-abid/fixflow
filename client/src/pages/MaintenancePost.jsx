@@ -1,8 +1,9 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowDown, MessageCircle, Plus, ChartNoAxesColumn, RefreshCw, X, Clock, CheckCircle2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import client from '../api/client';
+import { MAX_PHOTOS, MAX_PHOTO_MB } from '../constants';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Select from '../components/Select';
@@ -11,6 +12,7 @@ import Loader from '../components/Loader';
 import EmptyState from '../components/EmptyState';
 import PageHeader from '../components/PageHeader';
 import Tabs from '../components/Tabs';
+import { taka } from './quotes/quoteBits';
 import Notices from './community/Notices';
 
 const path = '/maintenance-posts';
@@ -18,9 +20,11 @@ const card = 'min-w-0 rounded-xl bg-surface p-5 sm:p-6';
 const date = value => new Date(value).toLocaleString('en-GB', {
   timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
-const money = amount => '৳' + amount.toLocaleString('en-IN');
 const tabs = ['Posts', 'Notices', 'Open polls', 'Past polls'];
-const tabOf = post => !post.poll ? 'Posts' : post.poll.closed ? 'Past polls' : 'Open polls';
+function tabOf(post) {
+  if (!post.poll) return 'Posts';
+  return post.poll.closed ? 'Past polls' : 'Open polls';
+}
 
 function Composer({ poll, save, close, busy }) {
   const [options, setOptions] = useState([0, 1]);
@@ -30,7 +34,7 @@ function Composer({ poll, save, close, busy }) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     if (!poll) {
-      if (form.getAll('photos').length > 5) return toast.error('Choose up to five photos.');
+      if (form.getAll('photos').length > MAX_PHOTOS) return toast.error(`Choose up to ${MAX_PHOTOS} photos.`);
       return save('', form);
     }
     const deadline = new Date(form.get('deadline') + '+06:00');
@@ -71,7 +75,7 @@ function Composer({ poll, save, close, busy }) {
         <label className="block text-sm font-medium">Photos (optional)
           <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"
             className="mt-2 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-4 file:py-2 file:font-semibold file:text-ink" />
-          <span className="mt-1 block text-xs font-normal text-ink-3">Up to 5 photos, 5 MB each</span>
+          <span className="mt-1 block text-xs font-normal text-ink-3">Up to {MAX_PHOTOS} photos, {MAX_PHOTO_MB} MB each</span>
         </label>
       )}
       <Button loading={busy}>{poll ? 'Publish poll' : 'Publish post'}</Button>
@@ -136,7 +140,7 @@ function Decision({ poll, manager, send, busy }) {
 
   return (
     <section className="space-y-3 rounded-lg bg-page p-4 text-sm">
-      <h3 className="font-semibold">Most votes · {options[winner].label} · {money(options[winner].cost)}</h3>
+      <h3 className="font-semibold">Most votes · {options[winner].label} · {taka(options[winner].cost)}</h3>
       {!latest && <p className="text-ink-3">Waiting for the manager’s decision</p>}
       {latest && <ol className="space-y-3 border-l-2 border-line pl-4">
         {history.map((entry, i) => <li key={i}>
@@ -176,7 +180,7 @@ function Poll({ poll, manager, send, busy }) {
               {canVote && <input type="radio" name="option" checked={selected === i} onChange={() => setSelected(i)} />}
               <span className="font-semibold">{option.label}</span>
               {mine && <span className="flex items-center gap-1 text-xs text-primary"><CheckCircle2 className="size-4" />Your vote</span>}
-              <span className="ml-auto font-medium">{money(option.cost)}</span>
+              <span className="ml-auto font-medium">{taka(option.cost)}</span>
             </span>
             <span className="mt-2 flex items-center gap-3">
               <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
@@ -230,7 +234,7 @@ export default function MaintenancePost() {
     };
   }, [load]);
 
-  // Refresh the results when the next poll expires, even if the page stays open.
+  // reload when the next poll closes, so the result shows on an open page
   useEffect(() => {
     if (!data) return;
     const open = data.items.filter(p => p.poll && !p.poll.closed);

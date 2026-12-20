@@ -2,17 +2,14 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Upload, X } from 'lucide-react';
 
-import { COMMON_AREAS } from '../../constants';
+import { COMMON_AREAS, MAX_DESCRIPTION, MAX_PHOTOS, MAX_PHOTO_MB, MAX_TITLE } from '../../constants';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
 import Select from '../../components/Select';
 import Textarea from '../../components/Textarea';
 import { CATEGORY_OPTIONS, HANDLER_OPTIONS, PRIORITY_OPTIONS, SCOPE_OPTIONS } from './requestOptions';
 
-const MAX_PHOTOS = 5;
-const MAX_SIZE = 5 * 1024 * 1024; // 5 MB, same as the server
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_DESCRIPTION = 1000;
 
 // Shared by New Request and Edit Request. The page decides what to send:
 // onSubmit({ values, newFiles, removedPhotoIds })
@@ -52,8 +49,8 @@ export default function RequestForm({
     for (const file of fileList) {
       if (!PHOTO_TYPES.includes(file.type)) {
         toast.error(`${file.name}: only JPG, PNG or WEBP images`);
-      } else if (file.size > MAX_SIZE) {
-        toast.error(`${file.name}: must be 5 MB or smaller`);
+      } else if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+        toast.error(`${file.name}: must be ${MAX_PHOTO_MB} MB or smaller`);
       } else if (photoCount + added.length >= MAX_PHOTOS) {
         toast.error(`You can add at most ${MAX_PHOTOS} photos`);
         break;
@@ -174,7 +171,7 @@ export default function RequestForm({
               label="Title *"
               name="title"
               placeholder="e.g. Bedroom AC not cooling"
-              maxLength={120}
+              maxLength={MAX_TITLE}
               value={values.title}
               onChange={(e) => setValue('title', e.target.value)}
               error={errorFor('title')}
@@ -213,7 +210,7 @@ export default function RequestForm({
                   <span className="text-sm">
                     <span className="font-semibold text-primary">Click to upload</span> or drag and drop
                   </span>
-                  <span className="mt-1 text-xs text-ink-3">JPG, PNG or WEBP, max 5 MB each</span>
+                  <span className="mt-1 text-xs text-ink-3">JPG, PNG or WEBP, max {MAX_PHOTO_MB} MB each</span>
                   <input
                     type="file"
                     accept={PHOTO_TYPES.join(',')}

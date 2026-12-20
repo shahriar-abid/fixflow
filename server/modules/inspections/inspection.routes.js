@@ -1,8 +1,9 @@
-﻿const router = require('express').Router();
+const router = require('express').Router();
 const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const upload = require('../../middleware/upload');
 const AppError = require('../../shared/AppError');
+const { MAX_PHOTOS } = require('../../shared/constants');
 const weather = require('../../weather_api');
 const service = require('./inspection.service');
 
@@ -39,7 +40,7 @@ router.post('/:id/:phase/assign', manager, async (req, res) => {
   res.json({ success: true, message: 'Inspector assigned' });
 });
 
-router.post('/:id/:phase/report', allow('technician'), upload.array('photos', 5), async (req, res) => {
+router.post('/:id/:phase/report', allow('technician'), upload.array('photos', MAX_PHOTOS), async (req, res) => {
   await service.submit(req.user, req.params, req.body || {}, req.files || []);
   res.json({ success: true, message: 'Inspection report submitted' });
 });

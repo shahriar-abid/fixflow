@@ -5,7 +5,7 @@ import { ArrowLeft, CalendarClock, Clock3, Save, Send, Camera, CheckCircle2, Cli
 import toast from 'react-hot-toast';
 
 import { getWork, updateWork } from '../../api/dispatch';
-import { REQUEST_STATUS as S } from '../../constants';
+import { MAX_PHOTOS, MAX_PHOTO_MB, REQUEST_STATUS as S } from '../../constants';
 import { formatDateTime } from '../../lib/format';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
@@ -94,8 +94,8 @@ function Photo({ photo, stage, onRemove }) {
 function Photos({ photos, onChange }) {
   function addFiles(stage, files) {
     const next = [...photos[stage], ...files];
-    if (next.length > 5) return toast.error('Add up to five photos in each group.');
-    if (files.some((file) => file.size > 5 * 1024 * 1024)) return toast.error('Each photo must be 5 MB or smaller.');
+    if (next.length > MAX_PHOTOS) return toast.error(`Add up to ${MAX_PHOTOS} photos in each group.`);
+    if (files.some((file) => file.size > MAX_PHOTO_MB * 1024 * 1024)) return toast.error(`Each photo must be ${MAX_PHOTO_MB} MB or smaller.`);
     onChange(stage, next);
   }
 
@@ -352,7 +352,7 @@ export default function WorkProgress() {
                 </section>
                 <section className={card}>
                   <SectionTitle icon={Camera}>Repair photos</SectionTitle>
-                  <p className="text-sm text-ink-3">Up to 5 photos per group. JPG, PNG or WebP up to 5 MB each.</p>
+                  <p className="text-sm text-ink-3">Up to {MAX_PHOTOS} photos per group. JPG, PNG or WebP up to {MAX_PHOTO_MB} MB each.</p>
                   <Photos photos={draft} onChange={change} />
                 </section>
                 <section className={card}>

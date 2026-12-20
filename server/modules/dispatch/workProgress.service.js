@@ -1,5 +1,5 @@
 const AppError = require('../../shared/AppError');
-const { REQUEST_STATUS: S } = require('../../shared/constants');
+const { REQUEST_STATUS: S, MAX_PHOTOS } = require('../../shared/constants');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const { notify } = require('../notifications/notification.service');
 const { changeStatus } = require('../requests/request.status');
@@ -149,7 +149,7 @@ async function updateWork(user, id, action, body, files = {}) {
           else photos[stage].push(photo.toObject());
         }
         const count = photos[stage].length + (files[stage]?.length || 0);
-        if (count > 5) throw new AppError(400, `Add up to 5 ${stage} photos`);
+        if (count > MAX_PHOTOS) throw new AppError(400, `Add up to ${MAX_PHOTOS} ${stage} photos`);
       }
       for (const stage of stages) {
         for (const file of files[stage] || []) {

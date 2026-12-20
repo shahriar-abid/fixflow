@@ -1,4 +1,4 @@
-﻿const Inspection = require('./inspection.model');
+const Inspection = require('./inspection.model');
 const Building = require('../buildings/building.model');
 const User = require('../auth/user.model');
 const Asset = require('../assets/asset.model');

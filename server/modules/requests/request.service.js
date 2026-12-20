@@ -1,5 +1,5 @@
 const AppError = require('../../shared/AppError');
-const { REQUEST_STATUS, REOPEN_DAYS } = require('../../shared/constants');
+const { REQUEST_STATUS, REOPEN_DAYS, MAX_PHOTOS } = require('../../shared/constants');
 const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const Asset = require('../assets/asset.model');
@@ -11,7 +11,6 @@ const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
 const { involvedIds, isInvolved } = require('./request.access');
 
-const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
 const DAY_MS = 24 * 60 * 60 * 1000;
 // a request in one of these is finished, the rest are open

@@ -1,4 +1,4 @@
-﻿const router = require('express').Router();
+const router = require('express').Router();
 const Post = require('./maintenancePost.model');
 const Building = require('./buildings/building.model');
 const Flat = require('./buildings/flat.model');
@@ -7,6 +7,7 @@ const { allow } = require('../middleware/role');
 const upload = require('../middleware/upload');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../shared/uploadToCloudinary');
 const AppError = require('../shared/AppError');
+const { MAX_PHOTOS } = require('../shared/constants');
 
 function text(value, max, field) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > max) {
@@ -15,7 +16,7 @@ function text(value, max, field) {
   return value.trim();
 }
 
-// Resolve membership again on every operation, including voting and comments.
+// who may use the board is checked on every call, also for votes and comments
 router.use(protect, allow('manager', 'resident', 'owner'), async (req, res, next) => {
   const user = req.user;
   const manager = user.role === 'manager';
@@ -64,7 +65,7 @@ router.get('/', async (req, res) => {
   res.json({ success: true, data: { ...req.board, items } });
 });
 
-router.post('/', upload.array('photos', 5), async (req, res) => {
+router.post('/', upload.array('photos', MAX_PHOTOS), async (req, res) => {
   const title = text(req.body?.title, 120, 'a title');
   const description = text(req.body?.text, 2000, 'a description');
   const photos = [];
@@ -120,7 +121,7 @@ router.post('/:id/vote', allow('resident', 'owner'), async (req, res) => {
   const index = req.body?.option;
   if (!Number.isSafeInteger(index) || index < 0) throw new AppError(400, 'Select a valid option.');
   const key = 'poll.votes.' + req.user.id;
-  // A single conditional write prevents two simultaneous submissions from both counting.
+  // checked and saved in one step, so two clicks cannot both count
   const result = await Post.updateOne({
     ...filter(req), [key]: { $exists: false },
     ['poll.options.' + index]: { $exists: true },

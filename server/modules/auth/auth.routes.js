@@ -3,6 +3,7 @@ const { body } = require('express-validator');
 
 const { protect } = require('../../middleware/auth');
 const validate = require('../../middleware/validate');
+const { MIN_PASSWORD } = require('../../shared/constants');
 const ctrl = require('./auth.controller');
 
 const loginRules = [
@@ -17,7 +18,7 @@ const updateMeRules = [
 
 const passwordRules = [
   body('currentPassword').notEmpty().withMessage('Enter your current password'),
-  body('newPassword').isLength({ min: 8 }).withMessage('New password must be at least 8 characters'),
+  body('newPassword').isLength({ min: MIN_PASSWORD }).withMessage(`New password must be at least ${MIN_PASSWORD} characters`),
 ];
 
 router.post('/login', loginRules, validate, ctrl.login);

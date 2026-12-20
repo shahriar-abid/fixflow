@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
 import { changePassword } from '../../api/auth';
+import { MIN_PASSWORD } from '../../constants';
 import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
@@ -53,7 +54,7 @@ export default function Profile() {
           <span className="mt-4 inline-flex rounded-full bg-muted px-3 py-1 text-sm font-semibold capitalize">{user.role}</span>
         </div>
 
-        <Card title="Change password" subtitle="Use at least 8 characters.">
+        <Card title="Change password" subtitle={`Use at least ${MIN_PASSWORD} characters.`}>
           <form onSubmit={handleSubmit} className="max-w-md space-y-4" noValidate>
             <Input label="Current password" name="currentPassword" type="password" autoComplete="current-password" value={form.currentPassword} onChange={handleChange} error={errors.currentPassword} />
             <Input label="New password" name="newPassword" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={form.newPassword} onChange={handleChange} error={errors.newPassword} />
