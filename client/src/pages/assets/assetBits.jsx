@@ -1,11 +1,6 @@
+import Badge from '../../components/Badge';
+import { ASSET_COLOURS } from '../../constants/statusColours';
 import { formatDate } from '../../lib/format';
-
-const STATUS_COLOURS = {
-  Working: 'bg-success-soft text-success',
-  'Needs Repair': 'bg-danger-soft text-danger',
-  'Under Maintenance': 'bg-warning-soft text-warning',
-  Retired: 'bg-muted text-ink-2',
-};
 
 const WARRANTY_COLOURS = {
   Active: 'text-success',
@@ -15,11 +10,7 @@ const WARRANTY_COLOURS = {
 };
 
 export function AssetStatusBadge({ status }) {
-  return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLOURS[status]}`}>
-      {status}
-    </span>
-  );
+  return <Badge colour={ASSET_COLOURS[status]}>{status}</Badge>;
 }
 
 export function WarrantyLabel({ status }) {

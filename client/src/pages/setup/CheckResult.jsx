@@ -1,14 +1,7 @@
 import { formatDateTime } from '../../lib/format';
+import { MOVE_IN_COLOURS } from '../../constants/statusColours';
+import Badge from '../../components/Badge';
 import Button from '../../components/Button';
-
-const COLOURS = {
-  Working: 'bg-success-soft text-success',
-  'Not working': 'bg-danger-soft text-danger',
-  Missing: 'bg-warning-soft text-warning',
-  Pending: 'bg-warning-soft text-warning',
-  Approved: 'bg-success-soft text-success',
-  Rejected: 'bg-muted text-ink-2',
-};
 
 function Row({ name, photo, label, children }) {
   return (
@@ -22,7 +15,7 @@ function Row({ name, photo, label, children }) {
           )}
           <span className="min-w-0 break-words font-medium">{name}</span>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${COLOURS[label]}`}>{label}</span>
+        <Badge colour={MOVE_IN_COLOURS[label]}>{label}</Badge>
       </div>
       {children}
     </li>

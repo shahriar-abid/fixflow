@@ -11,14 +11,9 @@ import Modal from '../../components/Modal';
 import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import { STOCK_ACTIONS } from '../../constants';
+import { STOCK_COLOURS } from '../../constants/statusColours';
 import { formatDateTime } from '../../lib/format';
 import { taka } from '../quotes/quoteBits';
-
-const statusStyles = {
-  'In Stock': 'bg-success-soft text-success',
-  'Low Stock': 'bg-warning-soft text-warning',
-  'Out of Stock': 'bg-danger-soft text-danger',
-};
 
 function StatCard({ icon: Icon, label, value, color }) {
   return (
@@ -88,7 +83,7 @@ export default function PartList() {
           <Input className="flex-1" type="search" aria-label="Search parts" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by ID, name, category, vendor or location" />
           <Select aria-label="Stock status" value={status} onChange={(e) => setStatus(e.target.value)} placeholder="All stock levels"
-            options={Object.keys(statusStyles).map((value) => ({ value, label: value }))} />
+            options={Object.keys(STOCK_COLOURS).map((value) => ({ value, label: value }))} />
         </div>
       )}
       {!parts.length ? (
@@ -111,7 +106,7 @@ export default function PartList() {
                   <p className="text-xs text-ink-3">Threshold {part.minStock}</p>
                 </div>
                 <p className="max-lg:text-right">{taka(part.unitCost)} <span className="text-xs text-ink-3">per unit</span></p>
-                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold max-lg:col-start-2 max-lg:row-start-1 max-lg:justify-self-end ${statusStyles[level]}`}>{level}</span>
+                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold max-lg:col-start-2 max-lg:row-start-1 max-lg:justify-self-end ${STOCK_COLOURS[level]}`}>{level}</span>
                 <div className="flex gap-2 max-lg:col-span-2">
                   <Button size="sm" variant="secondary" onClick={() => setDialog({ mode: 'edit', part })}>
                     <Pencil className="size-3.5" /> Edit

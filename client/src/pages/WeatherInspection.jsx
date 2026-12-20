@@ -4,6 +4,8 @@ import { CloudRain, Wind, Thermometer, CloudLightning, RefreshCw, MapPin, FlaskC
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getInspections, saveLocation, checkWeather, demoWeather, inspectionAction } from '../api/inspections';
+import { INSPECTION_COLOURS } from '../constants/statusColours';
+import Badge from '../components/Badge';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import Loader from '../components/Loader';
@@ -231,13 +233,6 @@ function status(stage) {
   return stage.technician ? 'Assigned' : 'Unassigned';
 }
 
-const styles = {
-  Unassigned: 'bg-warning-soft text-warning',
-  Assigned: 'bg-blue-50 text-blue-700',
-  Reported: 'bg-teal-50 text-teal-700',
-  Reviewed: 'bg-success-soft text-success',
-};
-
 function nextStep(alert, manager) {
   const stages = phases.map(p => alert[p]).filter(Boolean);
   if (manager && stages.some(s => s.submittedAt && !s.reviewedAt)) return 'Review report';
@@ -304,7 +299,7 @@ function PhasePicker({ alert, phase, select }) {
             className="rounded-lg border p-4 text-left text-sm hover:bg-page aria-pressed:border-ink aria-pressed:bg-page aria-pressed:ring-1 aria-pressed:ring-ink">
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">{p === 'before' ? 'Before' : 'After'} {alert.condition.toLowerCase()}</span>
-              <span className={'rounded-full px-2 py-0.5 text-xs font-medium ' + styles[label]}>{label}</span>
+              <Badge colour={INSPECTION_COLOURS[label]}>{label}</Badge>
             </span>
             <span className="mt-1.5 block text-xs text-ink-2">{p === 'before' ? 'Check readiness and existing issues' : 'Check for new damage'}</span>
             <span className="mt-2 block text-xs font-medium text-ink-3">{stage.technician?.name || 'No inspector selected'}</span>

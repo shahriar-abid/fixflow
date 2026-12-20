@@ -1,12 +1,8 @@
-const COLOURS = {
-  Open: 'bg-danger-soft text-danger',
-  'Manager replied': 'bg-warning-soft text-warning',
-  'Added to next meeting': 'bg-muted text-ink-2',
-  Resolved: 'bg-success-soft text-success',
-};
+import Badge from '../../components/Badge';
+import { COMPLAINT_COLOURS } from '../../constants/statusColours';
 
 export function ComplaintStatus({ status }) {
-  return <span className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${COLOURS[status]}`}>{status}</span>;
+  return <Badge colour={COMPLAINT_COLOURS[status]}>{status}</Badge>;
 }
 
 // what a "date and time" field typed in Dhaka means; undefined when it is empty

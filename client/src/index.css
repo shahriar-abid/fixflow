@@ -2,7 +2,6 @@
 
 /* Each --color-NAME becomes Tailwind classes: bg-NAME, text-NAME, border-NAME */
 @theme {
-  /* free font close to the one on mobbin.com */
   --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
@@ -25,13 +24,19 @@
   --color-warning-soft: #fffaeb;
   --color-danger: #d92d20;
   --color-danger-soft: #fef3f2;
+  --color-info: #1447e6;
+  --color-info-soft: #eff6ff;
+  --color-progress: #00786f;
+  --color-progress-soft: #f0fdfa;
 
-  /* bold text a bit lighter than 700, like the reference site */
+  /* bold text a bit lighter than 700 */
   --font-weight-bold: 650;
 
-  /* page titles (text-2xl) are 32px */
+  /* page titles: text-2xl on phones, text-title on wider screens */
   --text-2xl: 2rem;
   --text-2xl--line-height: 2.25rem;
+  --text-title: 2.5rem;
+  --text-title--line-height: 2.75rem;
 
   /* rounder corners: rounded-lg for small things, rounded-xl for cards */
   --radius-lg: 0.75rem;

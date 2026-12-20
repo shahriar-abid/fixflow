@@ -5,8 +5,10 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { approveExtraCost, getJobCost, payVendor, rejectExtraCost, requestExtraCost } from '../../api/costs';
 import { HOME_PATH } from '../../constants';
+import { EXTRA_COST_COLOURS } from '../../constants/statusColours';
 import { formatDateTime } from '../../lib/format';
 import { toFieldErrors } from '../../lib/errors';
+import Badge from '../../components/Badge';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
@@ -14,12 +16,6 @@ import Loader from '../../components/Loader';
 import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import { taka } from '../quotes/quoteBits';
-
-const BADGE = {
-  Pending: 'bg-warning-soft text-warning',
-  Approved: 'bg-success-soft text-success',
-  Rejected: 'bg-danger-soft text-danger',
-};
 
 // Member-4: one job's money. What each person can do here:
 // technician: ask for extra money. handler: approve or reject. manager: pay the vendor.
@@ -128,9 +124,7 @@ export default function JobCost() {
                 <li key={extra._id} className="rounded-xl bg-surface p-5 sm:px-6">
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-semibold">{taka(extra.amount)}</p>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${BADGE[extra.status]}`}>
-                      {extra.status}
-                    </span>
+                    <Badge colour={EXTRA_COST_COLOURS[extra.status]}>{extra.status}</Badge>
                   </div>
                   <p className="mt-1 text-sm text-ink-2">{extra.reason}</p>
                   <p className="mt-1 text-xs text-ink-3">

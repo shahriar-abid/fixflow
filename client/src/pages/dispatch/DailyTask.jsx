@@ -51,7 +51,7 @@ function VisitRow({ visit, showDate, schedule }) {
           </div>
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
-              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium capitalize ${inspection ? 'bg-muted text-ink-2' : 'bg-teal-50 text-teal-700'}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium capitalize ${inspection ? 'bg-muted text-ink-2' : 'bg-progress-soft text-progress'}`}>
                 {inspection ? <Search className="size-3.5" /> : <Wrench className="size-3.5" />}{visit.kind}
               </span>
               <span className="font-mono">{visit.code}</span>

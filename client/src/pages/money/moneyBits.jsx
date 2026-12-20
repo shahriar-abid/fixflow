@@ -1,19 +1,11 @@
+import Badge from '../../components/Badge';
+import { MONEY_COLOURS } from '../../constants/statusColours';
 import { taka } from '../quotes/quoteBits';
-
-const COLOURS = {
-  Unpaid: 'bg-danger-soft text-danger',
-  Added: 'bg-warning-soft text-warning',
-  Billed: 'bg-warning-soft text-warning',
-  Paid: 'bg-success-soft text-success',
-  Pending: 'bg-warning-soft text-warning',
-  Disbursed: 'bg-success-soft text-success',
-  Declined: 'bg-muted text-ink-2',
-};
 
 const LABELS = { Added: 'On next monthly bill', Billed: 'In monthly bill' };
 
 export function MoneyStatus({ status }) {
-  return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${COLOURS[status]}`}>{LABELS[status] || status}</span>;
+  return <Badge colour={MONEY_COLOURS[status]}>{LABELS[status] || status}</Badge>;
 }
 
 // "2026-12" -> "December 2026"

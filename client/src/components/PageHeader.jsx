@@ -16,7 +16,7 @@ export default function PageHeader({ back, code, title, badge, subtitle, action 
         <div className="min-w-0">
           {code && <p className="mb-1 font-mono text-sm text-ink-3">{code}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold sm:text-[40px] sm:leading-[44px]">{title}</h1>
+            <h1 className="text-2xl font-bold sm:text-title">{title}</h1>
             {badge}
           </div>
           {subtitle && <p className="mt-2 max-w-2xl text-ink-3">{subtitle}</p>}
