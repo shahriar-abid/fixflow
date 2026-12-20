@@ -42,6 +42,9 @@ const QUOTE_STATUSES = ['Pending', 'Countered', 'Accepted', 'Rejected'];
 // days after completion that a resident can still reopen a repair
 const REOPEN_DAYS = 7;
 
+// roles with their own page for a request; only they can connect Telegram
+const TELEGRAM_ROLES = ['resident', 'manager', 'vendor', 'technician'];
+
 // limits: photos per upload, size of one photo, text lengths, password length
 const MAX_PHOTOS = 5;
 const MAX_PHOTO_MB = 5;
@@ -70,6 +73,7 @@ module.exports = {
   STOCK_ACTIONS,
   QUOTE_STATUSES,
   REOPEN_DAYS,
+  TELEGRAM_ROLES,
   MAX_PHOTOS,
   MAX_PHOTO_MB,
   MAX_TITLE,

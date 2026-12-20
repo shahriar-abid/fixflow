@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
 import { changePassword } from '../../api/auth';
-import { MIN_PASSWORD } from '../../constants';
+import { MIN_PASSWORD, TELEGRAM_ROLES } from '../../constants';
 import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
@@ -64,7 +64,7 @@ export default function Profile() {
           </form>
         </Card>
 
-        {user.role === 'resident' && (
+        {TELEGRAM_ROLES.includes(user.role) && (
           <div className="lg:col-start-2">
             <TelegramCard />
           </div>

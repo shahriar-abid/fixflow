@@ -4,6 +4,9 @@ const assert = require('node:assert/strict');
 // a made-up token turns Telegram on; fetch is replaced below, so nothing is really sent
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 process.env.CLIENT_URL = 'http://fixflow.test';
+process.env.JWT_SECRET = 'test-secret';
+
+const jwt = require('jsonwebtoken');
 
 const { startDb, stopDb, clearDb } = require('./db');
 const { addUser, createBuilding } = require('./people');
@@ -78,4 +81,21 @@ test('/status explains when there is nothing to list', async () => {
 
   await addUser('volt', 'vendor', { telegramChatId: '88' });
   assert.match(await writeToBot(88, '/status'), /for residents/);
+});
+
+test('residents, managers, vendors and technicians can connect; admins and owners cannot', async () => {
+  const server = require('../app').listen(0);
+  try {
+    for (const role of ['resident', 'manager', 'vendor', 'technician', 'owner', 'admin']) {
+      const user = await addUser(role, role);
+      const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/telegram/link`, {
+        method: 'POST', headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(res.status, ['owner', 'admin'].includes(role) ? 403 : 200, role);
+    }
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
 });
