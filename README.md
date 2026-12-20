@@ -54,7 +54,7 @@ flat they live in.
 
 | Member | Feature |
 | --- | --- |
-| Member-1 | When the technician finishes, the resident confirms the repair or says it is not fixed. A completed repair can be rated (1 to 5 stars, optional comment) and reopened within 7 days. The manager sends a reopened job back to Approved and can remind the resident to check a repair. Residents connect Telegram from their profile and get their notifications there too; common-area status changes are posted to the building's Telegram channel. |
+| Member-1 | When the technician finishes, the resident confirms the repair or says it is not fixed. A completed repair can be rated (1 to 5 stars, optional comment) and reopened within 7 days. The manager sends a reopened job back to Approved and can remind the resident to check a repair. Residents, managers, vendors and technicians connect Telegram from their profile and get their notifications there too, with a link to the request; residents send `/status` to the bot to list their open requests; common-area status changes are posted to the building's Telegram channel. |
 
 ## Request statuses
 

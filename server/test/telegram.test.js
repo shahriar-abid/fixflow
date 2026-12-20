@@ -11,6 +11,7 @@ const jwt = require('jsonwebtoken');
 const { startDb, stopDb, clearDb } = require('./db');
 const { addUser, createBuilding } = require('./people');
 const Request = require('../modules/requests/request.model');
+const { notify } = require('../modules/notifications/notification.service');
 const { checkForMessages } = require('../modules/telegram/telegram.service');
 
 const realFetch = global.fetch;
@@ -81,6 +82,26 @@ test('/status explains when there is nothing to list', async () => {
 
   await addUser('volt', 'vendor', { telegramChatId: '88' });
   assert.match(await writeToBot(88, '/status'), /for residents/);
+});
+
+test('a message about a request ends with a link to it on that role\'s page', async () => {
+  const home = await createBuilding();
+  const rahim = await addUser('rahim', 'resident', { telegramChatId: '77' });
+  const volt = await addUser('volt', 'vendor', { telegramChatId: '88' });
+  const nusrat = await addUser('nusrat', 'owner', { telegramChatId: '99' });
+  const request = await addRequest(home, rahim, 'FX-1', 'Submitted', 'Fan stopped');
+
+  await notify(rahim._id, 'Approved.', request._id);
+  await notify(volt._id, 'New job.', request._id);
+  await notify(nusrat._id, 'A quote.', request._id); // owners have no request page
+  await notify(rahim._id, 'New notice.');
+
+  assert.deepEqual(sent.map((message) => message.text), [
+    `Approved.\nhttp://fixflow.test/resident/requests/${request._id}`,
+    `New job.\nhttp://fixflow.test/vendor/requests/${request._id}`,
+    'A quote.',
+    'New notice.',
+  ]);
 });
 
 test('residents, managers, vendors and technicians can connect; admins and owners cannot', async () => {

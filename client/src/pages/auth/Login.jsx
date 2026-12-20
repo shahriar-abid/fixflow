@@ -29,8 +29,9 @@ export default function Login() {
     try {
       const user = await login(form.email, form.password);
       toast.success(`Welcome back, ${user.name}`);
-      const history = /^\/assets\/[a-f0-9]{24}\/history\/?$/i.test(state?.from);
-      navigate(history ? state.from : HOME_PATH[user.role], { replace: true });
+      // a QR code or a Telegram link was opened first: go back to that page
+      const fromLink = /^\/(assets\/[a-f0-9]{24}\/history|[a-z]+\/requests\/[a-f0-9]{24})\/?$/i.test(state?.from);
+      navigate(fromLink ? state.from : HOME_PATH[user.role], { replace: true });
     } catch (err) {
       setErrors(toFieldErrors(err));
       toast.error(err.message);
