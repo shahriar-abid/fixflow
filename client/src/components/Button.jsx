@@ -5,7 +5,7 @@ const VARIANTS = {
   secondary: 'bg-muted text-ink hover:bg-line',
   danger: 'bg-danger text-white hover:opacity-90',
   ghost: 'text-ink-2 hover:bg-muted',
-  link: 'text-ink underline-offset-4 hover:underline',
+  link: 'text-primary underline-offset-4 hover:underline',
 };
 
 const SIZES = {

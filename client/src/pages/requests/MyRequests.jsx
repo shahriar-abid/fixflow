@@ -146,7 +146,7 @@ export default function MyRequests() {
                   </div>
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <PriorityLabel priority={r.priority} />
-                    <span className="text-xs text-ink-3">Updated {formatDate(r.updatedAt)}</span>
+                    <span className="text-xs text-ink-3">Updated <span className="mono">{formatDate(r.updatedAt)}</span></span>
                   </div>
                 </Link>
               </li>
@@ -154,45 +154,32 @@ export default function MyRequests() {
           </ul>
 
           {/* wider screens: a table */}
-          <table className="hidden w-full text-sm md:table">
-            <thead className="border-b border-line text-left text-sm text-ink-3">
+          <table className="list-table max-md:hidden">
+            <thead>
               <tr>
-                <th className="px-6 py-4 font-medium">Request</th>
-                <th className="px-3 py-4 font-medium">Category</th>
-                <th className="px-3 py-4 font-medium">Priority</th>
-                <th className="px-3 py-4 font-medium">Status</th>
-                <th className="px-3 py-4 font-medium">Submitted</th>
-                <th className="px-3 py-4 font-medium">Last update</th>
-                <th className="w-10" />
+                <th>Code</th>
+                <th>Request</th>
+                <th className="max-lg:hidden">Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th className="max-lg:hidden">Last update</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {requests.map((r) => (
                 // the row is clickable, the title link is for keyboard users
-                <tr
-                  key={r._id}
-                  onClick={() => navigate(`/resident/requests/${r._id}`)}
-                  className="cursor-pointer hover:bg-page"
-                >
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <CategoryIcon category={r.category} />
-                      <div>
-                        <Link to={`/resident/requests/${r._id}`} className="font-semibold hover:underline">
-                          {r.title}
-                        </Link>
-                        <p className="text-xs text-ink-3">
-                          <span className="font-mono">{r.code}</span> · {placeLabel(r)}
-                        </p>
-                      </div>
-                    </div>
+                <tr key={r._id} onClick={() => navigate(`/resident/requests/${r._id}`)} className="cursor-pointer">
+                  <td className="mono text-ink-3">{r.code}</td>
+                  <td>
+                    <Link to={`/resident/requests/${r._id}`} className="font-semibold hover:text-primary">{r.title}</Link>
+                    <p className="text-xs text-ink-3">{placeLabel(r)}</p>
                   </td>
-                  <td className="px-3 py-4">{r.category}</td>
-                  <td className="px-3 py-4"><PriorityLabel priority={r.priority} /></td>
-                  <td className="px-3 py-4"><StatusBadge status={r.status} /></td>
-                  <td className="px-3 py-4">{formatDate(r.createdAt)}</td>
-                  <td className="px-3 py-4 text-ink-3">{formatDate(r.updatedAt)}</td>
-                  <td className="pr-4 text-ink-3"><ChevronRight className="size-4" /></td>
+                  <td className="max-lg:hidden">{r.category}</td>
+                  <td><PriorityLabel priority={r.priority} /></td>
+                  <td><StatusBadge status={r.status} /></td>
+                  <td className="mono">{formatDate(r.createdAt)}</td>
+                  <td className="mono text-ink-3 max-lg:hidden">{formatDate(r.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>

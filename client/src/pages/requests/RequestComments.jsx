@@ -61,7 +61,7 @@ export default function RequestComments({ requestId }) {
                   <p className="text-sm">
                     <span className="font-semibold">{comment.author.name}</span>{' '}
                     <span className="capitalize text-ink-3">{comment.author.role}</span>
-                    <span className="text-ink-3"> · {formatDateTime(comment.createdAt)}</span>
+                    <span className="mono ml-2 text-ink-3">{formatDateTime(comment.createdAt)}</span>
                   </p>
                   <p className="mt-1 whitespace-pre-line text-ink-2">{comment.text}</p>
                 </div>

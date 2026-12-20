@@ -22,7 +22,7 @@ export function MoneyRow({ title, meta, amount, status, children }) {
         {meta && <p className="mt-0.5 break-words text-sm text-ink-3">{meta}</p>}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <span className="font-semibold">{amount < 0 ? '−' : ''}{taka(Math.abs(amount))}</span>
+        <span className="mono text-sm font-medium">{amount < 0 ? '−' : ''}{taka(Math.abs(amount))}</span>
         {status && <MoneyStatus status={status} />}
         {children}
       </div>
@@ -35,7 +35,7 @@ export function Figure({ label, value, hint }) {
   return (
     <div className="box p-6">
       <p className="text-sm text-ink-3">{label}</p>
-      <p className="mt-1 text-3xl font-bold">{value}</p>
+      <p className="mono mt-1 text-2xl font-medium">{value}</p>
       {hint && <p className="mt-1 text-sm text-ink-3">{hint}</p>}
     </div>
   );

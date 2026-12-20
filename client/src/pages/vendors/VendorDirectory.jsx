@@ -89,7 +89,7 @@ export default function VendorDirectory() {
           <div key={vendor._id} className="box p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-lg font-bold text-white">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white">
                   {vendor.name.charAt(0)}
                 </span>
                 <div className="min-w-0">

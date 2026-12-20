@@ -5,7 +5,7 @@
   --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
-  /* black and greys instead of a brand colour; only statuses are coloured */
+  /* the one main colour: buttons, links, active menu, banner and logo */
   --color-primary: #141414;
   --color-primary-dark: #000000;
   --color-primary-soft: #f0f0f0;
@@ -53,6 +53,36 @@
     background-color: var(--color-surface);
     border-radius: var(--radius-xl);
   }
+
+  /* every request list: small grey column labels, thin lines between rows */
+  .list-table {
+    width: 100%;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+  .list-table th {
+    padding: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .list-table td {
+    padding: 0.875rem 0.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .list-table :is(th, td):first-child { padding-left: 1.5rem; }
+  .list-table :is(th, td):last-child { padding-right: 1.5rem; }
+  .list-table tbody tr:hover { background-color: var(--color-page); }
+
+  /* request codes, dates and money */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -80,7 +110,7 @@
   /* a clear ring when moving around with the Tab key */
   a:focus-visible,
   button:focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 

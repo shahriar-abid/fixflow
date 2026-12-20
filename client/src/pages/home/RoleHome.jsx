@@ -38,8 +38,8 @@ export default function RoleHome() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl bg-ink px-6 py-8 text-white sm:px-10 sm:py-10">
-        <p className="capitalize text-white/60">{user.role}</p>
+      <div className="rounded-xl bg-primary px-6 py-8 text-white sm:px-10 sm:py-10">
+        <p className="capitalize text-white/90">{user.role}</p>
         <h1 className="mt-2 text-3xl font-bold sm:text-5xl">Welcome back, {isCompany ? user.name : user.name.split(' ')[0]}</h1>
       </div>
 

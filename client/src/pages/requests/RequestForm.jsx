@@ -289,7 +289,7 @@ export default function RequestForm({
 function StepTitle({ number, title }) {
   return (
     <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold">
-      <span className="flex size-7 items-center justify-center rounded-full bg-ink text-sm text-white">{number}</span>
+      <span className="flex size-7 items-center justify-center rounded-full bg-primary text-sm text-white">{number}</span>
       {title}
     </h2>
   );
@@ -303,7 +303,7 @@ function ChoiceButton({ selected, onClick, className = '', children }) {
       onClick={onClick}
       aria-pressed={selected}
       className={`rounded-lg border px-3 py-3 transition ${
-        selected ? 'border-ink bg-page ring-1 ring-ink' : 'border-line hover:border-ink-3'
+        selected ? 'border-primary bg-primary-soft ring-1 ring-primary' : 'border-line hover:border-ink-3'
       } ${className}`}
     >
       {children}

@@ -92,15 +92,15 @@ export default function JobCost() {
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-ink-3">Estimated cost (quote {data.quoteCode})</dt>
-                <dd>{taka(data.estimated)}</dd>
+                <dd className="mono">{taka(data.estimated)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-3">Approved extra costs</dt>
-                <dd>{taka(data.approvedExtra)}</dd>
+                <dd className="mono">{taka(data.approvedExtra)}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
                 <dt>Actual cost{job.status === 'Completed' ? '' : ' so far'}</dt>
-                <dd>{taka(data.actual)}</dd>
+                <dd className="mono">{taka(data.actual)}</dd>
               </div>
             </dl>
 
@@ -123,12 +123,12 @@ export default function JobCost() {
               {extras.map((extra) => (
                 <li key={extra._id} className="box p-5 sm:px-6">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="font-semibold">{taka(extra.amount)}</p>
+                    <p className="mono text-sm font-medium">{taka(extra.amount)}</p>
                     <Badge colour={EXTRA_COST_COLOURS[extra.status]}>{extra.status}</Badge>
                   </div>
                   <p className="mt-1 text-sm text-ink-2">{extra.reason}</p>
                   <p className="mt-1 text-xs text-ink-3">
-                    Asked by {extra.requestedBy.name} · {formatDateTime(extra.createdAt)}
+                    Asked by {extra.requestedBy.name} · <span className="mono">{formatDateTime(extra.createdAt)}</span>
                     {extra.decidedBy ? ` · ${extra.status} by ${extra.decidedBy.name}` : ''}
                   </p>
                   {data.canDecide && extra.status === 'Pending' && (

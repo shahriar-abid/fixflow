@@ -7,7 +7,7 @@ export default function PageHeader({ back, code, title, badge, subtitle, action 
   return (
     <div className="mb-8">
       {back && (
-        <Link to={back.to} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-3 hover:text-ink">
+        <Link to={back.to} className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
           <ArrowLeft className="size-4" /> {back.label}
         </Link>
       )}

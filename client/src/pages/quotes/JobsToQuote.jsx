@@ -84,7 +84,7 @@ export default function JobsToQuote() {
             </p>
             {item.inspectionVisit && item.inspectionVisit.at && (
               <p className="mt-4 inline-flex self-start rounded-full bg-page px-3 py-1 text-sm font-medium">
-                Inspection {formatDateTime(item.inspectionVisit.at)}
+                Inspection <span className="mono">{formatDateTime(item.inspectionVisit.at)}</span>
               </p>
             )}
             <p className="mt-4 text-ink-2">{item.description}</p>

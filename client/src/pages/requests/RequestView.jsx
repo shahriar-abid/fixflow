@@ -86,7 +86,7 @@ export default function RequestView() {
                 {request.reportedBy.name}
                 {request.reportedBy.phone ? ` (${request.reportedBy.phone})` : ''}
               </Detail>
-              <Detail label="Submitted">{formatDateTime(request.createdAt)}</Detail>
+              <Detail label="Submitted"><span className="mono">{formatDateTime(request.createdAt)}</span></Detail>
               {request.vendor && <Detail label="Vendor">{request.vendor.name}</Detail>}
               {request.technician && <Detail label="Technician">{request.technician.name}</Detail>}
               {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}

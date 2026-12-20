@@ -55,7 +55,7 @@ export default function QuoteCard({ quote, canDecide, canRevise, onChanged }) {
       </div>
 
       {/* the price people compare, shown big */}
-      <p className="mt-6 text-4xl font-bold">{taka(currentAmount(quote))}</p>
+      <p className="mono mt-6 text-3xl font-medium">{taka(currentAmount(quote))}</p>
       <p className="text-sm text-ink-3">Current price</p>
 
       <p className="mt-5 text-ink-2">{quote.diagnosis}</p>
@@ -70,7 +70,7 @@ export default function QuoteCard({ quote, canDecide, canRevise, onChanged }) {
       <ol className="mt-2 space-y-2 text-sm">
         {quote.offers.map((offer) => (
           <li key={offer._id}>
-            <span className="font-medium">{taka(offer.amount)}</span> by {offer.by.name}
+            <span className="mono">{taka(offer.amount)}</span> by {offer.by.name}
             <span className="block text-xs text-ink-3">
               {formatDateTime(offer.at)}
               {offer.note ? ` · ${offer.note}` : ''}
@@ -123,7 +123,7 @@ function Row({ label, value }) {
   return (
     <div className="flex justify-between">
       <dt className="text-ink-3">{label}</dt>
-      <dd>{value}</dd>
+      <dd className="mono">{value}</dd>
     </div>
   );
 }

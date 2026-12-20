@@ -34,7 +34,7 @@ export default function AuthCard({ title, subtitle, children }) {
           <ol className="mt-10 max-w-md space-y-3">
             {STEPS.map((step, index) => (
               <li key={step.title} className="flex gap-4 box p-6">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
                   {index + 1}
                 </span>
                 <div>

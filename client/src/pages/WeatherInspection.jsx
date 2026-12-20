@@ -46,14 +46,14 @@ function Forecast({ data, run, busy }) {
 
   return (
     <section aria-label="Building forecast" className="space-y-3">
-      <div className="overflow-hidden rounded-xl bg-ink text-white">
+      <div className="overflow-hidden rounded-xl bg-primary text-white">
         <div className="forecast-summary grid items-center gap-6 p-6 sm:p-8">
           <div>
-            <p className="flex items-center gap-2 text-sm text-white/60">
+            <p className="flex items-center gap-2 text-sm text-white/90">
               <CloudSun className="size-5" /> 48-hour forecast
             </p>
             <h2 className="mt-1 text-xl font-semibold">{building}</h2>
-            <button className="mt-2 flex items-center gap-1 text-xs text-white/70 underline underline-offset-4 hover:text-white"
+            <button className="mt-2 flex items-center gap-1 text-xs text-white/90 underline underline-offset-4 hover:text-white"
               aria-expanded={location} onClick={() => { setLocation(!location); setDemo(false); }}>
               <MapPin className="size-3.5" /> {point ? (point.approximate ? 'Edit approximate location' : 'Edit location') : 'Set location'}
             </button>
@@ -62,13 +62,13 @@ function Forecast({ data, run, busy }) {
             <div className="grid grid-cols-3 divide-x divide-white/20">
               {metrics.map(([Icon, title, value, unit]) => (
                 <div key={title} className="text-center">
-                  <Icon className="mx-auto mb-1 size-5 text-white/60" />
-                  <p className="text-xs text-white/70">{title}</p>
+                  <Icon className="mx-auto mb-1 size-5 text-white/90" />
+                  <p className="text-xs text-white/90">{title}</p>
                   <p className="mt-1 text-xl font-semibold sm:text-2xl">{value} <span className="text-xs font-normal">{unit}</span></p>
                 </div>
               ))}
             </div>
-          ) : <p className="text-sm text-white/70">{point ? 'Check the weather to load the first forecast.' : 'Save the building location to enable forecasts.'}</p>}
+          ) : <p className="text-sm text-white/90">{point ? 'Check the weather to load the first forecast.' : 'Save the building location to enable forecasts.'}</p>}
           <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
             <Button variant="secondary" onClick={() => run(checkWeather)} disabled={!point || busy}>
               <RefreshCw className="size-4" /> Check Weather Now
@@ -79,7 +79,7 @@ function Forecast({ data, run, busy }) {
             </button>}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-white/10 px-6 py-3 text-xs text-white/70 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white/10 px-6 py-3 text-xs text-white/90 sm:px-8">
           {live && <span className="flex items-center gap-2 font-medium text-white">
             {forecast.alerts.length ? <CircleAlert className="size-4 shrink-0 text-amber-300" /> : <CheckCircle2 className="size-4 text-teal-300" />}
             {forecast.alerts.length ? forecast.alerts.join(' · ') : 'No forecast alerts'}
@@ -102,7 +102,7 @@ function Forecast({ data, run, busy }) {
           {conditions.map(value => {
             const Icon = icons[value];
             return <button key={value} aria-pressed={value === condition} onClick={() => setCondition(value)}
-              className="flex flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold hover:bg-page aria-pressed:border-ink aria-pressed:bg-page sm:flex-row">
+              className="flex flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft sm:flex-row">
               <Icon className="size-5" />{value}</button>;
           })}
         </div>
@@ -268,7 +268,7 @@ function History({ alerts, visible, selected, manager, select, filter, setFilter
             const next = nextStep(a, manager);
             return (
               <button key={a._id} aria-pressed={selected._id === a._id} onClick={() => select(a)}
-                className="w-full rounded-lg border p-4 text-left text-sm hover:bg-page aria-pressed:border-ink aria-pressed:bg-page">
+                className="w-full rounded-lg border p-4 text-left text-sm hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft">
                 <span className="flex items-center gap-2 font-semibold">
                   <Icon className="size-4 text-primary" />{a.condition}
                   {a.demo && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">Demo</span>}
@@ -297,7 +297,7 @@ function PhasePicker({ alert, phase, select }) {
         const label = status(stage);
         return (
           <button key={p} aria-pressed={phase === p} onClick={() => select(p)}
-            className="rounded-lg border p-4 text-left text-sm hover:bg-page aria-pressed:border-ink aria-pressed:bg-page aria-pressed:ring-1 aria-pressed:ring-ink">
+            className="rounded-lg border p-4 text-left text-sm hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:ring-1 aria-pressed:ring-primary">
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">{p === 'before' ? 'Before' : 'After'} {alert.condition.toLowerCase()}</span>
               <Badge colour={INSPECTION_COLOURS[label]}>{label}</Badge>

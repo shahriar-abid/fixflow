@@ -86,7 +86,7 @@ export default function MyTechnicians() {
           {technicians.map((technician) => (
             <div key={technician._id} className="box p-6">
               <div className="flex items-center justify-between">
-                <span className="flex size-12 items-center justify-center rounded-full bg-ink text-lg font-semibold text-white">
+                <span className="flex size-12 items-center justify-center rounded-full bg-primary text-lg font-semibold text-white">
                   {technician.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="text-sm">

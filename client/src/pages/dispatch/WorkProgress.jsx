@@ -62,7 +62,7 @@ function Log({ updates }) {
       {[...updates].reverse().map((entry) => (
         <li key={entry._id} className={`rounded-lg p-3 ${entry.technicianNote ? 'bg-page' : 'border border-line'}`}>
           <p className="wrap-anywhere whitespace-pre-line">{entry.note}</p>
-          <p className="mt-1 text-xs text-ink-3">{entry.technicianNote ? 'Technician' : 'System'} · {formatDateTime(entry.at)}</p>
+          <p className="mt-1 text-xs text-ink-3">{entry.technicianNote ? 'Technician' : 'System'} · <span className="mono">{formatDateTime(entry.at)}</span></p>
         </li>
       ))}
     </ol>
@@ -111,7 +111,7 @@ function Photos({ photos, onChange }) {
             ))}
           </div>
           {onChange && photos[stage].length < 5 && (
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-ink-3 bg-page py-6 text-sm font-semibold transition-colors hover:bg-muted focus-within:ring-2 focus-within:ring-ink">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-ink-3 bg-page py-6 text-sm font-semibold transition-colors hover:bg-muted focus-within:ring-2 focus-within:ring-primary">
               <Camera className="size-4" /> Add {stage} photos
               <input type="file" className="sr-only" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => {
                 addFiles(stage, Array.from(e.target.files));
@@ -173,7 +173,7 @@ export function WorkReport({ work }) {
   return (
     <section className={card}>
       <h2 className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-5 text-success" />Repair report</h2>
-      <p className="text-sm text-ink-3">Submitted {formatDateTime(work.submittedAt)} · Labour time {duration(work.labourMs)}</p>
+      <p className="text-sm text-ink-3">Submitted <span className="mono">{formatDateTime(work.submittedAt)}</span> · Labour time {duration(work.labourMs)}</p>
       <div className="space-y-3 text-sm wrap-anywhere">
         <p className="whitespace-pre-line"><strong className="block">Diagnosis</strong>{work.diagnosis}</p>
         <p className="whitespace-pre-line"><strong className="block">Completion notes</strong>{work.completionNotes}</p>

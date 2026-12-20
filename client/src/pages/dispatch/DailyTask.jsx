@@ -205,7 +205,7 @@ export default function DailyTask() {
                 </div>
                 <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
                   <Button variant="secondary" onClick={() => setDay(today)}>Today</Button>
-                  <input aria-label="Choose date" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className="h-11 rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-ink" />
+                  <input aria-label="Choose date" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className="h-11 rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-primary" />
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-2">
@@ -232,13 +232,13 @@ export default function DailyTask() {
                 <label className="relative w-full sm:w-64">
                   <Search className="absolute left-3.5 top-3.5 size-4 text-ink-3" />
                   <input type="search" aria-label="Search visits" placeholder="Search by job, ID or address" value={search}
-                    onChange={(e) => update({ search: e.target.value })} className="h-11 w-full rounded-lg border border-line bg-surface pl-10 pr-3 text-sm outline-none focus:border-ink focus:ring-4 focus:ring-black/5" />
+                    onChange={(e) => update({ search: e.target.value })} className="h-11 w-full rounded-lg border border-line bg-surface pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10" />
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 {filters.map(({ id, label, match }) => (
                   <button key={id} aria-pressed={filter.id === id} onClick={() => update({ type: id === 'all' ? '' : id })}
-                    className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${filter.id === id ? 'bg-ink text-white' : 'bg-muted text-ink-2 hover:bg-line'}`}>
+                    className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${filter.id === id ? 'bg-primary text-white' : 'bg-muted text-ink-2 hover:bg-line'}`}>
                     {label}<span className="text-xs tabular-nums opacity-60">{tasks.filter(match).length}</span>
                   </button>
                 ))}

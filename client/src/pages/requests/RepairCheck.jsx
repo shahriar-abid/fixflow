@@ -80,7 +80,7 @@ export default function RepairCheck({ request, onUpdated }) {
             <p className="mt-3 rounded-lg bg-page p-3 text-sm text-ink-2">
               “{lastEntry.note}”
               <span className="mt-1 block text-xs text-ink-3">
-                {lastEntry.by ? lastEntry.by.name : ''} · {formatDateTime(lastEntry.at)}
+                {lastEntry.by ? lastEntry.by.name : ''} · <span className="mono">{formatDateTime(lastEntry.at)}</span>
               </span>
             </p>
           )}

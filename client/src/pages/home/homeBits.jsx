@@ -30,7 +30,7 @@ export function Attention({ title = 'Needs your attention', empty = 'Nothing is 
           icon={item.icon}
           title={item.title}
           meta={item.meta}
-          right={<span className="rounded-full bg-ink px-3 py-1 text-sm font-semibold text-white">{item.count}</span>}
+          right={<span className="rounded-full mono bg-primary px-3 py-1 text-white">{item.count}</span>}
         />
       ))}
     </ListCard>
@@ -58,7 +58,7 @@ export function VisitRow({ visit, to, showTechnician = false }) {
       <Link to={to} className="block px-5 py-4 transition-colors hover:bg-page sm:px-6">
         <p className="font-mono text-xs text-ink-3">{visit.code}</p>
         <p className="break-words font-semibold">{visit.title}</p>
-        <p className="mt-0.5 text-sm text-ink-2">{kind} · {dhakaTime(visit.at)}</p>
+        <p className="mt-0.5 text-sm text-ink-2">{kind} · <span className="mono">{dhakaTime(visit.at)}</span></p>
         <p className="text-sm text-ink-3">{visit.place}{showTechnician ? ` · ${visit.technician}` : ''}</p>
       </Link>
     </li>
@@ -76,7 +76,7 @@ export function NextMeeting({ meeting, building }) {
       ) : (
         <p className="text-sm text-ink-3">No meeting is planned yet.</p>
       )}
-      <Link to={`/community?tab=meetings${building ? `&building=${building}` : ''}`} className="mt-4 inline-block text-sm font-semibold hover:underline">Open meetings</Link>
+      <Link to={`/community?tab=meetings${building ? `&building=${building}` : ''}`} className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">Open meetings</Link>
     </Card>
   );
 }
@@ -104,7 +104,7 @@ export function News({ news }) {
             </li>
           ))}
         </ul>
-        <Link to={`/maintenance-posts?tab=Notices&building=${building._id}`} className="mt-4 inline-block text-sm font-semibold hover:underline">All notices</Link>
+        <Link to={`/maintenance-posts?tab=Notices&building=${building._id}`} className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">All notices</Link>
       </Card>
       <NextMeeting meeting={building.nextMeeting} building={building._id} />
     </div>

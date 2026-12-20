@@ -73,7 +73,7 @@ export default function MyFlat() {
               <li key={request._id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0">
                   <p className="break-words font-semibold">{request.title}</p>
-                  <p className="text-sm text-ink-3">{request.code} · {formatDate(request.createdAt)}</p>
+                  <p className="text-sm text-ink-3"><span className="mono">{request.code}</span> · <span className="mono">{formatDate(request.createdAt)}</span></p>
                 </div>
                 <StatusBadge status={request.status} />
               </li>

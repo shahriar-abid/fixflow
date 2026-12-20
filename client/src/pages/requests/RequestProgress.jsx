@@ -23,7 +23,7 @@ export default function RequestProgress({ status }) {
         const active = index === current && !done;
         return (
           <li key={stage.label}>
-            <div className={`h-1.5 rounded-full ${done || active ? 'bg-ink' : 'bg-muted'}`} />
+            <div className={`h-1.5 rounded-full ${done || active ? 'bg-primary' : 'bg-muted'}`} />
             <p className={`mt-2 flex items-center gap-1 text-xs sm:text-sm ${done || active ? 'font-semibold text-ink' : 'text-ink-3'}`}>
               {done && <Check className="hidden size-3.5 sm:block" />}
               {stage.label}

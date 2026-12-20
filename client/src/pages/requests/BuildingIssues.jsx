@@ -80,7 +80,7 @@ export default function BuildingIssues() {
                 {issue.title}
               </Link>
               <p className="mt-1 text-sm text-ink-3">
-                {placeLabel(issue)} · reported by {isMine ? 'you' : issue.reportedBy.name} on {formatDate(issue.createdAt)}
+                {placeLabel(issue)} · reported by {isMine ? 'you' : issue.reportedBy.name} on <span className="mono">{formatDate(issue.createdAt)}</span>
               </p>
 
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">

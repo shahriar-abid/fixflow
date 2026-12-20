@@ -91,7 +91,7 @@ export default function RequestDetail() {
                 <PriorityLabel priority={request.priority} />
               </Detail>
               <Detail label="Quote handled by">{handlerLabel(request.handler)}</Detail>
-              <Detail label="Submitted">{formatDateTime(request.createdAt)}</Detail>
+              <Detail label="Submitted"><span className="mono">{formatDateTime(request.createdAt)}</span></Detail>
               {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}
               {request.asset && (
                 <Detail label="Appliance">

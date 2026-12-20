@@ -27,7 +27,7 @@ export default function CheckResult({ check, onAnswer }) {
   return (
     <div>
       <p className="text-sm text-ink-3">
-        {check.by.name ? `${check.by.name} · ` : ''}{formatDateTime(check.createdAt)}
+        {check.by.name ? `${check.by.name} · ` : ''}<span className="mono">{formatDateTime(check.createdAt)}</span>
       </p>
       <ul className="divide-y divide-line">
         {check.items.map((item) => (

@@ -95,7 +95,7 @@ export default function ComplaintDetail() {
           <ul className="space-y-3">
             {complaint.thread.map((message) => (
               <li key={message._id} className="rounded-xl bg-page px-4 py-3">
-                <p className="text-sm text-ink-3"><span className="font-semibold text-ink">{message.by.name}</span> · {formatDateTime(message.at)}</p>
+                <p className="text-sm text-ink-3"><span className="font-semibold text-ink">{message.by.name}</span> · <span className="mono">{formatDateTime(message.at)}</span></p>
                 <p className="mt-1 whitespace-pre-wrap break-words">{message.text}</p>
               </li>
             ))}

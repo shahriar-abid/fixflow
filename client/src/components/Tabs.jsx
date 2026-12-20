@@ -9,7 +9,7 @@ export default function Tabs({ tabs, value, onChange }) {
           type="button"
           onClick={() => onChange(tab.value)}
           className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-            value === tab.value ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'
+            value === tab.value ? 'bg-surface text-primary shadow-sm' : 'text-ink-3 hover:text-ink'
           }`}
         >
           {tab.label}

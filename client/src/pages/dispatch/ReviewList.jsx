@@ -4,15 +4,11 @@ import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { getRequestsByStatus } from '../../api/dispatch';
 import { getJobsToClose } from '../../api/requests';
 import { REQUEST_STATUS } from '../../constants';
-import { formatDate } from '../../lib/format';
 import EmptyState from '../../components/EmptyState';
-import ListRow from '../../components/ListRow';
 import Loader from '../../components/Loader';
 import PageHeader from '../../components/PageHeader';
+import RequestTable from '../../components/RequestTable';
 import Tabs from '../../components/Tabs';
-import { PriorityLabel } from '../requests/RequestBits';
-import { categoryIcon } from '../requests/requestOptions';
-import StatusBadge from '../../components/StatusBadge';
 
 // the three steps the manager works on
 const TABS = [
@@ -54,26 +50,9 @@ export default function ReviewList() {
       {!loading && !error && requests.length === 0 && <EmptyState title="Nothing here" text="No request is in this step right now." />}
 
       {!loading && !error && requests.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden box">
-          {requests.map((request) => (
-            <ListRow
-              key={request._id}
-              to={`/manager/requests/${request._id}`}
-              icon={categoryIcon(request.category)}
-              code={request.code}
-              title={request.title}
-              meta={`${request.scope === 'common' ? `Common area: ${request.area}` : `Flat ${request.flat.no}`} · ${request.reportedBy.name} · ${formatDate(request.createdAt)}${request.vendor ? ` · Vendor: ${request.vendor.name}` : ''}`}
-              right={
-                <>
-                  <StatusBadge status={request.status} />
-                  <span className="text-sm">
-                    <PriorityLabel priority={request.priority} />
-                  </span>
-                </>
-              }
-            />
-          ))}
-        </ul>
+        <div className="overflow-hidden box">
+          <RequestTable requests={requests} path="/manager/requests" full />
+        </div>
       )}
     </div>
   );

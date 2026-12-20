@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, Wrench, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { runMaintenanceCheck } from '../api/assets';
 import { APP_NAME } from '../constants';
@@ -10,13 +10,13 @@ import NotificationBell from '../components/NotificationBell';
 
 const linkClass = ({ isActive }) =>
   `flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors ${
-    isActive ? 'bg-ink text-white' : 'text-ink-2 hover:bg-muted hover:text-ink'
+    isActive ? 'bg-primary text-white' : 'text-ink-2 hover:bg-muted hover:text-ink'
   }`;
 
 // smaller links without icons, for the roles with a long menu
 const compactLinkClass = ({ isActive }) =>
   `whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-colors ${
-    isActive ? 'bg-ink text-white' : 'text-ink-2 hover:bg-muted hover:text-ink'
+    isActive ? 'bg-primary text-white' : 'text-ink-2 hover:bg-muted hover:text-ink'
   }`;
 
 // top bar with the role's menu, the page itself is <Outlet />.
@@ -147,22 +147,15 @@ export default function DashboardLayout() {
   );
 }
 
-// black square with a wrench, then the name
-export function Logo({ light = false }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span className={`flex size-8 items-center justify-center rounded-[10px] ${light ? 'bg-white text-ink' : 'bg-ink text-white'}`}>
-        <Wrench className="size-4" />
-      </span>
-      <span className="text-xl font-bold">{APP_NAME}</span>
-    </span>
-  );
+// the name is the logo
+export function Logo() {
+  return <span className="text-2xl font-bold text-primary">{APP_NAME}</span>;
 }
 
 // round badge with the first letter of the name
 function Avatar({ name }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
       {name.charAt(0).toUpperCase()}
     </span>
   );

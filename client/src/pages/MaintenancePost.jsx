@@ -175,7 +175,7 @@ function Poll({ poll, manager, send, busy }) {
         const mine = poll.myVote === i;
         return (
           <label key={i} className={'block rounded-lg border p-4 text-sm ' + (canVote ? 'cursor-pointer hover:border-primary ' : '') +
-            ((canVote && selected === i) || mine ? 'border-ink bg-page' : '')}>
+            ((canVote && selected === i) || mine ? 'border-primary bg-primary-soft' : '')}>
             <span className="flex flex-wrap items-center gap-2">
               {canVote && <input type="radio" name="option" checked={selected === i} onChange={() => setSelected(i)} />}
               <span className="font-semibold">{option.label}</span>

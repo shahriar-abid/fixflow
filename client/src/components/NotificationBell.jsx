@@ -79,7 +79,7 @@ export default function NotificationBell() {
                 className="flex w-full gap-3 border-b border-line px-4 py-3 text-left text-sm last:border-b-0 hover:bg-page"
               >
                 {/* a dark dot marks an unread one */}
-                <span className={`mt-1.5 size-2 shrink-0 rounded-full ${item.read ? 'bg-transparent' : 'bg-ink'}`} />
+                <span className={`mt-1.5 size-2 shrink-0 rounded-full ${item.read ? 'bg-transparent' : 'bg-primary'}`} />
                 <span className={item.read ? 'text-ink-3' : 'font-medium text-ink'}>
                   {item.text}
                   <span className="mt-1 block text-xs font-normal text-ink-3">{formatDateTime(item.createdAt)}</span>

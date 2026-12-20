@@ -102,7 +102,7 @@ export default function ReviewRequest() {
                   {request.vendor && <Detail label="Vendor">{request.vendor.name}</Detail>}
                   {request.technician && <Detail label="Technician">{request.technician.name}</Detail>}
                   {request.inspectionVisit && request.inspectionVisit.at && (
-                    <Detail label="Inspection">{formatDateTime(request.inspectionVisit.at)}</Detail>
+                    <Detail label="Inspection"><span className="mono">{formatDateTime(request.inspectionVisit.at)}</span></Detail>
                   )}
                 </dl>
                 <ManagerCloseActions request={request} onDone={load} />

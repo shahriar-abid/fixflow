@@ -46,7 +46,7 @@ export default function Profile() {
 
       <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
         <div className="box p-8 text-center lg:self-start">
-          <span className="mx-auto flex size-20 items-center justify-center rounded-full bg-ink text-3xl font-bold text-white">
+          <span className="mx-auto flex size-20 items-center justify-center rounded-full bg-primary text-3xl font-bold text-white">
             {user.name.charAt(0).toUpperCase()}
           </span>
           <p className="mt-5 text-xl font-semibold">{user.name}</p>
