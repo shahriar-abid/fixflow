@@ -92,7 +92,7 @@ export default function MyRequests() {
         action={newRequestButton}
       />
 
-      <div className="mb-4 grid gap-3 rounded-xl bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-4 grid gap-3 box p-5 sm:grid-cols-2 lg:grid-cols-5">
         <Select label="Status" name="status" value={status} onChange={(e) => setParam('status', e.target.value)} placeholder="Any status" options={STATUS_OPTIONS} />
         <Select label="Place" name="place" value={place} onChange={(e) => setParam('place', e.target.value)} placeholder="Anywhere" options={PLACE_OPTIONS} />
         <Input label="Created from" name="from" type="date" value={from} onChange={(e) => setParam('from', e.target.value)} />
@@ -125,7 +125,7 @@ export default function MyRequests() {
           action={newRequestButton}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl bg-surface">
+        <div className="overflow-hidden box">
           {/* phone: one card per request */}
           <ul className="divide-y divide-line md:hidden">
             {requests.map((r) => (

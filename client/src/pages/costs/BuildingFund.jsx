@@ -38,7 +38,7 @@ const TABS = [
 // one vendor who is waiting for money
 function PayRow({ item, to, note, working, onPay }) {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4">
+    <li className="flex items-center justify-between gap-3 box px-5 py-4">
       <div className="min-w-0">
         <Link to={to} className="font-mono text-xs text-primary hover:underline">{item.code}</Link>
         <p className="truncate font-semibold">{item.title}</p>
@@ -143,7 +143,7 @@ export default function BuildingFund() {
               </ul>
             </section>
 
-            <form onSubmit={handleExpense} noValidate className="space-y-4 rounded-xl bg-surface p-5 sm:p-6">
+            <form onSubmit={handleExpense} noValidate className="space-y-4 box p-5 sm:p-6">
               <h2 className="font-semibold">Record other spending</h2>
               <Input label="Name *" name="name" maxLength={150} placeholder="e.g. Cleaning" value={form.name} onChange={handleChange} error={errors.name} />
               <Input label="Details" name="details" maxLength={300} value={form.details} onChange={handleChange} error={errors.details} />
@@ -156,7 +156,7 @@ export default function BuildingFund() {
 
           <section className="mt-8">
             <h2 className="mb-3 text-xl font-semibold">History</h2>
-            <ul className="divide-y divide-line rounded-xl bg-surface">
+            <ul className="divide-y divide-line box">
               {fund.entries.map((entry) => (
                 <li key={entry._id} className="flex items-start justify-between gap-3 px-5 py-4 text-sm sm:px-6">
                   <div className="min-w-0">

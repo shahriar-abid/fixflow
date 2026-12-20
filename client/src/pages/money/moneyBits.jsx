@@ -33,7 +33,7 @@ export function MoneyRow({ title, meta, amount, status, children }) {
 // a big number with a label above it
 export function Figure({ label, value, hint }) {
   return (
-    <div className="rounded-xl bg-surface p-6">
+    <div className="box p-6">
       <p className="text-sm text-ink-3">{label}</p>
       <p className="mt-1 text-3xl font-bold">{value}</p>
       {hint && <p className="mt-1 text-sm text-ink-3">{hint}</p>}

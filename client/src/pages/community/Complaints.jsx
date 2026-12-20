@@ -42,7 +42,7 @@ export default function Complaints({ board }) {
 
       {complaints.length === 0 && <EmptyState title="No complaints" text="Noise, parking, a guard or a building rule: anything that is not a repair." />}
       {complaints.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+        <ul className="divide-y divide-line overflow-hidden box">
           {complaints.map((complaint) => (
             <ListRow
               key={complaint._id}

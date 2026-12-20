@@ -128,7 +128,7 @@ export default function VendorJobs() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {jobs.map((item) => (
-          <div key={item._id} className="flex flex-col rounded-xl bg-surface p-6">
+          <div key={item._id} className="flex flex-col box p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-xs text-ink-3">{item.code}</p>

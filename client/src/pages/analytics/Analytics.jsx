@@ -105,7 +105,7 @@ export default function Analytics() {
         action={<Button variant="secondary" onClick={handleDownload}><Download className="size-4" /> Download CSV</Button>}
       />
 
-      <form onSubmit={handleApply} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-surface p-5 sm:p-6">
+      <form onSubmit={handleApply} className="mb-4 flex flex-wrap items-end gap-3 box p-5 sm:p-6">
         <Input label="From" name="from" type="date" max={to || todayText()} value={from} onChange={(e) => setFrom(e.target.value)} />
         <Input label="To" name="to" type="date" min={from} max={todayText()} value={to} onChange={(e) => setTo(e.target.value)} />
         <Button type="submit" loading={working}>

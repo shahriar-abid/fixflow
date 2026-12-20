@@ -88,7 +88,7 @@ export default function JobCost() {
         <EmptyState title="No cost yet" text="The costs appear after a quote is accepted." />
       ) : (
         <>
-          <section className="rounded-xl bg-surface p-5 sm:p-6">
+          <section className="box p-5 sm:p-6">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-ink-3">Estimated cost (quote {data.quoteCode})</dt>
@@ -121,7 +121,7 @@ export default function JobCost() {
 
             <ul className="space-y-3">
               {extras.map((extra) => (
-                <li key={extra._id} className="rounded-xl bg-surface p-5 sm:px-6">
+                <li key={extra._id} className="box p-5 sm:px-6">
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-semibold">{taka(extra.amount)}</p>
                     <Badge colour={EXTRA_COST_COLOURS[extra.status]}>{extra.status}</Badge>
@@ -147,7 +147,7 @@ export default function JobCost() {
           </section>
 
           {data.canRequestExtra && (
-            <form onSubmit={handleAsk} noValidate className="mt-6 space-y-4 rounded-xl bg-surface p-5 sm:p-6">
+            <form onSubmit={handleAsk} noValidate className="mt-6 space-y-4 box p-5 sm:p-6">
               <h2 className="font-semibold">Ask for an extra amount</h2>
               <Input
                 label="Amount (taka) *"

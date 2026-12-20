@@ -84,7 +84,7 @@ export default function MyTechnicians() {
       {technicians.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {technicians.map((technician) => (
-            <div key={technician._id} className="rounded-xl bg-surface p-6">
+            <div key={technician._id} className="box p-6">
               <div className="flex items-center justify-between">
                 <span className="flex size-12 items-center justify-center rounded-full bg-ink text-lg font-semibold text-white">
                   {technician.name.charAt(0).toUpperCase()}

@@ -20,7 +20,7 @@ export default function RequestSubmitted({ request, onSubmitAnother }) {
   ];
 
   return (
-    <div className="mx-auto max-w-lg rounded-xl bg-surface p-8 text-center sm:p-10">
+    <div className="mx-auto max-w-lg box p-8 text-center sm:p-10">
       <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
         <Check className="size-7" />
       </div>

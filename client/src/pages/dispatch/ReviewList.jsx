@@ -54,7 +54,7 @@ export default function ReviewList() {
       {!loading && !error && requests.length === 0 && <EmptyState title="Nothing here" text="No request is in this step right now." />}
 
       {!loading && !error && requests.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+        <ul className="divide-y divide-line overflow-hidden box">
           {requests.map((request) => (
             <ListRow
               key={request._id}

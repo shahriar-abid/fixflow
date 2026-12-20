@@ -110,7 +110,7 @@ export default function AssetForm() {
     <div className="mx-auto max-w-2xl">
       <PageHeader back={{ to: backTo, label: 'Back' }} title={isEdit ? 'Edit asset' : 'Add asset'} />
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5 rounded-xl bg-surface p-6 sm:p-8">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5 box p-6 sm:p-8">
         <Input label="Name *" name="name" placeholder="e.g. Passenger lift 1" maxLength={80} value={form.name} onChange={handleChange} error={errors.name} />
 
         <div className="grid gap-4 sm:grid-cols-2">

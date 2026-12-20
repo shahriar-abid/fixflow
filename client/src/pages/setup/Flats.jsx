@@ -161,7 +161,7 @@ export default function Flats() {
 
       {tab === 'flats' && flats.length === 0 && <EmptyState title="No flats yet" text="Add the flats of this building." />}
       {tab === 'flats' && flats.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+        <ul className="divide-y divide-line overflow-hidden box">
           {flats.map((flat) => (
             <li key={flat._id} className="flex flex-col gap-3 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">

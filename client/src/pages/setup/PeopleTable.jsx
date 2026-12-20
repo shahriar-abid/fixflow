@@ -38,7 +38,7 @@ export default function PeopleTable({ people, onChanged, canSetCommittee = false
 
   return (
     <>
-      <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+      <ul className="divide-y divide-line overflow-hidden box">
         {people.map((person) => (
           <li key={person._id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="min-w-0">

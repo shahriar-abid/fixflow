@@ -95,7 +95,7 @@ export default function EditRequest() {
         title={isRejected ? 'Edit and resend' : 'Edit request'}
       />
 
-      <div className="mb-4 flex max-w-3xl items-start gap-3 rounded-xl bg-surface p-5 text-sm">
+      <div className="mb-4 flex max-w-3xl items-start gap-3 box p-5 text-sm">
         <Info className="mt-0.5 size-4 shrink-0" />
         {isRejected ? (
           <p>

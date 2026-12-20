@@ -37,7 +37,7 @@ export default function QuoteList() {
       {quotes.length === 0 && <EmptyState title="No quotes yet" text="A quote appears here after a technician inspects a job." />}
 
       {quotes.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+        <ul className="divide-y divide-line overflow-hidden box">
           {quotes.map((quote) => (
             // /manager/quotes/:requestId, /resident/quotes/:requestId ...
             <ListRow

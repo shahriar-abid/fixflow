@@ -17,7 +17,7 @@ import { taka } from '../quotes/quoteBits';
 
 function StatCard({ icon: Icon, label, value, color }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-surface p-4 sm:p-5">
+    <div className="flex items-center gap-3 box p-4 sm:p-5">
       <span className={`hidden rounded-lg p-2 sm:block ${color}`}><Icon className="size-5" /></span>
       <div className="min-w-0">
         <p className="text-xs font-medium text-ink-3">{label}</p>
@@ -91,7 +91,7 @@ export default function PartList() {
       ) : !visible.length ? (
         <EmptyState title="No matching parts" text="Try another search or stock level." />
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl bg-surface">
+        <ul className="divide-y overflow-hidden box">
           {visible.map((part) => {
             const level = stockStatus(part);
             return (

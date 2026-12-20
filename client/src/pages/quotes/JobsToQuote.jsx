@@ -76,7 +76,7 @@ export default function JobsToQuote() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {jobs.map((item) => (
-          <div key={item._id} className="flex flex-col rounded-xl bg-surface p-6">
+          <div key={item._id} className="flex flex-col box p-6">
             <p className="font-mono text-xs text-ink-3">{item.code}</p>
             <p className="text-lg font-semibold">{item.title}</p>
             <p className="mt-1 text-sm text-ink-3">

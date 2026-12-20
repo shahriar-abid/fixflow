@@ -196,7 +196,7 @@ export default function DailyTask() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0 space-y-4">
           {!allDates && (
-            <div className="rounded-xl bg-surface p-4 sm:p-6">
+            <div className="box p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex w-full items-center justify-between gap-1 sm:w-auto">
                   <Button variant="secondary" size="icon" aria-label="Previous week" onClick={() => setDay(shiftDay(day, -7))}><ChevronLeft className="size-4" /></Button>
@@ -225,7 +225,7 @@ export default function DailyTask() {
             </div>
           )}
 
-          <section className="overflow-hidden rounded-xl bg-surface">
+          <section className="overflow-hidden box">
             <div className="space-y-3 border-b border-line p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-semibold">{allDates ? 'All dates' : `${day === today ? 'Today' : selected.toLocaleDateString('en-GB', { ...zone, weekday: 'long' })}, ${shortDate(selected)}`}</h2>
@@ -260,7 +260,7 @@ export default function DailyTask() {
         </section>
 
         <aside className="min-w-0 space-y-5">
-          <section className="space-y-3 rounded-xl bg-surface p-5 sm:p-6">
+          <section className="space-y-3 box p-5 sm:p-6">
             <SectionTitle icon={CloudRain}>Weather inspections</SectionTitle>
             {(data.weather || []).filter(w => allDates || dayKey(w.at) === day || (w.demo && day === today)).map(w => (
               <Link key={w.id + w.phase} to={`/technician/weather?id=${w.id}&phase=${w.phase}`}
@@ -276,7 +276,7 @@ export default function DailyTask() {
             </Link>
           </section>
           {!allDates && ongoing.length > 0 && (
-            <section className="space-y-3 rounded-xl bg-surface p-5 sm:p-6">
+            <section className="space-y-3 box p-5 sm:p-6">
               <SectionTitle icon={Wrench}>Ongoing repairs</SectionTitle>
               {ongoing.map((visit) => (
                 <Link key={visit.request} to={`/technician/requests/${visit.request}/work`} state={{ schedule }}
@@ -287,7 +287,7 @@ export default function DailyTask() {
               ))}
             </section>
           )}
-          {!allDates && nearby.length > 0 && <section className="rounded-xl bg-surface p-5 sm:p-6">
+          {!allDates && nearby.length > 0 && <section className="box p-5 sm:p-6">
             <SectionTitle icon={CalendarClock}>{upcoming.length ? 'Coming up' : 'Recent visits'}</SectionTitle>
             <div className="mt-2 divide-y divide-line">
               {nearby.map((visit) => (
@@ -298,7 +298,7 @@ export default function DailyTask() {
               ))}
             </div>
           </section>}
-          <section className="rounded-xl bg-surface p-5 sm:p-6">
+          <section className="box p-5 sm:p-6">
             <SectionTitle icon={CalendarDays}>Google Calendar</SectionTitle>
             {connected ? (
               <>

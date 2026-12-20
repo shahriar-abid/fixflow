@@ -20,7 +20,7 @@ const phases = ['before', 'after'];
 const date = value => new Date(value).toLocaleString('en-GB', {
   timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
-const panel = 'rounded-xl bg-surface p-5 sm:p-6';
+const panel = 'box p-5 sm:p-6';
 const options = values => values.map(value => ({ value, label: value }));
 
 function Forecast({ data, run, busy }) {
@@ -249,7 +249,7 @@ function History({ alerts, visible, selected, manager, select, filter, setFilter
         value={selected?._id || ''} placeholder={selected ? undefined : 'Select inspection'}
         onChange={e => select(alerts.find(a => a._id === e.target.value))}
         options={alerts.map(a => ({ value: a._id, label: [a.demo ? 'Demo' : 'Live', a.condition, date(a.startsAt), !manager && a.building?.name, nextStep(a, manager)].filter(Boolean).join(' · ') }))} />}
-      <div className="hidden overflow-hidden rounded-xl bg-surface lg:block">
+      <div className="hidden overflow-hidden box lg:block">
         <div className="space-y-3 p-4">
           <h2 className="flex items-center justify-between font-semibold">Inspections
             <span className="text-xs font-normal text-ink-3">{visible.length} of {alerts.length}</span>

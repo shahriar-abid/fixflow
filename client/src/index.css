@@ -41,6 +41,18 @@
   /* rounder corners: rounded-lg for small things, rounded-xl for cards */
   --radius-lg: 0.75rem;
   --radius-xl: 1.5rem;
+  --radius-button: 999px;    /* 0 = square buttons */
+
+  /* 1 step of every padding, margin and gap: p-6 = 6 x 0.25rem */
+  --spacing: 0.25rem;
+}
+
+@layer components {
+  /* every white box on the pages */
+  .box {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-xl);
+  }
 }
 
 @media (min-width: 64rem) {

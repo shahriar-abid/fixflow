@@ -14,11 +14,11 @@ const SIZES = {
   icon: 'h-11 w-11',
 };
 
-// pill-shaped buttons
+// colours and the corner size come from src/index.css
 export default function Button({ variant = 'primary', size = 'md', loading = false, disabled = false, className = '', children, ...props }) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition-colors disabled:pointer-events-none disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-button font-semibold tracking-wide transition-colors disabled:pointer-events-none disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       disabled={loading || disabled}
       {...props}
     >

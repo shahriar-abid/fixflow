@@ -94,7 +94,7 @@ export default function MyMoney() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Figure label="You owe" value={taka(owed)} hint={owed === 0 ? 'Nothing to pay' : `${unpaidMonths.length + unpaidRepairs.length} unpaid bill(s)`} />
-        <div className="rounded-xl bg-surface p-6">
+        <div className="box p-6">
           <p className="text-sm text-ink-3">Wallet</p>
           <p className="mt-1 text-3xl font-bold">{taka(money.wallet)}</p>
           <Button variant="secondary" size="sm" className="mt-3" loading={working} onClick={() => run(() => addDemoMoney(TOP_UP))}>
@@ -102,7 +102,7 @@ export default function MyMoney() {
           </Button>
         </div>
         {balances.length > 0 && (
-          <div className="rounded-xl bg-surface p-6">
+          <div className="box p-6">
             <p className="text-sm text-ink-3">Rent collected for you</p>
             <p className="mt-1 text-3xl font-bold">{taka(rentHeld)}</p>
             {balances.map((row) => (

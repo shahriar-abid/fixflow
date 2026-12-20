@@ -1,7 +1,7 @@
 // white box used for every section; title and subtitle are optional
 export default function Card({ title, subtitle, action, className = '', children }) {
   return (
-    <div className={`rounded-xl bg-surface p-6 sm:p-8 ${className}`}>
+    <div className={`box p-6 sm:p-8 ${className}`}>
       {title && (
         <div className="flex items-start justify-between gap-3">
           <div>

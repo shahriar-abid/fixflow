@@ -61,7 +61,7 @@ export default function QuoteCompare() {
       />
 
       {!canDecide && !isVendorSide && (
-        <div className="mb-4 flex flex-col gap-3 rounded-xl bg-surface p-5 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-4 flex flex-col gap-3 box p-5 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
             {request.handler === 'payer' ? 'The resident is handling this quote.' : 'The manager is handling this quote.'} You can read it here.
           </p>

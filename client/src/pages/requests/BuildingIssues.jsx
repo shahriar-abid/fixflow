@@ -67,7 +67,7 @@ export default function BuildingIssues() {
           const affected = issue.meToo.length + 1;
 
           return (
-            <div key={issue._id} className="flex flex-col rounded-xl bg-surface p-6">
+            <div key={issue._id} className="flex flex-col box p-6">
               <div className="flex items-start justify-between gap-3">
                 <span className="flex size-11 items-center justify-center rounded-xl bg-page">
                   <CategoryIconOnly category={issue.category} />

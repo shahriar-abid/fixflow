@@ -90,7 +90,7 @@ export default function NewRequest() {
         />
 
         <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-xl bg-surface p-6">
+          <div className="box p-6">
             <h2 className="mb-4 text-lg font-semibold">What happens next?</h2>
             <ol className="space-y-4 text-sm">
               <NextStep title="You submit" text="You can still edit or cancel at this stage" active />

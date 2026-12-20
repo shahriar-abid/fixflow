@@ -45,7 +45,7 @@ export default function Profile() {
       <PageHeader title="Profile" subtitle="Your account details and password." />
 
       <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-        <div className="rounded-xl bg-surface p-8 text-center lg:self-start">
+        <div className="box p-8 text-center lg:self-start">
           <span className="mx-auto flex size-20 items-center justify-center rounded-full bg-ink text-3xl font-bold text-white">
             {user.name.charAt(0).toUpperCase()}
           </span>

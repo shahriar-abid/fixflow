@@ -109,7 +109,7 @@ export default function Buildings() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {buildings.map((building) => (
-          <div key={building._id} className="flex flex-col rounded-xl bg-surface p-6">
+          <div key={building._id} className="flex flex-col box p-6">
             <h2 className="text-lg font-semibold">{building.name}</h2>
             <p className="text-sm text-ink-3">{building.address}</p>
             <dl className="mt-5 grid grid-cols-2 gap-4">

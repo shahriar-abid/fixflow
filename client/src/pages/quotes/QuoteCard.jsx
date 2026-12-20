@@ -44,7 +44,7 @@ export default function QuoteCard({ quote, canDecide, canRevise, onChanged }) {
   }
 
   return (
-    <div className="rounded-xl bg-surface p-6">
+    <div className="box p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-xs text-ink-3">{quote.code}</p>

@@ -86,7 +86,7 @@ export default function VendorDirectory() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {vendors.map((vendor) => (
-          <div key={vendor._id} className="rounded-xl bg-surface p-6">
+          <div key={vendor._id} className="box p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-lg font-bold text-white">

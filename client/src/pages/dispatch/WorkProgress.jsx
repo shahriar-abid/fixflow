@@ -18,7 +18,7 @@ import StatusBadge from '../../components/StatusBadge';
 import Textarea from '../../components/Textarea';
 import { formatVisit } from './VisitPanel';
 
-const card = 'space-y-4 rounded-xl bg-surface p-5 sm:p-6';
+const card = 'space-y-4 box p-5 sm:p-6';
 const stages = ['before', 'after'];
 
 function duration(ms) {

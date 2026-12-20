@@ -7,7 +7,7 @@ export default function Modal({ open, onClose, title, description, icon, footer,
     // clicking the dark background closes it
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       {/* stopPropagation: a click inside the box must not reach the background */}
-      <div className="relative w-full max-w-lg rounded-xl bg-surface p-6 shadow-xl sm:p-8" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-lg box p-6 shadow-xl sm:p-8" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={onClose}

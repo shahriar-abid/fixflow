@@ -43,7 +43,7 @@ export default function CostList() {
       {jobs.length === 0 && <EmptyState title="No job costs yet" text="A job appears here after its quote is accepted." />}
 
       {jobs.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+        <ul className="divide-y divide-line overflow-hidden box">
           {jobs.map((job) => (
             <li key={job._id}>
               <Link to={`${HOME_PATH[user.role]}/costs/${job._id}`} className="block px-5 py-4 transition-colors hover:bg-page sm:px-6">
@@ -87,7 +87,7 @@ export default function CostList() {
           <h2 className="mb-3 text-xl font-semibold">Payments received</h2>
           {payments.length === 0 && <EmptyState title="No payments yet" />}
           {payments.length > 0 && (
-            <ul className="divide-y divide-line rounded-xl bg-surface">
+            <ul className="divide-y divide-line box">
               {payments.map((payment) => (
                 <li key={payment._id} className="flex items-center justify-between gap-3 px-5 py-4 text-sm sm:px-6">
                   <div>

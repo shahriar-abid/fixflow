@@ -83,7 +83,7 @@ export default function RequestForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-xl bg-surface">
+    <form onSubmit={handleSubmit} noValidate className="box">
       <div className="space-y-10 p-6 sm:p-8">
         <section>
           <StepTitle number="1" title="Where is the problem?" />

@@ -29,7 +29,7 @@ function JobHistory({ jobs, role }) {
   const counts = groups.map((_, index) => jobs.filter(job => groupOf(job) === index).length);
   const visible = filter === null ? jobs : jobs.filter(job => groupOf(job) === filter);
   return (
-    <section className="rounded-xl bg-surface p-5 sm:p-6">
+    <section className="box p-5 sm:p-6">
       <h2 className="flex items-center gap-2 font-semibold"><Wrench className="size-4" /> Linked jobs ({jobs.length})</h2>
       {!jobs.length ? <p className="mt-3 text-sm text-ink-3">No jobs linked yet.</p> : (
         <>
@@ -124,7 +124,7 @@ export default function MaintenanceHistory() {
         subtitle={[asset.type, asset.model, placeLabel(asset), asset.location].filter(Boolean).join(' · ')}
         action={<AssetQR id={id} label={asset.code + ' - ' + asset.name} />} />
       <div className="grid gap-4 text-sm sm:grid-cols-2">
-        <section className="space-y-2 rounded-xl bg-surface p-5 sm:p-6">
+        <section className="space-y-2 box p-5 sm:p-6">
           <h2 className="flex items-center gap-2 font-semibold"><CalendarClock className="size-4 text-primary" /> Next service</h2>
           <p className={`text-lg font-semibold ${due && due <= today ? 'text-warning' : ''}`}>
             {dueLabel}{due && ' · ' + formatDate(asset.nextServiceDue)}
@@ -132,7 +132,7 @@ export default function MaintenanceHistory() {
           <p>Last service · {dateOrDash(asset.lastServiceDate)}</p>
           <p>Interval · {asset.serviceIntervalDays ? asset.serviceIntervalDays + ' days' : 'Not set'}</p>
         </section>
-        <section className="space-y-2 rounded-xl bg-surface p-5 sm:p-6">
+        <section className="space-y-2 box p-5 sm:p-6">
           <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-primary" /> Warranty</h2>
           <p className="text-lg"><WarrantyLabel status={asset.warrantyStatus} />{asset.warrantyEnd && ' · ' + formatDate(asset.warrantyEnd)}</p>
           <p>Installed · {dateOrDash(asset.installDate)}</p>

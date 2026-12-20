@@ -16,7 +16,7 @@ import { taka } from './quotes/quoteBits';
 import Notices from './community/Notices';
 
 const path = '/maintenance-posts';
-const card = 'min-w-0 rounded-xl bg-surface p-5 sm:p-6';
+const card = 'min-w-0 box p-5 sm:p-6';
 const date = value => new Date(value).toLocaleString('en-GB', {
   timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });

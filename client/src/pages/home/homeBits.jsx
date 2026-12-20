@@ -11,7 +11,7 @@ import { categoryIcon } from '../requests/requestOptions';
 export function ListCard({ title, empty, children }) {
   const hasRows = children.length > 0;
   return (
-    <section className="overflow-hidden rounded-xl bg-surface">
+    <section className="overflow-hidden box">
       <h2 className="px-5 pb-3 pt-6 text-xl font-semibold sm:px-6">{title}</h2>
       {hasRows ? <ul className="divide-y divide-line">{children}</ul> : <p className="px-5 pb-6 text-sm text-ink-3 sm:px-6">{empty}</p>}
     </section>
