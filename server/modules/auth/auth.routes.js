@@ -5,14 +5,6 @@ const { protect } = require('../../middleware/auth');
 const validate = require('../../middleware/validate');
 const ctrl = require('./auth.controller');
 
-const signupRules = [
-  body('name').trim().notEmpty().withMessage('Name is required'),
-  body('email').trim().isEmail().withMessage('Enter a valid email'),
-  body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
-  body('phone').optional({ values: 'falsy' }).trim().isLength({ min: 6, max: 20 }).withMessage('Enter a valid phone number'),
-  body('unit').isMongoId().withMessage('Select your unit'),
-];
-
 const loginRules = [
   body('email').trim().isEmail().withMessage('Enter a valid email'),
   body('password').notEmpty().withMessage('Password is required'),
@@ -23,9 +15,14 @@ const updateMeRules = [
   body('phone').optional({ values: 'falsy' }).trim().isLength({ min: 6, max: 20 }).withMessage('Enter a valid phone number'),
 ];
 
-router.post('/signup', signupRules, validate, ctrl.signup);
+const passwordRules = [
+  body('currentPassword').notEmpty().withMessage('Enter your current password'),
+  body('newPassword').isLength({ min: 8 }).withMessage('New password must be at least 8 characters'),
+];
+
 router.post('/login', loginRules, validate, ctrl.login);
 router.get('/me', protect, ctrl.getMe);
 router.patch('/me', protect, updateMeRules, validate, ctrl.updateMe);
+router.patch('/password', protect, passwordRules, validate, ctrl.changePassword);
 
 module.exports = router;

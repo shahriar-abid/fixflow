@@ -1,4 +1,3 @@
-// The Express app: global middleware, then every module's router, then errors.
 const express = require('express');
 const cors = require('cors');
 
@@ -7,6 +6,7 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+app.use('/api/dispatch/calendar/connect', cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
@@ -14,21 +14,43 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'FixFlow API is running' });
 });
 
-// Common modules
+// Common
 app.use('/api/auth', require('./modules/auth/auth.routes'));
-app.use('/api/properties', require('./modules/properties/property.routes'));
+app.use('/api/buildings', require('./modules/buildings/building.routes'));
+app.use('/api/users', require('./modules/users/user.routes'));
+app.use('/api/notifications', require('./modules/notifications/notification.routes'));
+
+app.use('/api/maintenance-posts', require('./modules/maintenancePost.routes'));
 
 // Member-1
 app.use('/api/requests', require('./modules/requests/request.routes'));
+app.use('/api/comments', require('./modules/comments/comment.routes'));
+app.use('/api/telegram', require('./modules/telegram/telegram.routes'));
 
-// Each other member adds their router here
+app.use('/api/inspections', require('./modules/inspections/inspection.routes'));
 
-// Unknown URL
+// Member-3
+app.use('/api/assets', require('./modules/assets/asset.routes'));
+app.use('/api/parts', require('./modules/parts/part.routes'));
+
+// Member-4
+app.use('/api/vendors', require('./modules/vendors/vendor.routes'));
+app.use('/api/quotes', require('./modules/quotes/quote.routes'));
+app.use('/api/costs', require('./modules/costs/cost.routes'));
+app.use('/api/ai', require('./modules/ai/ai.routes'));
+app.use('/api/analytics', require('./modules/analytics/analytics.routes'));
+
+// Member-2
+app.use('/api/dispatch', require('./modules/dispatch/dispatch.routes'));
+
+app.get('/api/google/callback', require('./modules/dispatch/dispatch.controller').googleCallback);
+
+// unknown URL
 app.use((req, res, next) => {
   next(new AppError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 });
 
-// Must be last
+// must be last
 app.use(errorHandler);
 
 module.exports = app;

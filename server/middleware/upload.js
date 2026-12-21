@@ -2,11 +2,9 @@ const multer = require('multer');
 const AppError = require('../shared/AppError');
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_SIZE = 5 * 1024 * 1024; // 5 MB per file
+const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 
-// Files are kept in memory (req.files[i].buffer) and then sent to Cloudinary.
-// Nothing is written to the server's disk.
-// Usage:  router.post('/', protect, upload.array('photos', 5), ...)
+// files stay in memory (file.buffer) until they go to Cloudinary
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_SIZE },
