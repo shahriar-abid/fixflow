@@ -10,6 +10,7 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import Loader from '../components/Loader';
+import Modal from '../components/Modal';
 import Input from '../components/Input';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
@@ -38,6 +39,7 @@ function Forecast({ data, run, busy }) {
   }
 
   const live = forecast?.checkedAt;
+  const alerts = forecast?.alerts?.filter(condition => conditions.includes(condition)) || [];
   const metrics = [
     [CloudRain, 'Peak rain', forecast?.maxRain, 'mm/h'],
     [Wind, 'Wind gust', forecast?.maxWind, 'km/h'],
@@ -81,8 +83,8 @@ function Forecast({ data, run, busy }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 bg-white/10 px-6 py-3 text-xs text-white/90 sm:px-8">
           {live && <span className="flex items-center gap-2 font-medium text-white">
-            {forecast.alerts.length ? <CircleAlert className="size-4 shrink-0 text-amber-300" /> : <CheckCircle2 className="size-4 text-teal-300" />}
-            {forecast.alerts.length ? forecast.alerts.join(' · ') : 'No forecast alerts'}
+            {alerts.length ? <CircleAlert className="size-4 shrink-0 text-amber-300" /> : <CheckCircle2 className="size-4 text-teal-300" />}
+            {alerts.length ? alerts.join(' · ') : 'No forecast alerts'}
           </span>}
           <span><a href="https://www.weatherapi.com/" target="_blank" rel="noreferrer" className="underline">WeatherAPI.com</a>
             {live && ' · Updated ' + date(live)} · Every 3 hours</span>
@@ -98,7 +100,7 @@ function Forecast({ data, run, busy }) {
           <h2 className="font-semibold">Choose a demo condition</h2>
           <Button variant="ghost" size="icon" aria-label="Close demo" onClick={() => setDemo(false)}><X className="size-4" /></Button>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-3">
           {conditions.map(value => {
             const Icon = icons[value];
             return <button key={value} aria-pressed={value === condition} onClick={() => setCondition(value)}
@@ -115,12 +117,21 @@ function Forecast({ data, run, busy }) {
   );
 }
 
-function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
+function Checklist({ alert, phase, inspectors, assets, run, busy, onEdit }) {
   const stage = alert[phase];
   const [inspector, setInspector] = useState(stage.technician?._id || '');
   const manager = Boolean(inspectors);
   const editing = !manager && !stage.submittedAt;
+  const canManage = manager && !alert.before.submittedAt && !alert.after.submittedAt;
   const action = (name, body) => run(() => inspectionAction(alert._id, phase, name, body));
+  const [dialog, setDialog] = useState(null);
+  const close = () => setDialog(null);
+  async function confirmAction(e) {
+    e.preventDefault();
+    const text = e.currentTarget.elements.entry?.value.trim();
+    if (dialog.field && !text) return toast.error('Enter ' + dialog.field.toLowerCase());
+    if (await dialog.save(text, e.currentTarget.elements.assetId?.value)) close();
+  }
   const waiting = !alert.demo && phase === 'after' && Date.now() < new Date(alert.endsAt);
   const [conditions, setConditions] = useState({});
 
@@ -147,6 +158,18 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
 
   return (
     <div className="space-y-4">
+      {dialog && <Modal open title={dialog.title} description={dialog.description} onClose={close}
+        icon={dialog.add ? <ClipboardCheck className="size-10 rounded-lg bg-progress-soft p-2 text-progress" /> :
+          <CircleAlert className="size-10 rounded-lg bg-danger-soft p-2 text-danger" />}>
+        <form onSubmit={confirmAction} className="space-y-5" onKeyDown={e => e.key === 'Escape' && close()}>
+          {dialog.field && <Input autoFocus name="entry" label={dialog.field} required maxLength={300} />}
+          {dialog.add && <Select name="assetId" label="Related asset (optional)" placeholder="No related asset" options={assets} />}
+          <div className="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+            <Button type="button" variant="secondary" autoFocus={!dialog.field} onClick={close}>Go back</Button>
+            <Button type="submit" variant={dialog.add ? 'primary' : 'danger'} loading={busy}>{dialog.title}</Button>
+          </div>
+        </form>
+      </Modal>}
       {manager && !stage.submittedAt ? (
         <div className="flex flex-wrap items-end gap-3 rounded-lg bg-page p-4">
           <Select label={phase === 'before' ? 'Inspector for the preparation check' : 'Inspector for the damage check'} name="inspector" className="min-w-0 flex-1 basis-48" placeholder="Choose technician" value={inspector}
@@ -160,13 +183,27 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
         <h3 className="flex items-center gap-2 font-semibold"><ClipboardCheck className="size-4 text-primary" />
           {stage.submittedAt ? 'Findings' : 'Checklist'} ({alert.items.length})
         </h3>
-        {editing && <span className="text-sm font-medium text-primary">{completed} of {alert.items.length} complete</span>}
+        {canManage && <div className="flex flex-wrap gap-2">
+          <Button size="sm" disabled={busy} onClick={() => setDialog({
+            title: 'Add item', add: true, field: 'Checklist item', description: 'This item will appear on both the before and after checklists.',
+            save: (label, assetId) => action('items', { label, assetId }),
+          })}>+ Add item</Button>
+          <Button size="sm" variant="secondary" className="border border-danger" disabled={busy} onClick={() => setDialog({
+            title: 'Cancel inspection', description: 'Both checks will be removed from technician schedules. This cannot be undone.',
+            save: () => action('cancel'),
+          })}>Cancel inspection</Button>
+        </div>}
+        {editing && <Button size="sm" variant="secondary" className="border border-ink-2" disabled={busy} onClick={() => setDialog({
+          title: 'Decline inspection', field: 'Reason', description: 'Your manager will receive your reason. Unsaved findings will be lost.',
+          save: reason => action('decline', { reason }),
+        })}>Decline inspection</Button>}
         {stage.submittedAt && (damaged.length ?
           <button className="rounded-full bg-danger-soft px-3 py-1 text-sm font-medium text-danger" aria-pressed={damageOnly} onClick={() => setDamageOnly(!damageOnly)}>
             {damageOnly ? 'Show all findings' : 'Show damage (' + damaged.length + ')'}
           </button> : <span className="text-sm text-ink-3">No damage reported</span>)}
       </div>
       {editing && <div className="space-y-2">
+        <p className="text-sm font-medium">{completed} of {alert.items.length} complete</p>
         <div className="h-2 overflow-hidden rounded-full bg-muted">
           <div className="h-full bg-primary transition-all" style={{ width: 100 * completed / alert.items.length + '%' }} />
         </div>
@@ -184,6 +221,11 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
                     <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-xs text-ink-3">{index + 1}</span>
                     {item.label}
                   </h4>
+                  {canManage && alert.items.length > 1 && <button type="button" disabled={busy} className="font-semibold text-danger hover:underline"
+                    onClick={() => setDialog({ title: 'Remove item', description: `Remove “${item.label}” from both checklists?`,
+                      save: () => action('items', { removeId: item._id }) })}>
+                    Remove
+                  </button>}
                   {finding && <strong className={finding.condition === 'Damaged' ? 'text-danger' : 'text-ink-2'}>{finding.condition}</strong>}
                 </div>
                 {item.previousJobs > 0 && <div className="flex flex-wrap items-center gap-2 text-xs sm:ml-7">
@@ -235,6 +277,7 @@ function status(stage) {
 }
 
 function nextStep(alert, manager) {
+  if (alert.cancelledAt) return 'Cancelled';
   const stages = phases.map(p => alert[p]).filter(Boolean);
   if (manager && stages.some(s => s.submittedAt && !s.reviewedAt)) return 'Review report';
   if (manager && stages.some(s => !s.technician)) return 'Assign inspector';
@@ -397,9 +440,11 @@ export default function WeatherInspection() {
                   </p>
                 </div>
               </div>
+              {alert.cancelledAt ? <p className="rounded-lg bg-page p-4 font-medium">Inspection cancelled · {date(alert.cancelledAt)}</p> : <>
               <PhasePicker alert={alert} phase={phase} select={p => { if (p !== phase) choose(alert._id, p); }} />
               {alert.demo && <p className="text-xs text-ink-3">{manager ? 'Demo reports are saved. Repair requests enter your regular queue with a demo label.' : 'For this demo, you can submit either check immediately.'}</p>}
-              <Checklist key={alert._id + phase} alert={alert} phase={phase} inspectors={data.inspectors} onEdit={setDirty} run={run} busy={busy} />
+              <Checklist key={alert._id + phase + alert[phase].technician?._id} alert={alert} phase={phase} inspectors={data.inspectors} assets={data.assets} onEdit={setDirty} run={run} busy={busy} />
+              </>}
             </section>
           )}
         </div>

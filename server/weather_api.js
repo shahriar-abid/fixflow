@@ -3,7 +3,6 @@ const Asset = require('./modules/assets/asset.model');
 const Request = require('./modules/requests/request.model');
 const Inspection = require('./modules/inspections/inspection.model');
 const { notify } = require('./modules/notifications/notification.service');
-const { COMMON_AREAS } = require('./shared/constants');
 const AppError = require('./shared/AppError');
 const { isDemoMode } = require('./shared/demoMode');
 
@@ -12,29 +11,34 @@ const HOUR = 3600000;
 // a forecast hour at or above one of these makes an alert
 const RAIN_MM = 10;
 const WIND_KMH = 60;
-const HEAT_C = 40;
 
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' });
 const rules = {
   'Heavy rain': {
     matches: h => h.rain >= RAIN_MM || [1192, 1195, 1246].includes(h.code),
-    areas: [['Roof', 'Roof drains and leaks', 'Plumbing'], ['Parking', 'Parking drainage', 'Plumbing']],
-    equipment: /pump|drain|water tank|basement|roof/i,
+    areas: [
+      ['Roof', 'Roof drains', 'Plumbing', /roof drains?/i],
+      ['Other', 'Water pumps', 'Plumbing', /water pump|^pump$/i],
+      ['Other', 'Basement flooding', 'Plumbing', /basement flood/i],
+      ['Parking', 'Parking drainage', 'Plumbing', /parking drain/i],
+    ],
   },
   'Thunderstorm': {
     matches: h => [1087, 1273, 1276, 1279, 1282].includes(h.code),
-    areas: [['Lobby', 'Common electrical panels', 'Electrical'], ['Gate', 'Entrance lights', 'Electrical']],
-    equipment: /generator|cctv|panel|camera|alarm|light|lift|electrical/i,
+    areas: [
+      ['Lobby', 'Electrical panels', 'Electrical', /electrical panel|distribution board/i],
+      ['Generator', 'Generators', 'Electrical', /generator/i],
+      ['Gate', 'Outdoor lights', 'Electrical', /(outdoor|entrance|gate|exterior) light/i],
+    ],
   },
   'Strong wind': {
     matches: h => h.wind >= WIND_KMH,
-    areas: [['Roof', 'Rooftop fixtures', 'Structural'], ['Gate', 'Gate and outdoor fittings', 'Structural']],
-    equipment: /roof|outdoor|gate|camera|cctv|window|balcony|sign|\bAC\b/i,
-  },
-  'Extreme heat': {
-    matches: h => h.heat >= HEAT_C,
-    areas: [['Lobby', 'Common ventilation', 'HVAC'], ['Generator', 'Generator room ventilation', 'Electrical']],
-    equipment: /\bAC\b|fan|generator|panel|cooling|HVAC|heater/i,
+    areas: [
+      ['Roof', 'Rooftop fixtures', 'Structural', /roof(top)? fixtures?/i],
+      ['Gate', 'Gates', 'Structural', /\bgates?(?:$| hinges?| locks?)/i],
+      ['Other', 'Windows', 'Structural', /\bwindows?\b/i],
+      ['Other', 'Balconies', 'Structural', /\bbalcon(y|ies)\b/i],
+    ],
   },
 };
 
@@ -54,36 +58,21 @@ async function checklist(building, condition) {
   const [assets, repairs] = await Promise.all([
     Asset.find({ building, status: { $ne: 'Retired' } }).populate('flat', 'no').lean(),
     Request.find({ building, status: { $nin: ['Cancelled', 'Rejected'] }, title: { $not: /^\[Demo weather\]/ } })
-      .sort({ createdAt: -1 }).select('asset scope area title category').lean(),
+      .sort({ createdAt: -1 }).select('asset scope title category').lean(),
   ]);
-  const items = new Map();
-  for (const [area, label, category] of rule.areas) {
-    if (area === 'Generator' && !assets.some(a => a.type === area) && !repairs.some(r => r.area === area)) continue;
-    items.set(area, { area, label, category, previousJobs: 0 });
-  }
-  const categories = { AC: 'HVAC', Pump: 'Plumbing', Lift: 'Lift', Appliance: 'Appliance', 'Water heater': 'Appliance' };
-  for (const a of assets) {
-    if (!rule.equipment.test([a.name, a.type, a.location].join(' '))) continue;
-    const area = [a.location, a.type].find(value => COMMON_AREAS.includes(value)) || 'Other';
-    const place = [a.flat && 'Flat ' + a.flat.no, a.location].filter(Boolean).join(', ');
-    items.set(String(a._id), {
-      asset: a._id, area, category: categories[a.type] || 'Electrical',
-      label: [a.code, a.name, place].filter(Boolean).join(' - '), previousJobs: 0,
+  // Use a generic check when no matching equipment is registered.
+  return rule.areas.flatMap(([area, label, category, pattern]) => {
+    const matches = assets.filter(a => pattern.test(a.type) || (a.type === 'Other' && pattern.test(a.name)));
+    return (matches.length ? matches : [null]).map(asset => {
+      const history = repairs.filter(r => r.asset ? r.asset.equals(asset?._id) :
+        r.scope === 'common' && r.category === category && pattern.test(r.title));
+      const place = [asset?.flat && 'Flat ' + asset.flat.no, asset?.location].filter(Boolean).join(', ');
+      return {
+        area, category, asset: asset?._id, previousJobs: history.length, lastIssue: history[0]?.title,
+        label: asset ? [label, asset.code, asset.name, place].filter(Boolean).join(' - ') : label,
+      };
     });
-  }
-  for (const repair of repairs) {
-    const key = repair.asset ? String(repair.asset) : repair.area;
-    if (!items.has(key) && !repair.asset && repair.scope === 'common' && key &&
-        rule.equipment.test([key, repair.title, repair.category].join(' '))) {
-      items.set(key, { area: key, label: key + ' - previous repair', category: repair.category, previousJobs: 0 });
-    }
-    const item = items.get(key);
-    if (item) {
-      item.previousJobs++;
-      item.lastIssue ||= repair.title;
-    }
-  }
-  return [...items.values()].sort((a, b) => b.previousJobs - a.previousJobs);
+  }).sort((a, b) => b.previousJobs - a.previousJobs);
 }
 
 function forecastWindows(days, now = Date.now()) {
@@ -101,7 +90,7 @@ function forecastWindows(days, now = Date.now()) {
       throw new Error('Invalid hourly data');
     }
     for (const [condition, rule] of Object.entries(rules)) {
-      if (!rule.matches({ heat, wind, rain, code })) continue;
+      if (!rule.matches({ wind, rain, code })) continue;
       const forecastDay = calendar.format(at);
       const key = condition + forecastDay;
       const event = windows.get(key) || { condition, forecastDay, startsAt: at };

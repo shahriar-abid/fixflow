@@ -40,6 +40,21 @@ router.post('/:id/:phase/assign', manager, async (req, res) => {
   res.json({ success: true, message: 'Inspector assigned' });
 });
 
+router.post('/:id/:phase/decline', allow('technician'), async (req, res) => {
+  await service.decline(req.user, req.params, req.body?.reason);
+  res.json({ success: true, message: 'Inspection declined. Manager notified.' });
+});
+
+router.post('/:id/:phase/items', manager, async (req, res) => {
+  await service.changeItems(req.user, req.params, req.body || {});
+  res.json({ success: true, message: 'Checklist updated for both checks' });
+});
+
+router.post('/:id/:phase/cancel', manager, async (req, res) => {
+  await service.cancel(req.user, req.params);
+  res.json({ success: true, message: 'Inspection cancelled' });
+});
+
 router.post('/:id/:phase/report', allow('technician'), upload.array('photos', MAX_PHOTOS), async (req, res) => {
   await service.submit(req.user, req.params, req.body || {}, req.files || []);
   res.json({ success: true, message: 'Inspection report submitted' });

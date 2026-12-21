@@ -21,6 +21,7 @@ const schema = new mongoose.Schema({
   forecastDay: String,
   startsAt: Date,
   endsAt: Date,
+  cancelledAt: Date,
   items: [{
     label: String, area: String, category: String,
     asset: { type: ObjectId, ref: 'Asset' },

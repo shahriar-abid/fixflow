@@ -40,7 +40,7 @@ test('multiple conditions can trigger at once at the exact project thresholds', 
   const days = forecast();
   Object.assign(days[0].hour[22], { temp_c: 40, precip_mm: 10, gust_kph: 60, condition: { code: 1276 } });
   const result = forecastWindows(days, now);
-  assert.deepEqual(result.events.map(e => e.condition), ['Heavy rain', 'Thunderstorm', 'Strong wind', 'Extreme heat']);
+  assert.deepEqual(result.events.map(e => e.condition), ['Heavy rain', 'Thunderstorm', 'Strong wind']);
 });
 
 test('rain codes group by Dhaka date across midnight', () => {
