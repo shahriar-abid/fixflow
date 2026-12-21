@@ -7,7 +7,7 @@ import Button from '../../components/Button';
 import Card from '../../components/Card';
 import Loader from '../../components/Loader';
 
-// residents get their notifications on Telegram too once this is connected
+// the user gets their notifications on Telegram too once this is connected
 export default function TelegramCard() {
   const [status, setStatus] = useState(null);
   const [link, setLink] = useState('');

@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
@@ -32,6 +33,10 @@ app.use('/api/inspections', require('./modules/inspections/inspection.routes'));
 // Member-3
 app.use('/api/assets', require('./modules/assets/asset.routes'));
 app.use('/api/parts', require('./modules/parts/part.routes'));
+app.use('/api/community', require('./modules/community/community.routes'));
+app.use('/api/home', require('./modules/home/home.routes'));
+app.use('/api/money', require('./modules/money/money.routes'));
+app.use('/api/move-in', require('./modules/moveIn/moveIn.routes'));
 
 // Member-4
 app.use('/api/vendors', require('./modules/vendors/vendor.routes'));
@@ -44,6 +49,18 @@ app.use('/api/analytics', require('./modules/analytics/analytics.routes'));
 app.use('/api/dispatch', require('./modules/dispatch/dispatch.routes'));
 
 app.get('/api/google/callback', require('./modules/dispatch/dispatch.controller').googleCallback);
+
+// in production this server also sends the built React site (client/dist)
+if (process.env.NODE_ENV === 'production') {
+  const distFolder = path.join(__dirname, '../client/dist');
+  app.use(express.static(distFolder));
+
+  // any other page address: send the React app, its router shows the right page
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(distFolder, 'index.html'));
+  });
+}
 
 // unknown URL
 app.use((req, res, next) => {

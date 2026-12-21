@@ -2,17 +2,14 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Upload, X } from 'lucide-react';
 
-import { COMMON_AREAS } from '../../constants';
+import { COMMON_AREAS, MAX_DESCRIPTION, MAX_PHOTOS, MAX_PHOTO_MB, MAX_TITLE } from '../../constants';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
 import Select from '../../components/Select';
 import Textarea from '../../components/Textarea';
 import { CATEGORY_OPTIONS, HANDLER_OPTIONS, PRIORITY_OPTIONS, SCOPE_OPTIONS } from './requestOptions';
 
-const MAX_PHOTOS = 5;
-const MAX_SIZE = 5 * 1024 * 1024; // 5 MB, same as the server
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_DESCRIPTION = 1000;
 
 // Shared by New Request and Edit Request. The page decides what to send:
 // onSubmit({ values, newFiles, removedPhotoIds })
@@ -52,8 +49,8 @@ export default function RequestForm({
     for (const file of fileList) {
       if (!PHOTO_TYPES.includes(file.type)) {
         toast.error(`${file.name}: only JPG, PNG or WEBP images`);
-      } else if (file.size > MAX_SIZE) {
-        toast.error(`${file.name}: must be 5 MB or smaller`);
+      } else if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+        toast.error(`${file.name}: must be ${MAX_PHOTO_MB} MB or smaller`);
       } else if (photoCount + added.length >= MAX_PHOTOS) {
         toast.error(`You can add at most ${MAX_PHOTOS} photos`);
         break;
@@ -86,8 +83,8 @@ export default function RequestForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-line bg-surface">
-      <div className="space-y-8 p-5 sm:p-6">
+    <form onSubmit={handleSubmit} noValidate className="box">
+      <div className="space-y-10 p-6 sm:p-8">
         <section>
           <StepTitle number="1" title="Where is the problem?" />
 
@@ -138,10 +135,10 @@ export default function RequestForm({
           )}
         </section>
 
-        <section className="border-t border-line pt-8">
+        <section className="border-t border-line pt-10">
           <StepTitle number="2" title="What kind of issue is it?" />
 
-          <p className="mb-2 text-sm font-medium text-ink-2">Category *</p>
+          <p className="mb-2 text-sm font-medium text-ink">Category *</p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {CATEGORY_OPTIONS.map(({ value, icon: Icon }) => (
               <ChoiceButton key={value} selected={values.category === value} onClick={() => setValue('category', value)}>
@@ -152,7 +149,7 @@ export default function RequestForm({
           </div>
           <FieldError message={errorFor('category')} />
 
-          <p className="mb-2 mt-5 text-sm font-medium text-ink-2">Priority *</p>
+          <p className="mb-2 mt-5 text-sm font-medium text-ink">Priority *</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PRIORITY_OPTIONS.map(({ value, hint, dot }) => (
               <ChoiceButton key={value} selected={values.priority === value} onClick={() => setValue('priority', value)} className="text-left">
@@ -167,14 +164,14 @@ export default function RequestForm({
           <FieldError message={errorFor('priority')} />
         </section>
 
-        <section className="border-t border-line pt-8">
+        <section className="border-t border-line pt-10">
           <StepTitle number="3" title="Describe the problem" />
           <div className="space-y-4">
             <Input
               label="Title *"
               name="title"
               placeholder="e.g. Bedroom AC not cooling"
-              maxLength={120}
+              maxLength={MAX_TITLE}
               value={values.title}
               onChange={(e) => setValue('title', e.target.value)}
               error={errorFor('title')}
@@ -197,12 +194,12 @@ export default function RequestForm({
             </div>
 
             <div>
-              <p className="mb-2 text-sm font-medium text-ink-2">
+              <p className="mb-2 text-sm font-medium text-ink">
                 Photos <span className="font-normal text-ink-3">(up to {MAX_PHOTOS})</span>
               </p>
               {photoCount < MAX_PHOTOS && (
                 <label
-                  className="flex cursor-pointer flex-col items-center rounded-lg border border-dashed border-line bg-page px-4 py-6 text-center hover:border-primary"
+                  className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-line px-4 py-8 text-center hover:border-ink-3"
                   onDragOver={(e) => e.preventDefault()} // without this the browser refuses the drop
                   onDrop={(e) => {
                     e.preventDefault();
@@ -213,7 +210,7 @@ export default function RequestForm({
                   <span className="text-sm">
                     <span className="font-semibold text-primary">Click to upload</span> or drag and drop
                   </span>
-                  <span className="mt-1 text-xs text-ink-3">JPG, PNG or WEBP, max 5 MB each</span>
+                  <span className="mt-1 text-xs text-ink-3">JPG, PNG or WEBP, max {MAX_PHOTO_MB} MB each</span>
                   <input
                     type="file"
                     accept={PHOTO_TYPES.join(',')}
@@ -242,7 +239,7 @@ export default function RequestForm({
           </div>
         </section>
 
-        <section className="border-t border-line pt-8">
+        <section className="border-t border-line pt-10">
           <StepTitle number="4" title="The repair" />
           <div className="space-y-4">
             <Input
@@ -258,7 +255,7 @@ export default function RequestForm({
             {/* common-area repairs are always handled by the manager */}
             {!isCommon && (
               <div>
-                <p className="mb-2 text-sm font-medium text-ink-2">Who handles the repair quote?</p>
+                <p className="mb-2 text-sm font-medium text-ink">Who handles the repair quote?</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {HANDLER_OPTIONS.map((option) => (
                     <ChoiceButton key={option.value} selected={values.handler === option.value} onClick={() => setValue('handler', option.value)} className="text-left">
@@ -274,7 +271,7 @@ export default function RequestForm({
         </section>
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col-reverse gap-3 border-t border-line px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <span className="text-xs text-ink-3">Fields marked * are required</span>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button type="button" variant="secondary" onClick={onCancel}>
@@ -291,8 +288,8 @@ export default function RequestForm({
 
 function StepTitle({ number, title }) {
   return (
-    <h2 className="mb-4 flex items-center gap-3 font-semibold">
-      <span className="flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs text-primary">{number}</span>
+    <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold">
+      <span className="flex size-7 items-center justify-center rounded-full bg-primary text-sm text-white">{number}</span>
       {title}
     </h2>
   );
@@ -306,7 +303,7 @@ function ChoiceButton({ selected, onClick, className = '', children }) {
       onClick={onClick}
       aria-pressed={selected}
       className={`rounded-lg border px-3 py-3 transition ${
-        selected ? 'border-primary bg-primary-soft text-primary ring-1 ring-primary' : 'border-line hover:bg-page'
+        selected ? 'border-primary bg-primary-soft ring-1 ring-primary' : 'border-line hover:border-ink-3'
       } ${className}`}
     >
       {children}

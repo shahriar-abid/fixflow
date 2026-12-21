@@ -8,20 +8,16 @@ import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import { STOCK_ACTIONS } from '../../constants';
+import { STOCK_COLOURS } from '../../constants/statusColours';
 import { formatDateTime } from '../../lib/format';
 import { taka } from '../quotes/quoteBits';
 
-const statusStyles = {
-  'In Stock': 'bg-success-soft text-green-800',
-  'Low Stock': 'bg-warning-soft text-warning',
-  'Out of Stock': 'bg-danger-soft text-danger',
-};
-
 function StatCard({ icon: Icon, label, value, color }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border bg-surface p-3 sm:p-4">
+    <div className="flex items-center gap-3 box p-4 sm:p-5">
       <span className={`hidden rounded-lg p-2 sm:block ${color}`}><Icon className="size-5" /></span>
       <div className="min-w-0">
         <p className="text-xs font-medium text-ink-3">{label}</p>
@@ -72,27 +68,22 @@ export default function PartList() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Spare parts</h1>
-          <p className="mt-1 text-sm text-ink-3">Track parts and stock changes for your building.</p>
-        </div>
-        <Button onClick={() => setDialog({ mode: 'add' })}><Plus className="size-4" /> Add part</Button>
-      </div>
+      <PageHeader title="Spare parts" subtitle="Track parts and stock changes for your building."
+        action={<Button onClick={() => setDialog({ mode: 'add' })}><Plus className="size-4" /> Add part</Button>} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={Boxes} color="bg-primary-soft text-primary" label="Total parts" value={parts.length} />
         <StatCard icon={AlertTriangle} color="bg-warning-soft text-warning" label="Low stock"
           value={parts.filter((p) => stockStatus(p) === 'Low Stock').length} />
         <StatCard icon={PackageX} color="bg-danger-soft text-danger" label="Out of stock"
           value={parts.filter((p) => p.stock === 0).length} />
-        <StatCard icon={Coins} color="bg-success-soft text-green-800" label="Inventory value" value={taka(value)} />
+        <StatCard icon={Coins} color="bg-success-soft text-success" label="Inventory value" value={taka(value)} />
       </div>
       {parts.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row">
           <Input className="flex-1" type="search" aria-label="Search parts" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by ID, name, category, vendor or location" />
           <Select aria-label="Stock status" value={status} onChange={(e) => setStatus(e.target.value)} placeholder="All stock levels"
-            options={Object.keys(statusStyles).map((value) => ({ value, label: value }))} />
+            options={Object.keys(STOCK_COLOURS).map((value) => ({ value, label: value }))} />
         </div>
       )}
       {!parts.length ? (
@@ -100,11 +91,11 @@ export default function PartList() {
       ) : !visible.length ? (
         <EmptyState title="No matching parts" text="Try another search or stock level." />
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-surface">
+        <ul className="divide-y overflow-hidden box">
           {visible.map((part) => {
             const level = stockStatus(part);
             return (
-              <li key={part._id} className="grid grid-cols-[1fr_auto] items-center gap-3 p-4 text-sm lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
+              <li key={part._id} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-4 text-sm sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
                 <div className="min-w-0 wrap-anywhere">
                   <p className="font-mono text-xs text-ink-3">{part.partId}</p>
                   <p className="font-semibold">{part.name}</p>
@@ -115,7 +106,7 @@ export default function PartList() {
                   <p className="text-xs text-ink-3">Threshold {part.minStock}</p>
                 </div>
                 <p className="max-lg:text-right">{taka(part.unitCost)} <span className="text-xs text-ink-3">per unit</span></p>
-                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold max-lg:col-start-2 max-lg:row-start-1 max-lg:justify-self-end ${statusStyles[level]}`}>{level}</span>
+                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold max-lg:col-start-2 max-lg:row-start-1 max-lg:justify-self-end ${STOCK_COLOURS[level]}`}>{level}</span>
                 <div className="flex gap-2 max-lg:col-span-2">
                   <Button size="sm" variant="secondary" onClick={() => setDialog({ mode: 'edit', part })}>
                     <Pencil className="size-3.5" /> Edit
@@ -270,7 +261,7 @@ function StockForm({ id, onClose, onSaved }) {
                     <p>{entry.action}{entry.reason && ` · ${entry.reason}`}</p>
                     <p className="text-xs text-ink-3">{formatDateTime(entry.at)} · {entry.by?.name}</p>
                   </div>
-                  <strong className={entry.change > 0 ? 'text-green-800' : 'text-danger'}>
+                  <strong className={entry.change > 0 ? 'text-success' : 'text-danger'}>
                     {entry.change > 0 && '+'}{entry.change}
                   </strong>
                 </li>

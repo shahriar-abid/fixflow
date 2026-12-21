@@ -1,16 +1,8 @@
-const STATUS_COLOURS = {
-  Pending: 'bg-warning-soft text-warning',
-  Countered: 'bg-primary-soft text-primary',
-  Accepted: 'bg-success-soft text-success',
-  Rejected: 'bg-danger-soft text-danger',
-};
+import Badge from '../../components/Badge';
+import { QUOTE_COLOURS } from '../../constants/statusColours';
 
 export function QuoteStatusBadge({ status }) {
-  return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLOURS[status]}`}>
-      {status}
-    </span>
-  );
+  return <Badge colour={QUOTE_COLOURS[status]}>{status}</Badge>;
 }
 
 // 4000 -> "৳4,000"

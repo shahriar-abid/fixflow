@@ -54,7 +54,7 @@ flat they live in.
 
 | Member | Feature |
 | --- | --- |
-| Member-1 | When the technician finishes, the resident confirms the repair or says it is not fixed. A completed repair can be rated (1 to 5 stars, optional comment) and reopened within 7 days. The manager sends a reopened job back to Approved and can remind the resident to check a repair. Residents connect Telegram from their profile and get their notifications there too; common-area status changes are posted to the building's Telegram channel. |
+| Member-1 | When the technician finishes, the resident confirms the repair or says it is not fixed. A completed repair can be rated (1 to 5 stars, optional comment) and reopened within 7 days. The manager sends a reopened job back to Approved and can remind the resident to check a repair. Residents, managers, vendors and technicians connect Telegram from their profile and get their notifications there too, with a link to the request; residents send `/status` to the bot to list their open requests; common-area status changes are posted to the building's Telegram channel. |
 
 ## Request statuses
 
@@ -82,25 +82,27 @@ You need Node.js 22 or newer (`node -v`), a MongoDB Atlas connection string and 
 cd server
 npm install
 cp .env.example .env     # then fill in MONGO_URI, JWT_SECRET and the CLOUDINARY_ keys
-npm run seed             # wipes the database and creates the sample story
 npm run dev              # http://localhost:5001
 ```
 
 Check: open http://localhost:5001/api/health
 
-Each member uses their own database on the shared cluster. Only the database name at the end of
-`MONGO_URI` is different: `fixflow_abid`, `fixflow_kazi`, `fixflow_moriom`, `fixflow_kamal`,
-and `fixflow_demo` for the shared demo.
+Everyone uses the same database, `fixflow`: it is the name at the end of `MONGO_URI`.
+Only Shahriar fills it with the sample story:
+
+```bash
+npm run seed -- --yes    # wipes the shared database and creates the sample story
+```
+
+Without `--yes` the script stops and deletes nothing.
 
 Port 5001 is used because macOS AirPlay already uses 5000. If you change `PORT` in
 `server/.env`, change `VITE_API_URL` in `client/.env` to match.
 
 Telegram is optional. Without `TELEGRAM_BOT_TOKEN` the app works and only the Telegram parts are
-off. To turn it on, create a bot with @BotFather and put its token and username in
-`TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME`. The server checks the bot for new messages every
-5 seconds, and only one server can do that per bot, so each member uses their own bot. For the
-building channel, make a public channel, add the bot as an admin and set the building's
-`telegramChannel` (the seed uses `@green_view_residence`).
+off. Leave it empty on your computer: the server checks the bot for new messages every 5 seconds, and
+only one server can do that per bot, so only the deployed server runs it. For the building channel, make a
+public channel, add the bot as an admin and set the building's `telegramChannel` (the seed uses `@green_view_residence`).
 
 **2. Website** (second terminal)
 
@@ -122,13 +124,13 @@ After the deadline, open **Past polls**. A manager can approve or decline the si
 
 ## Weather inspections
 
-The API checks [Open-Meteo](https://open-meteo.com/en/docs) on startup and every three hours for the next 48 hours. No weather API key is needed for this non-commercial project. The sample buildings use approximate Dhanmondi and Gulshan locations. Managers can save precise coordinates on **Weather** and click **Check Weather Now**. Buildings without coordinates or a recognized sample neighborhood are skipped.
+Set `WEATHER_API_KEY` in `server/.env` locally and in the Render service environment for deployment. The server checks [WeatherAPI.com](https://www.weatherapi.com/) on startup and every three hours for the next 48 hours. The sample buildings use approximate Dhanmondi and Gulshan locations. Managers can save precise coordinates on **Weather** and click **Check Weather Now**. Buildings without coordinates or a recognized sample neighborhood are skipped.
 
-The app flags heavy rain at 10 mm in an hour or weather code 65 or 82, thunderstorms at codes 95, 96, 97 or 99, gusts of 60 km/h or more, and temperatures of 40 °C or higher. These are project thresholds. Matching hours are grouped by building, condition and Dhaka calendar day. Each checklist uses relevant areas, non-retired assets and previous jobs. The history keeps earlier alerts even if the forecast changes.
+Heavy rain triggers checks of roof drains, water pumps, the basement and parking drainage. Thunderstorms trigger checks of electrical panels, generators and outdoor lights. Strong winds trigger checks of rooftop fixtures, gates, windows and balconies. Temperature is displayed for information only. Matching hours are grouped by building, condition and Dhaka calendar day. Each checklist uses relevant areas, non-retired assets and previous jobs. The history keeps earlier alerts even if the forecast changes.
 
 ### Classroom demo
 
-1. Start the API with `NODE_ENV=development`. Sign in as Farhana and open **Weather > Demo Weather**. Choose a condition and click **Create demo inspection**. Repeat to try another condition.
+1. Start the API with `NODE_ENV=development`, or `DEMO_MODE=true` on the live site. Sign in as Farhana and open **Weather > Demo Weather**. Choose a condition and click **Create demo inspection**. Repeat to try another condition.
 2. Select **Before**, choose Sohel Rana and assign him. Repeat for **After**. Different technicians can handle the two phases.
 3. Sign in as Sohel in another browser session. Open **My schedule > All inspections & reports**. Submit each checklist. Choose **Damaged** for one item and add a note. Optional photos use the existing Cloudinary settings. Both demo phases are available immediately. Live after reports can be submitted once the forecast window ends.
 4. Return to Farhana's Weather page and click **Refresh**. Review findings and photos. **Create request** adds a saved, high-priority Submitted request to the normal queue. Demo requests carry a demo label. Each damaged finding links to at most one request.
@@ -145,13 +147,13 @@ For a phone demo, use a frontend URL the phone can open. The QR uses the browser
 
 The API checks each active manager's building on startup and every 24 hours while running. Automatic sends are limited to one per manager and building per Dhaka calendar day. Managers can also click `Run Maintenance Check` in the top bar at any time. Each click can send a fresh report without duplicating requests. Keep the server running for scheduled checks. Reports include overdue service, service due today, service and warranty deadlines within 30 days, and parts at or below minimum stock. Empty reports are skipped.
 
-Set `RESEND_API_KEY` and `RESEND_FROM` in `server/.env`, then restart the API. For a send-only key, set `RESEND_TRACK_DELIVERY=false`. In development, set `RESEND_TEST_TO` to your Resend account email for the seeded manager. Other managers receive reports at their own addresses. MongoDB's `emaillogs` collection records each send. With a Full access key and `RESEND_TRACK_DELIVERY=true`, the server checks pending deliveries every minute for up to seven days. A status of `sent` means the provider accepted the message.
+Set `RESEND_API_KEY` and `RESEND_FROM` in `server/.env`, then restart the API. For a send-only key, set `RESEND_TRACK_DELIVERY=false`. In development or with `DEMO_MODE=true`, set `RESEND_TEST_TO` to your Resend account email for the seeded manager. Other managers receive reports at their own addresses. MongoDB's `emaillogs` collection records each send. With a Full access key and `RESEND_TRACK_DELIVERY=true`, the server checks pending deliveries every minute for up to seven days. A status of `sent` means the provider accepted the message.
 
 Even without a key, each non-retired asset with a last service date and service interval gets one Submitted request per due date when due or overdue. Managers can review it under Requests. Update the asset's last service date after servicing to schedule the next cycle.
 
 ## Test accounts
 
-Created by `npm run seed`. Password for all: `Pass@1234`
+Created by `npm run seed -- --yes`. Password for all: `Pass@1234`
 
 | Role | Name | Email | Notes |
 | --- | --- | --- | --- |
@@ -198,9 +200,9 @@ server/
 client/src/
   App.jsx           all page routes are registered here
   api/              one file per module; pages call these, never axios directly
-  constants/        same values as server/shared/constants.js
+  constants/        index.js (same values as server/shared/constants.js), navLinks.js (menus), statusColours.js
   context/          AuthContext: user, login, logout
-  components/       Button, Input, Select, Textarea, Modal, Card, Loader, EmptyState, StatusBadge, NotificationBell
+  components/       Button, Input, Select, Textarea, Modal, Card, Loader, EmptyState, Badge, StatusBadge, NotificationBell
   layouts/          DashboardLayout: navbar, bell and the menu per role
   pages/            one folder per feature
 ```
@@ -220,7 +222,7 @@ The only shared files you touch get one line each, under a `// Member-N` comment
 | --- | --- |
 | `server/app.js` | your router: `app.use('/api/assets', require('./modules/assets/asset.routes'));` |
 | `client/src/App.jsx` | your page routes, inside the role they belong to |
-| `client/src/layouts/DashboardLayout.jsx` | your menu link in `NAV_LINKS` |
+| `client/src/constants/navLinks.js` | your menu link and its icon |
 | `server/seed/seed.js` | your seed file: `await require('./assets.seed')(data);` |
 
 Your seed file exports one async function. It gets `data`, which holds everything the common

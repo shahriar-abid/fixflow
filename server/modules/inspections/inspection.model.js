@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const { ObjectId } = mongoose.Schema.Types;
 
 const phase = new mongoose.Schema({
@@ -21,6 +21,7 @@ const schema = new mongoose.Schema({
   forecastDay: String,
   startsAt: Date,
   endsAt: Date,
+  cancelledAt: Date,
   items: [{
     label: String, area: String, category: String,
     asset: { type: ObjectId, ref: 'Asset' },
@@ -30,7 +31,7 @@ const schema = new mongoose.Schema({
   after: { type: phase, default: () => ({}) },
 }, { timestamps: true, optimisticConcurrency: true });
 
-// Repeated forecast checks share the same live checklist. Each simulation is independent.
+// one live checklist per building, condition and day; demo ones can repeat
 schema.index({ building: 1, condition: 1, forecastDay: 1 }, {
   unique: true, partialFilterExpression: { demo: false },
 });

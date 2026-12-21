@@ -9,6 +9,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import StatusBadge from '../../components/StatusBadge';
 import { CategoryIcon, PriorityLabel } from './RequestBits';
@@ -85,17 +86,13 @@ export default function MyRequests() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">My Requests</h1>
-          <p className="mt-1 text-sm text-ink-3">
-            Your own requests, and the common-area issues reported in your building.
-          </p>
-        </div>
-        {newRequestButton}
-      </div>
+      <PageHeader
+        title="My Requests"
+        subtitle="Your own requests, and the common-area issues reported in your building."
+        action={newRequestButton}
+      />
 
-      <div className="mb-4 grid gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-4 grid gap-3 box p-5 sm:grid-cols-2 lg:grid-cols-5">
         <Select label="Status" name="status" value={status} onChange={(e) => setParam('status', e.target.value)} placeholder="Any status" options={STATUS_OPTIONS} />
         <Select label="Place" name="place" value={place} onChange={(e) => setParam('place', e.target.value)} placeholder="Anywhere" options={PLACE_OPTIONS} />
         <Input label="Created from" name="from" type="date" value={from} onChange={(e) => setParam('from', e.target.value)} />
@@ -128,7 +125,7 @@ export default function MyRequests() {
           action={newRequestButton}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="overflow-hidden box">
           {/* phone: one card per request */}
           <ul className="divide-y divide-line md:hidden">
             {requests.map((r) => (
@@ -149,7 +146,7 @@ export default function MyRequests() {
                   </div>
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <PriorityLabel priority={r.priority} />
-                    <span className="text-xs text-ink-3">Updated {formatDate(r.updatedAt)}</span>
+                    <span className="text-xs text-ink-3">Updated <span className="mono">{formatDate(r.updatedAt)}</span></span>
                   </div>
                 </Link>
               </li>
@@ -157,51 +154,38 @@ export default function MyRequests() {
           </ul>
 
           {/* wider screens: a table */}
-          <table className="hidden w-full text-sm md:table">
-            <thead className="bg-page text-left text-xs font-semibold text-ink-3">
+          <table className="list-table max-md:hidden">
+            <thead>
               <tr>
-                <th className="px-5 py-3">Request</th>
-                <th className="px-3 py-3">Category</th>
-                <th className="px-3 py-3">Priority</th>
-                <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Submitted</th>
-                <th className="px-3 py-3">Last update</th>
-                <th className="w-10" />
+                <th>Code</th>
+                <th>Request</th>
+                <th className="max-lg:hidden">Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th className="max-lg:hidden">Last update</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {requests.map((r) => (
                 // the row is clickable, the title link is for keyboard users
-                <tr
-                  key={r._id}
-                  onClick={() => navigate(`/resident/requests/${r._id}`)}
-                  className="cursor-pointer hover:bg-page"
-                >
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <CategoryIcon category={r.category} />
-                      <div>
-                        <Link to={`/resident/requests/${r._id}`} className="font-semibold hover:underline">
-                          {r.title}
-                        </Link>
-                        <p className="text-xs text-ink-3">
-                          <span className="font-mono">{r.code}</span> · {placeLabel(r)}
-                        </p>
-                      </div>
-                    </div>
+                <tr key={r._id} onClick={() => navigate(`/resident/requests/${r._id}`)} className="cursor-pointer">
+                  <td className="mono text-ink-3">{r.code}</td>
+                  <td>
+                    <Link to={`/resident/requests/${r._id}`} className="font-semibold hover:text-primary">{r.title}</Link>
+                    <p className="text-xs text-ink-3">{placeLabel(r)}</p>
                   </td>
-                  <td className="px-3 py-4">{r.category}</td>
-                  <td className="px-3 py-4"><PriorityLabel priority={r.priority} /></td>
-                  <td className="px-3 py-4"><StatusBadge status={r.status} /></td>
-                  <td className="px-3 py-4">{formatDate(r.createdAt)}</td>
-                  <td className="px-3 py-4 text-ink-3">{formatDate(r.updatedAt)}</td>
-                  <td className="pr-4 text-ink-3"><ChevronRight className="size-4" /></td>
+                  <td className="max-lg:hidden">{r.category}</td>
+                  <td><PriorityLabel priority={r.priority} /></td>
+                  <td><StatusBadge status={r.status} /></td>
+                  <td className="mono">{formatDate(r.createdAt)}</td>
+                  <td className="mono text-ink-3 max-lg:hidden">{formatDate(r.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
-          <div className="flex items-center justify-between border-t border-line px-5 py-3 text-sm text-ink-3">
+          <div className="flex items-center justify-between border-t border-line px-6 py-4 text-sm text-ink-3">
             <span>
               Showing {first}-{last} of {meta.total} requests
             </span>

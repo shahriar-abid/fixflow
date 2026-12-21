@@ -1,16 +1,16 @@
 const AppError = require('../../shared/AppError');
-const { REQUEST_STATUS, REOPEN_DAYS } = require('../../shared/constants');
+const { REQUEST_STATUS, REOPEN_DAYS, MAX_PHOTOS } = require('../../shared/constants');
 const { nextNumber } = require('../../shared/counter.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const Asset = require('../assets/asset.model');
 const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
+const { createRepairBill, removeUnpaidRepairBill } = require('../money/bill.service');
 const { notify, notifyMany } = require('../notifications/notification.service');
 const Request = require('./request.model');
 const { changeStatus } = require('./request.status');
 const { involvedIds, isInvolved } = require('./request.access');
 
-const MAX_PHOTOS = 5;
 const PHOTO_FOLDER = 'fixflow/requests';
 const DAY_MS = 24 * 60 * 60 * 1000;
 // a request in one of these is finished, the rest are open
@@ -328,6 +328,7 @@ async function confirmRepair(user, id) {
 
   request.completedAt = new Date();
   await changeStatus(request, REQUEST_STATUS.COMPLETED, user._id, 'Confirmed fixed by the resident');
+  await createRepairBill(request);
   await notifyRepairTeam(request, `${request.code}: ${user.name} confirmed the repair. The job is Completed.`);
 
   return findRequestForClient(request._id);
@@ -357,6 +358,7 @@ async function reopenRequest(user, id, reason) {
   // the redo is rated again
   request.rating = undefined;
   await changeStatus(request, REQUEST_STATUS.REOPENED, user._id, reason);
+  await removeUnpaidRepairBill(request._id);
   await notifyRepairTeam(request, `${request.code}: ${user.name} says it is not fixed. Reason: ${reason}`);
 
   return findRequestForClient(request._id);
@@ -411,6 +413,8 @@ async function sendBack(manager, id, note) {
     throw new AppError(409, `Only a ${REQUEST_STATUS.REOPENED} request can be sent back`);
   }
 
+  // the redo is a new job for payment: the vendor is paid again when it is Completed
+  request.vendorPaid = false;
   await changeStatus(request, REQUEST_STATUS.APPROVED, manager._id, note || 'Sent back to be fixed again');
   await notify(request.reportedBy, `${request.code}: the manager is sending your repair to be fixed again.`, request._id);
 

@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Download, QrCode } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../../components/Button';

@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const AppError = require('./shared/AppError');
+const { isDemoMode } = require('./shared/demoMode');
 const mongoose = require('mongoose');
 const { setTimeout: delay } = require('node:timers/promises');
 const Asset = require('./modules/assets/asset.model');
@@ -11,7 +12,7 @@ const { nextNumber } = require('./shared/counter.model');
 const { REQUEST_STATUS, COMMON_AREAS } = require('./shared/constants');
 
 const EmailLog = mongoose.model('EmailLog', new mongoose.Schema({
-  _id: String, // Daily date key or unique manual send key
+  _id: String, // one per day, or a random one for a manual check
   building: mongoose.Types.ObjectId,
   manager: mongoose.Types.ObjectId,
   to: String,
@@ -124,10 +125,10 @@ async function resend(path, options = {}) {
 
 async function sendReport(manager, today, text, manual = false) {
   const id = manual ? `manual-${randomUUID()}` : `daily-${manager.building}-${manager._id}-${today}`;
-  const demo = process.env.NODE_ENV === 'development' && manager.email === 'farhana@fixflow.test';
+  const demo = isDemoMode() && manager.email === 'farhana@fixflow.test';
   const to = (demo && process.env.RESEND_TEST_TO) || manager.email;
   const subject = `FixFlow maintenance report - ${today}`;
-  // On restart, retry failed or interrupted sends with the same Resend key.
+  // a failed or stuck email is sent again under the same id
   const fields = { building: manager.building, manager: manager._id, to, subject, status: 'sending' };
   try {
     await EmailLog.create({ _id: id, ...fields });
@@ -146,7 +147,7 @@ async function sendReport(manager, today, text, manual = false) {
   let result;
   try {
     const from = process.env.RESEND_FROM || 'onboarding@resend.dev';
-    if (to.endsWith('.test')) throw new Error('Set RESEND_TEST_TO for the demo manager in development');
+    if (to.endsWith('.test')) throw new Error('Set RESEND_TEST_TO for the demo manager');
     result = await resend('', {
       method: 'POST',
       headers: { 'Idempotency-Key': id },
@@ -160,7 +161,7 @@ async function sendReport(manager, today, text, manual = false) {
   await EmailLog.updateOne({ _id: id }, { status: 'sent', resendId: result.id });
 }
 
-// A successful POST only confirms acceptance. Ask Resend for the actual outcome.
+// Resend accepting an email does not mean it arrived, so ask for its status later
 let deliveryPaused = false;
 async function refreshDelivery() {
   if (deliveryPaused || process.env.RESEND_TRACK_DELIVERY === 'false') return;

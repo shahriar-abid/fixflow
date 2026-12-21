@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const { ObjectId } = mongoose.Schema.Types;
-const FUND_ENTRY_KINDS = ['openingBalance', 'vendorPayment', 'visitFee', 'expense', 'repairBill'];
+const FUND_ENTRY_KINDS = ['openingBalance', 'vendorPayment', 'visitFee', 'expense', 'repairBill', 'serviceCharge', 'rent', 'withdrawal'];
 
 // Member-4: one line of a building fund's history.
 // The balance is not stored anywhere: it is the sum of all amounts.

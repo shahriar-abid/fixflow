@@ -1,11 +1,11 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const { ObjectId } = mongoose.Schema.Types;
 
 const author = { type: ObjectId, ref: 'User', required: true };
 const poll = new mongoose.Schema({
   options: [{ label: String, cost: Number }],
   deadline: { type: Date, required: true },
-  // Each user ID has one ballot, regardless of how many flats they own.
+  // user id -> option number, so one vote per person, also with several flats
   votes: { type: Map, of: Number, default: {} },
   history: [{ author, status: String, note: String, at: { type: Date, default: Date.now } }],
 }, { _id: false });

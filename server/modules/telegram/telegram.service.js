@@ -1,10 +1,16 @@
 const crypto = require('crypto');
 
 const AppError = require('../../shared/AppError');
+const { REQUEST_STATUS } = require('../../shared/constants');
 const User = require('../auth/user.model');
 const Building = require('../buildings/building.model');
+const Request = require('../requests/request.model');
 
 const CODE_MINUTES = 10;
+
+// what /status leaves out, and the most requests it lists
+const CLOSED = [REQUEST_STATUS.COMPLETED, REQUEST_STATUS.CANCELLED, REQUEST_STATUS.REJECTED];
+const STATUS_LIMIT = 10;
 
 // Telegram is off when the token is missing; everything else still works
 function isEnabled() {
@@ -84,7 +90,35 @@ async function handleStart(chatId, code) {
   user.telegramCode = undefined;
   user.telegramCodeExpires = undefined;
   await user.save();
-  await sendMessage(chatId, 'FixFlow is connected.');
+  const tip = user.role === 'resident' ? ' Send /status to see your open requests.' : '';
+  await sendMessage(chatId, `FixFlow is connected.${tip}`);
+}
+
+// "/status": the open requests of the resident who uses this chat
+async function handleStatus(chatId) {
+  // one phone can be connected to more than one account
+  const users = await User.find({ telegramChatId: String(chatId) });
+  if (users.length === 0) {
+    await sendMessage(chatId, 'Open FixFlow, go to your profile and tap "Connect Telegram" first.');
+    return;
+  }
+
+  const residents = users.filter((user) => user.role === 'resident');
+  if (residents.length === 0) {
+    await sendMessage(chatId, '/status is for residents. You still get your FixFlow notifications here.');
+    return;
+  }
+
+  const requests = await Request.find({ reportedBy: { $in: residents }, status: { $nin: CLOSED } })
+    .sort({ createdAt: -1 })
+    .limit(STATUS_LIMIT);
+  if (requests.length === 0) {
+    await sendMessage(chatId, 'You have no open requests.');
+    return;
+  }
+
+  const lines = requests.map((request) => `${request.code} · ${request.title} · ${request.status}`);
+  await sendMessage(chatId, `Your open requests, newest first:\n${lines.join('\n')}\n\n${process.env.CLIENT_URL}/resident/requests`);
 }
 
 // the update_id after the last one we handled; Telegram drops older updates
@@ -93,7 +127,7 @@ let offset = 0;
 let checking = false;
 
 // runs every 5 seconds from server.js
-async function checkForStartMessages() {
+async function checkForMessages() {
   if (!isEnabled() || checking) return;
   checking = true;
   try {
@@ -107,6 +141,9 @@ async function checkForStartMessages() {
         const code = message.text.split(' ')[1];
         await handleStart(message.chat.id, code);
       }
+      if (message && message.text && message.text.startsWith('/status')) {
+        await handleStatus(message.chat.id);
+      }
     }
   } catch (err) {
     console.error('Telegram getUpdates failed:', err.message);
@@ -115,4 +152,4 @@ async function checkForStartMessages() {
   }
 }
 
-module.exports = { sendMessage, postToBuildingChannel, createLink, getStatus, unlink, checkForStartMessages };
+module.exports = { sendMessage, postToBuildingChannel, createLink, getStatus, unlink, checkForMessages };

@@ -38,6 +38,12 @@ async function payVendor(req, res) {
   res.status(201).json({ success: true, data: entry, message: 'Vendor paid from the building fund' });
 }
 
+// POST /api/costs/visit-fees/:id/pay (id = the rejected quote)
+async function payVisitFee(req, res) {
+  const entry = await fundService.payVisitFee(req.user, req.params.id);
+  res.status(201).json({ success: true, data: entry, message: 'Visit fee paid from the building fund' });
+}
+
 // GET /api/costs/fund
 async function getFund(req, res) {
   const data = await fundService.getFund(req.user);
@@ -63,6 +69,7 @@ module.exports = {
   approveExtra,
   rejectExtra,
   payVendor,
+  payVisitFee,
   getFund,
   addExpense,
   listPayments,

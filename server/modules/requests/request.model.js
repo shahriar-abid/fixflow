@@ -8,6 +8,8 @@ const {
   HANDLERS,
   BILL_TO,
   RESCHEDULE_STATUSES,
+  MAX_TITLE,
+  MAX_DESCRIPTION,
 } = require('../../shared/constants');
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -55,8 +57,8 @@ const requestSchema = new mongoose.Schema(
 
     category: { type: String, enum: CATEGORIES, required: true },
     priority: { type: String, enum: PRIORITIES, required: true },
-    title: { type: String, required: true, trim: true, maxlength: 120 },
-    description: { type: String, required: true, trim: true, maxlength: 1000 },
+    title: { type: String, required: true, trim: true, maxlength: MAX_TITLE },
+    description: { type: String, required: true, trim: true, maxlength: MAX_DESCRIPTION },
 
     // on Cloudinary; publicId is needed to delete a photo
     photos: [
@@ -128,7 +130,7 @@ requestSchema.index({ reportedBy: 1, createdAt: -1 });
 // common-area issues of one building
 requestSchema.index({ building: 1, scope: 1 });
 
-// Manual requests can share an asset. Only scheduled service dates must be unique.
+// one automatic service request per asset and due date
 requestSchema.index({ asset: 1, preventiveDue: 1 }, {
   unique: true, partialFilterExpression: { preventiveDue: { $type: 'date' } },
 });

@@ -7,6 +7,7 @@ import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
 import Select from '../../components/Select';
 import Textarea from '../../components/Textarea';
+import WarrantyHint from './WarrantyHint';
 
 // the note starts with the resident's preferred technician, the manager can change it
 function startingNote(request) {
@@ -55,8 +56,9 @@ export default function SendPanel({ request, onDone }) {
 
   return (
     <div className="space-y-4">
-      <h2 className="font-semibold">Send to a vendor</h2>
+      <h2 className="text-xl font-semibold">Send to a vendor</h2>
       <p className="text-sm text-ink-3">Vendors that offer {request.category}. The vendor chooses the technician.</p>
+      {request.asset && <WarrantyHint assetId={request.asset._id} />}
       <Select
         label="Vendor"
         name="vendor"

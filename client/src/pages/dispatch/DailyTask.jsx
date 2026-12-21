@@ -1,4 +1,4 @@
-import { TechnicianHeader, SectionTitle } from './TechnicianUI';
+import { SectionTitle } from './TechnicianUI';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -11,6 +11,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
 import { REQUEST_STATUS as S } from '../../constants';
 
 const zone = { timeZone: 'Asia/Dhaka' };
@@ -38,9 +39,9 @@ function VisitRow({ visit, showDate, schedule }) {
   const action = inspection ? 'View request' : active ? 'Update progress' : visit.status === S.REPAIR_SCHEDULED ? 'Open repair' : 'View report';
   const overnight = dayKey(visit.at) !== dayKey(visit.endAt);
   return (
-    <article className={`border-l-4 ${inspection ? "border-l-blue-500" : "border-l-teal-500"}`}>
+    <article>
       <Link to={`/technician/requests/${visit.request}${inspection ? '' : '/work'}`} state={{ schedule }}
-        className="group block border-line p-4 transition hover:bg-page sm:p-5">
+        className="group block p-5 transition-colors hover:bg-page sm:p-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:gap-5">
           <div className="flex shrink-0 flex-wrap items-center gap-x-2 text-sm tabular-nums sm:w-24 sm:flex-col sm:items-start sm:gap-1 sm:border-r sm:border-line">
             {(showDate || overnight) && <span className="text-xs font-medium text-ink-3">{shortDate(new Date(visit.at))}</span>}
@@ -50,7 +51,7 @@ function VisitRow({ visit, showDate, schedule }) {
           </div>
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
-              <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium capitalize ${inspection ? 'bg-primary-soft text-primary' : 'bg-teal-50 text-teal-700'}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium capitalize ${inspection ? 'bg-muted text-ink-2' : 'bg-progress-soft text-progress'}`}>
                 {inspection ? <Search className="size-3.5" /> : <Wrench className="size-3.5" />}{visit.kind}
               </span>
               <span className="font-mono">{visit.code}</span>
@@ -61,15 +62,15 @@ function VisitRow({ visit, showDate, schedule }) {
             <h3 className="font-semibold wrap-anywhere">{visit.title}</h3>
             <p className="flex items-start gap-1 text-sm text-ink-3 wrap-anywhere"><MapPin className="mt-0.5 size-4 shrink-0" />{visit.location}</p>
           </div>
-          <span className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-3 text-sm font-semibold shadow-sm transition sm:self-center ${inspection ? "bg-primary-soft text-primary-dark group-hover:bg-blue-100" : active ? "bg-teal-700 text-white group-hover:bg-teal-800" : "bg-primary text-white group-hover:bg-primary-dark"}`}>
+          <span className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-full px-4 text-sm font-semibold transition-colors sm:self-center ${inspection ? 'bg-muted text-ink group-hover:bg-line' : 'bg-primary text-white group-hover:bg-primary-dark'}`}>
             {action}<ChevronRight className="size-4" />
           </span>
         </div>
       </Link>
       {visit.asset && (
-        <div className="flex flex-wrap items-center gap-3 px-4 pb-4 sm:pl-[8.5rem]">
+        <div className="flex flex-wrap items-center gap-3 px-5 pb-5 sm:pl-[8.75rem]">
           <Link to={`/assets/${visit.asset}/history`} state={{ schedule }}
-            className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary-soft">Asset history</Link>
+            className="inline-flex h-9 items-center rounded-full bg-muted px-4 text-sm font-semibold hover:bg-line">Asset history</Link>
           <AssetQR id={visit.asset} label={`Asset for ${visit.code}`} />
         </div>
       )}
@@ -182,20 +183,20 @@ export default function DailyTask() {
 
   return (
     <div className="space-y-5">
-      <TechnicianHeader icon={CalendarDays} title="My schedule" subtitle="Inspections and repairs in Dhaka time">
-        <div className="inline-flex rounded-xl bg-blue-950/35 p-1 ring-1 ring-white/20">
+      <PageHeader title="My schedule" subtitle="Inspections and repairs in Dhaka time" action={(
+        <div className="inline-flex rounded-full bg-muted p-1">
           {[['Day', CalendarDays], ['All dates', List]].map(([label, Icon], i) => (
             <button key={label} aria-pressed={allDates === Boolean(i)} onClick={() => update({ view: i ? 'all' : '' })}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${allDates === Boolean(i) ? 'bg-white text-primary-dark shadow-sm' : 'text-white hover:bg-white/15'}`}>
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${allDates === Boolean(i) ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'}`}>
               <Icon className="size-4" />{label}
             </button>
           ))}
         </div>
-      </TechnicianHeader>
+      )} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0 space-y-4">
           {!allDates && (
-            <div className="rounded-2xl border border-line bg-surface shadow-sm p-3 sm:p-4">
+            <div className="box p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex w-full items-center justify-between gap-1 sm:w-auto">
                   <Button variant="secondary" size="icon" aria-label="Previous week" onClick={() => setDay(shiftDay(day, -7))}><ChevronLeft className="size-4" /></Button>
@@ -203,8 +204,8 @@ export default function DailyTask() {
                   <Button variant="secondary" size="icon" aria-label="Next week" onClick={() => setDay(shiftDay(day, 7))}><ChevronRight className="size-4" /></Button>
                 </div>
                 <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
-                  <Button variant="secondary" className="border-blue-200! bg-primary-soft! text-primary-dark! hover:bg-blue-100!" onClick={() => setDay(today)}>Today</Button>
-                  <input aria-label="Choose date" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className="h-9 rounded-lg border border-line px-2 text-sm" />
+                  <Button variant="secondary" onClick={() => setDay(today)}>Today</Button>
+                  <input aria-label="Choose date" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className="h-11 rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-primary" />
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-2">
@@ -213,7 +214,7 @@ export default function DailyTask() {
                   const booked = visits.some((visit) => onDay(visit, date));
                   return (
                     <button key={date} aria-pressed={active} onClick={() => setDay(date)}
-                      className={`flex flex-col items-center gap-1 rounded-xl py-2 font-medium transition ${active ? 'bg-primary text-white shadow-md shadow-blue-200' : date === today ? 'bg-primary-soft text-primary-dark' : 'bg-page text-ink-2 hover:bg-blue-100'}`}>
+                      className={`flex flex-col items-center gap-1 rounded-lg py-2 font-medium transition-colors ${active ? 'bg-primary text-white' : date === today ? 'bg-line text-ink' : 'bg-page text-ink-2 hover:bg-muted'}`}>
                       <span className="text-xs">{dayDate(date).toLocaleDateString('en-GB', { ...zone, weekday: 'short' })}</span>
                       <span className="text-lg font-semibold">{Number(date.slice(-2))}</span>
                       <span className={`size-1.5 rounded-full ${!booked ? 'bg-transparent' : active ? 'bg-white' : 'bg-teal-600'}`} />
@@ -224,28 +225,28 @@ export default function DailyTask() {
             </div>
           )}
 
-          <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-            <div className="space-y-3 border-b border-line p-4">
+          <section className="overflow-hidden box">
+            <div className="space-y-3 border-b border-line p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-semibold">{allDates ? 'All dates' : `${day === today ? 'Today' : selected.toLocaleDateString('en-GB', { ...zone, weekday: 'long' })}, ${shortDate(selected)}`}</h2>
                 <label className="relative w-full sm:w-64">
-                  <Search className="absolute left-3 top-2.5 size-4 text-ink-3" />
+                  <Search className="absolute left-3.5 top-3.5 size-4 text-ink-3" />
                   <input type="search" aria-label="Search visits" placeholder="Search by job, ID or address" value={search}
-                    onChange={(e) => update({ search: e.target.value })} className="h-9 w-full rounded-lg border border-line bg-page pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-blue-100" />
+                    onChange={(e) => update({ search: e.target.value })} className="h-11 w-full rounded-lg border border-line bg-surface pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10" />
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 {filters.map(({ id, label, match }) => (
                   <button key={id} aria-pressed={filter.id === id} onClick={() => update({ type: id === 'all' ? '' : id })}
-                    className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-semibold transition sm:text-sm ${filter.id === id ? 'bg-blue-950 text-white' : 'bg-page text-ink-2 hover:bg-primary-soft'}`}>
-                    {label}<span className="rounded-full bg-white/20 px-1.5 text-xs tabular-nums">{tasks.filter(match).length}</span>
+                    className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${filter.id === id ? 'bg-primary text-white' : 'bg-muted text-ink-2 hover:bg-line'}`}>
+                    {label}<span className="text-xs tabular-nums opacity-60">{tasks.filter(match).length}</span>
                   </button>
                 ))}
               </div>
             </div>
             {!visible.length && (
               <div className="space-y-2 px-4 py-10 text-center">
-                <CalendarDays className="mx-auto size-14 rounded-2xl bg-primary-soft p-3 text-primary" />
+                <CalendarDays className="mx-auto size-14 rounded-xl bg-page p-3 text-ink-2" />
                 <h3 className="font-semibold">{filtered ? 'No matching visits' : 'No visits scheduled'}</h3>
                 {!visits.length && <p className="text-sm text-ink-3">Your visits will appear here when your vendor schedules them.</p>}
                 {filtered && <Button variant="link" onClick={() => update({ search: '', type: '' })}>Clear filters</Button>}
@@ -259,45 +260,45 @@ export default function DailyTask() {
         </section>
 
         <aside className="min-w-0 space-y-5">
-          <section className="space-y-3 rounded-2xl border border-sky-200 bg-linear-to-br from-sky-50 to-white p-5 shadow-sm">
-            <SectionTitle icon={CloudRain} tone="bg-sky-100 text-sky-800">Weather inspections</SectionTitle>
+          <section className="space-y-3 box p-5 sm:p-6">
+            <SectionTitle icon={CloudRain}>Weather inspections</SectionTitle>
             {(data.weather || []).filter(w => allDates || dayKey(w.at) === day || (w.demo && day === today)).map(w => (
               <Link key={w.id + w.phase} to={`/technician/weather?id=${w.id}&phase=${w.phase}`}
-                className="block rounded-xl border border-sky-100 bg-white p-3 text-sm wrap-anywhere hover:border-sky-400">
+                className="block rounded-lg bg-page p-4 text-sm wrap-anywhere hover:bg-muted">
                 <strong className="capitalize">{w.demo && 'Demo · '}{w.phase} {w.condition}</strong>
                 <span className="block text-ink-2">{w.building}</span>
                 <span className="text-xs text-ink-3">{shortDate(new Date(w.at))} · {time(w.at)}</span>
                 <span className="mt-2 flex items-center gap-1 font-semibold text-primary">Open checklist <ChevronRight className="size-4" /></span>
               </Link>
             ))}
-            <Link className="flex min-h-10 items-center justify-center gap-1 rounded-xl bg-sky-100 text-sm font-semibold text-sky-900 transition hover:bg-sky-200" to="/technician/weather">
+            <Link className="flex min-h-10 items-center justify-center gap-1 rounded-full bg-muted text-sm font-semibold transition-colors hover:bg-line" to="/technician/weather">
               All inspections &amp; reports <ChevronRight className="size-4" />
             </Link>
           </section>
           {!allDates && ongoing.length > 0 && (
-            <section className="space-y-3 rounded-2xl border border-line bg-surface shadow-sm p-5">
+            <section className="space-y-3 box p-5 sm:p-6">
               <SectionTitle icon={Wrench}>Ongoing repairs</SectionTitle>
               {ongoing.map((visit) => (
                 <Link key={visit.request} to={`/technician/requests/${visit.request}/work`} state={{ schedule }}
-                  className="block rounded-xl bg-teal-50 p-3 text-sm font-semibold text-teal-800 wrap-anywhere hover:bg-teal-100">
+                  className="block rounded-lg bg-page p-4 text-sm font-semibold wrap-anywhere hover:bg-muted">
                   <span className="block text-xs text-ink-3">{shortDate(new Date(visit.at))} · {visit.code}</span>
                   {visit.title} →
                 </Link>
               ))}
             </section>
           )}
-          {!allDates && nearby.length > 0 && <section className="rounded-2xl border border-line bg-surface shadow-sm p-5">
+          {!allDates && nearby.length > 0 && <section className="box p-5 sm:p-6">
             <SectionTitle icon={CalendarClock}>{upcoming.length ? 'Coming up' : 'Recent visits'}</SectionTitle>
             <div className="mt-2 divide-y divide-line">
               {nearby.map((visit) => (
-                <button key={visit.request + visit.kind} className="block w-full rounded-lg p-2.5 text-left text-sm transition hover:bg-primary-soft hover:text-primary" onClick={() => update({ day: dayKey(visit.at), search: '', type: '' })}>
-                  <span className="text-xs font-medium text-primary">{shortDate(new Date(visit.at))} · {time(visit.at)} · <span className="capitalize">{visit.kind}</span></span>
+                <button key={visit.request + visit.kind} className="block w-full rounded-lg p-2.5 text-left text-sm transition-colors hover:bg-page" onClick={() => update({ day: dayKey(visit.at), search: '', type: '' })}>
+                  <span className="text-xs font-medium text-ink-3">{shortDate(new Date(visit.at))} · {time(visit.at)} · <span className="capitalize">{visit.kind}</span></span>
                   <span className="mt-1 block font-medium wrap-anywhere">{visit.title}</span>
                 </button>
               ))}
             </div>
           </section>}
-          <section className="rounded-2xl border border-line bg-surface shadow-sm p-5">
+          <section className="box p-5 sm:p-6">
             <SectionTitle icon={CalendarDays}>Google Calendar</SectionTitle>
             {connected ? (
               <>

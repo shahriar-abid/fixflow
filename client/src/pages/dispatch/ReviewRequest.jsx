@@ -4,13 +4,19 @@ import { Link, useParams } from 'react-router-dom';
 import { getRequest } from '../../api/requests';
 import { REQUEST_STATUS } from '../../constants';
 import { formatDateTime } from '../../lib/format';
+import Card from '../../components/Card';
+import Detail from '../../components/Detail';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
+import Photos from '../../components/Photos';
 import StatusBadge from '../../components/StatusBadge';
 import ReviewPanel from './ReviewPanel';
 import SendPanel from './SendPanel';
 import ManagerCloseActions from '../requests/ManagerCloseActions';
 import AiSuggestion from '../ai/AiSuggestion';
+import RequestTimeline from '../requests/RequestTimeline';
+import { PriorityLabel } from '../requests/RequestBits';
 
 // one request for the manager: the details, then the action for its status
 export default function ReviewRequest() {
@@ -38,79 +44,71 @@ export default function ReviewRequest() {
 
   return (
     <div>
-      <Link to="/manager/requests" className="text-sm font-semibold text-primary hover:underline">
-        ← Back to Requests
-      </Link>
+      <PageHeader
+        back={{ to: '/manager/requests', label: 'Requests' }}
+        code={request.code}
+        title={request.title}
+        badge={<StatusBadge status={request.status} />}
+        action={
+          <Link to={`/manager/requests/${id}/activity`} className="inline-flex h-11 items-center rounded-full bg-muted px-5 font-semibold hover:bg-line">
+            Timeline and comments
+          </Link>
+        }
+      />
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-mono text-xs text-ink-3">{request.code}</p>
-              <h1 className="mt-1 text-xl font-bold sm:text-2xl">{request.title}</h1>
-              <p className="mt-1 text-sm text-ink-3">
-                {place} · {request.category} · {request.priority} · by {request.reportedBy.name}
+      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0 space-y-4">
+          <Card>
+            <dl className="grid gap-6 sm:grid-cols-2">
+              <Detail label="Where">{place}</Detail>
+              <Detail label="Category">{request.category}</Detail>
+              <Detail label="Priority">
+                <PriorityLabel priority={request.priority} />
+              </Detail>
+              <Detail label="Reported by">
+                {request.reportedBy.name}
                 {request.reportedBy.phone ? ` (${request.reportedBy.phone})` : ''}
-              </p>
+              </Detail>
+              <Detail label="Quote handled by">{request.handler === 'payer' ? 'The resident' : 'The manager'}</Detail>
+              {request.preferredTech && <Detail label="Preferred technician">{request.preferredTech}</Detail>}
+            </dl>
+
+            <div className="mt-8 border-t border-line pt-6">
+              <h2 className="font-semibold">Description</h2>
+              <p className="mt-2 whitespace-pre-line leading-relaxed text-ink-2">{request.description}</p>
             </div>
-            <StatusBadge status={request.status} />
-          </div>
 
-          <p className="mt-4 whitespace-pre-line text-sm text-ink-2">{request.description}</p>
-          {request.status === REQUEST_STATUS.SUBMITTED && <AiSuggestion request={request} onApplied={load} />}
+            {request.status === REQUEST_STATUS.SUBMITTED && <AiSuggestion request={request} onApplied={load} />}
 
-          {request.preferredTech && (
-            <p className="mt-4 text-sm">
-              <span className="text-ink-3">Preferred technician: </span>
-              {request.preferredTech}
-            </p>
-          )}
-          <p className="mt-1 text-sm">
-            <span className="text-ink-3">Quote handled by: </span>
-            {request.handler === 'payer' ? 'the resident' : 'the manager'}
-          </p>
+            {request.photos.length > 0 && (
+              <div className="mt-6">
+                <Photos photos={request.photos} />
+              </div>
+            )}
+          </Card>
 
-          {request.photos.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-3">
-              {request.photos.map((photo) => (
-                <a key={photo.publicId} href={photo.url} target="_blank" rel="noreferrer">
-                  <img src={photo.url} alt="Request photo" className="size-24 rounded-lg border border-line object-cover" />
-                </a>
-              ))}
-            </div>
-          )}
+          <RequestTimeline history={request.statusHistory} />
+        </div>
 
-          <Link to={`/manager/requests/${id}/activity`} className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">Timeline and comments</Link>
-          <h2 className="mt-6 text-sm font-semibold">History</h2>
-          <ol className="mt-2 space-y-2 text-sm">
-            {request.statusHistory.map((row) => (
-              <li key={row._id}>
-                <span className="font-medium">{row.status}</span>
-                {row.by ? ` · ${row.by.name}` : ''}
-                <span className="block text-xs text-ink-3">
-                  {formatDateTime(row.at)}
-                  {row.note ? ` · ${row.note}` : ''}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <aside className="rounded-xl border border-line bg-surface p-5 lg:self-start">
-          {request.status === REQUEST_STATUS.SUBMITTED && <ReviewPanel key={request.updatedAt} request={request} onDone={load} />}
-          {request.status === REQUEST_STATUS.APPROVED && <SendPanel request={request} onDone={load} />}
-          {request.status !== REQUEST_STATUS.SUBMITTED && request.status !== REQUEST_STATUS.APPROVED && (
-            <>
-              <h2 className="font-semibold">{request.status}</h2>
-              {request.status === REQUEST_STATUS.REJECTED && <p className="mt-1 text-sm text-ink-2">{request.rejectReason}</p>}
-              {request.vendor && <p className="mt-2 text-sm">Vendor: {request.vendor.name}</p>}
-              {request.technician && <p className="text-sm">Technician: {request.technician.name}</p>}
-              {request.inspectionVisit && request.inspectionVisit.at && (
-                <p className="text-sm">Inspection: {formatDateTime(request.inspectionVisit.at)}</p>
-              )}
-              <ManagerCloseActions request={request} onDone={load} />
-            </>
-          )}
+        <aside className="lg:sticky lg:top-28 lg:self-start">
+          <Card>
+            {request.status === REQUEST_STATUS.SUBMITTED && <ReviewPanel key={request.updatedAt} request={request} onDone={load} />}
+            {request.status === REQUEST_STATUS.APPROVED && <SendPanel request={request} onDone={load} />}
+            {request.status !== REQUEST_STATUS.SUBMITTED && request.status !== REQUEST_STATUS.APPROVED && (
+              <>
+                <h2 className="text-xl font-semibold">{request.status}</h2>
+                {request.status === REQUEST_STATUS.REJECTED && <p className="mt-1 text-sm text-ink-2">{request.rejectReason}</p>}
+                <dl className="mt-5 space-y-4">
+                  {request.vendor && <Detail label="Vendor">{request.vendor.name}</Detail>}
+                  {request.technician && <Detail label="Technician">{request.technician.name}</Detail>}
+                  {request.inspectionVisit && request.inspectionVisit.at && (
+                    <Detail label="Inspection"><span className="mono">{formatDateTime(request.inspectionVisit.at)}</span></Detail>
+                  )}
+                </dl>
+                <ManagerCloseActions request={request} onDone={load} />
+              </>
+            )}
+          </Card>
         </aside>
       </div>
     </div>

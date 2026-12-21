@@ -8,8 +8,9 @@ import { formatDate } from '../../lib/format';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
-import { placeLabel } from './requestOptions';
+import { categoryIcon, placeLabel } from './requestOptions';
 
 // open common-area requests of the resident's building, with a "Me too" button that toggles
 export default function BuildingIssues() {
@@ -50,15 +51,14 @@ export default function BuildingIssues() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Building issues</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">
-        Open common-area problems in {user.flat ? user.flat.building.name : 'your building'}. If one affects you too, press "Me too"
-        instead of reporting it again.
-      </p>
+      <PageHeader
+        title="Building issues"
+        subtitle={`Open common-area problems in ${user.flat ? user.flat.building.name : 'your building'}. If one affects you too, press "Me too" instead of reporting it again.`}
+      />
 
       {issues.length === 0 && <EmptyState title="No open issues" text="Nothing is reported in the common areas right now." />}
 
-      <ul className="space-y-3">
+      <div className="grid gap-4 md:grid-cols-2">
         {issues.map((issue) => {
           const isMine = issue.reportedBy._id === user._id;
           // meToo is a list of user ids
@@ -67,35 +67,43 @@ export default function BuildingIssues() {
           const affected = issue.meToo.length + 1;
 
           return (
-            <li key={issue._id} className="rounded-xl border border-line bg-surface p-4">
+            <div key={issue._id} className="flex flex-col box p-6">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-mono text-xs text-ink-3">{issue.code}</p>
-                  <Link to={`/resident/requests/${issue._id}`} className="font-semibold hover:underline">
-                    {issue.title}
-                  </Link>
-                  <p className="text-xs text-ink-3">
-                    {placeLabel(issue)} · {issue.category} · reported by {isMine ? 'you' : issue.reportedBy.name} on {formatDate(issue.createdAt)}
-                  </p>
-                </div>
+                <span className="flex size-11 items-center justify-center rounded-xl bg-page">
+                  <CategoryIconOnly category={issue.category} />
+                </span>
                 <StatusBadge status={issue.status} />
               </div>
 
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm">
-                  <span className="font-semibold">{affected}</span> resident{affected === 1 ? '' : 's'} affected
+              <p className="mt-5 font-mono text-xs text-ink-3">{issue.code}</p>
+              <Link to={`/resident/requests/${issue._id}`} className="text-lg font-semibold hover:underline">
+                {issue.title}
+              </Link>
+              <p className="mt-1 text-sm text-ink-3">
+                {placeLabel(issue)} · reported by {isMine ? 'you' : issue.reportedBy.name} on <span className="mono">{formatDate(issue.createdAt)}</span>
+              </p>
+
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+                <p className="text-sm text-ink-3">
+                  <span className="text-2xl font-bold text-ink">{affected}</span> resident{affected === 1 ? '' : 's'} affected
                 </p>
-                {isMine && <p className="text-sm text-ink-3">You reported this.</p>}
+                {isMine && <p className="text-sm text-ink-3">You reported this</p>}
                 {!isMine && (
-                  <Button variant="secondary" size="sm" loading={workingId === issue._id} onClick={() => handleMeToo(issue, alreadyPressed)}>
+                  <Button variant={alreadyPressed ? 'secondary' : 'primary'} size="sm" loading={workingId === issue._id} onClick={() => handleMeToo(issue, alreadyPressed)}>
                     {alreadyPressed ? 'Remove me too' : 'Me too'}
                   </Button>
                 )}
               </div>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
     </div>
   );
+}
+
+// the category's icon on its own, without the grey box
+function CategoryIconOnly({ category }) {
+  const Icon = categoryIcon(category);
+  return <Icon className="size-5" />;
 }

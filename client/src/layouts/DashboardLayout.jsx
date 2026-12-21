@@ -3,78 +3,24 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { runMaintenanceCheck } from '../api/assets';
+import { APP_NAME } from '../constants';
+import { NAV_LINKS } from '../constants/navLinks';
 import Button from '../components/Button';
 import NotificationBell from '../components/NotificationBell';
 
-// menu links per role
-const NAV_LINKS = {
-
-  resident: [
-    { to: '/resident', label: 'Home' },
-    { to: '/resident/requests', label: 'My Requests' },
-    { to: '/resident/requests/new', label: 'New Request' },
-    { to: '/resident/issues', label: 'Building issues' },
-    { to: '/maintenance-posts', label: 'Posts' },
-    // Member-4
-    { to: '/resident/quotes', label: 'Quotes' },
-    { to: '/resident/costs', label: 'Costs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-  admin: [
-    { to: '/admin', label: 'Home' },
-    { to: '/profile', label: 'Profile' },
-  ],
-manager: [
-    { to: '/manager', label: 'Home' },
-    // Member-2
-    { to: '/manager/requests', label: 'Requests' },
-    // Member-3
-    { to: '/manager/assets', label: 'Assets' },
-    { to: '/manager/weather', label: 'Weather' },
-    { to: '/maintenance-posts', label: 'Posts' },
-    { to: '/manager/parts', label: 'Parts' },
-    // Member-4
-    { to: '/manager/vendors', label: 'Vendors' },
-    { to: '/manager/quotes', label: 'Quotes' },
-    { to: '/manager/costs', label: 'Costs' },
-    { to: '/manager/fund', label: 'Fund' },
-    { to: '/manager/analytics', label: 'Analytics' },
-    { to: '/profile', label: 'Profile' },
-  ],
-  owner: [
-    { to: '/owner', label: 'Home' },
-    { to: '/maintenance-posts', label: 'Posts' },
-    // Member-4
-    { to: '/owner/costs', label: 'Costs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-vendor: [
-    { to: '/vendor', label: 'Home' },
-    // Member-4
-    { to: '/vendor/technicians', label: 'Technicians' },
-    { to: '/vendor/quotes', label: 'Quotes' },
-    { to: '/vendor/costs', label: 'Costs' },
-    // Member-2
-    { to: '/vendor/jobs', label: 'Jobs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-technician: [
-    { to: '/technician', label: 'Home' },
-    { to: '/technician/daily-task', label: 'My schedule' },
-    // Member-4
-    { to: '/technician/jobs', label: 'Jobs to quote' },
-    { to: '/technician/quotes', label: 'Quotes' },
-    { to: '/technician/costs', label: 'Costs' },
-    { to: '/profile', label: 'Profile' },
-  ],
-};
-
 const linkClass = ({ isActive }) =>
-  `block whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-    isActive ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-page'
+  `flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors ${
+    isActive ? 'bg-primary text-white' : 'text-ink-2 hover:bg-muted hover:text-ink'
   }`;
 
-// The request list refreshes when a maintenance check creates requests.
+// smaller links without icons, for the roles with a long menu
+const compactLinkClass = ({ isActive }) =>
+  `whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-colors ${
+    isActive ? 'bg-primary text-white' : 'text-ink-2 hover:bg-muted hover:text-ink'
+  }`;
+
+// top bar with the role's menu, the page itself is <Outlet />.
+// requestVersion changes after a maintenance check, so the request list reloads
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -105,10 +51,10 @@ export default function DashboardLayout() {
   }
 
   const links = NAV_LINKS[user.role] || [];
-  // Leave room for the account controls and the manager's maintenance button.
-  const wideMenu = links.length > 5;
-  const desktop = manager ? 'xl:flex' : wideMenu ? 'lg:flex' : 'md:flex';
-  const mobile = manager ? 'xl:hidden' : wideMenu ? 'lg:hidden' : 'md:hidden';
+  // residents and managers have many links, so theirs are smaller
+  const longMenu = links.length > 7;
+  // the manager's bar is wider: it also holds the maintenance button
+  const barWidth = manager ? 'max-w-[1440px]' : 'max-w-6xl';
 
   function handleLogout() {
     logout();
@@ -117,65 +63,54 @@ export default function DashboardLayout() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface">
-        <div className={`mx-auto flex min-h-16 items-center justify-between gap-3 px-4 py-3 ${manager ? "max-w-[1440px]" : "max-w-6xl"}`}>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <span className="text-lg font-bold text-primary">FixFlow</span>
+      <header className="sticky top-0 z-10 px-4 pt-4">
+        <div className={`mx-auto flex h-16 items-center justify-between gap-2 rounded-full border border-line bg-white/90 pl-5 pr-2 shadow-sm backdrop-blur ${barWidth}`}>
+          <div className="flex items-center gap-2">
+            <Logo />
             {manager && (
               <div className="hidden sm:block xl:hidden">
-                <NavLink to="/manager/parts" className={linkClass} onClick={() => setMenuOpen(false)}>
+                <NavLink to="/manager/parts" className={compactLinkClass} onClick={() => setMenuOpen(false)}>
                   Parts
                 </NavLink>
               </div>
             )}
-            <nav className={`hidden items-center gap-1 ${desktop}`}>
-              {links.filter(l => l.to !== '/profile').map((l) => (
-                <NavLink key={l.to} to={l.to} end className={linkClass}>
-                  {l.label}
-                </NavLink>
-              ))}
-            </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          <nav className="hidden items-center xl:flex">
+            {links.filter((link) => link.to !== '/profile').map((link) => (
+              <MenuLink key={link.to} link={link} className={longMenu ? compactLinkClass : linkClass} showIcon={!longMenu} />
+            ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-1">
             {manager && (
-              <Button loading={checking} onClick={handleCheck}
+              <Button size="sm" loading={checking} onClick={handleCheck}
                 aria-label="Run Maintenance Check" title="Run Maintenance Check" className="whitespace-nowrap">
                 {checking ? 'Checking...' : (
                   <>
-                    <span className="hidden sm:inline xl:hidden 2xl:inline">Run Maintenance Check</span>
-                    <span className="sm:hidden xl:inline 2xl:hidden">Run Check</span>
+                    <span className="hidden sm:inline xl:hidden">Run Maintenance Check</span>
+                    <span className="sm:hidden xl:inline">Run Check</span>
                   </>
                 )}
               </Button>
             )}
             <NotificationBell />
-
-            <div className={`hidden items-center gap-3 border-l border-line pl-3 ${desktop}`}>
-              <NavLink to="/profile" aria-label={`Profile for ${user.name}`} title={user.name} className="max-w-36 text-right hover:text-primary">
-                <p className="truncate text-sm font-semibold leading-tight">{user.name}</p>
-                <p className="text-xs capitalize text-ink-3">{user.role}</p>
-              </NavLink>
-              <Button variant="secondary" className="shrink-0 whitespace-nowrap" onClick={handleLogout}>
-                <LogOut className="size-4" /> Log out
+            <NavLink to="/profile" aria-label={`Profile for ${user.name}`} title={user.name} className="hidden rounded-full p-1.5 hover:bg-muted xl:block">
+              <Avatar name={user.name} />
+            </NavLink>
+            <div className="hidden xl:block">
+              <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Log out" title="Log out">
+                <LogOut className="size-[18px]" />
               </Button>
             </div>
-
-            {/* phone: menu button */}
-            <Button
-              variant="secondary"
-              size="icon"
-              onClick={() => setMenuOpen(!menuOpen)}
-              className={mobile}
-              aria-label="Toggle menu"
-            >
+            <Button variant="ghost" size="icon" onClick={() => setMenuOpen(!menuOpen)} className="xl:hidden" aria-label="Toggle menu">
               {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </Button>
           </div>
         </div>
 
         {manager && notice && (
-          <div role="status" className="flex items-center justify-center gap-3 border-t border-line bg-primary-soft px-4 py-2 text-sm">
+          <div role="status" className={`mx-auto mt-2 flex items-center justify-center gap-3 rounded-3xl border border-line bg-surface px-4 py-1 text-sm shadow-sm ${barWidth}`}>
             <span>{notice}</span>
             <Button variant="ghost" size="icon" aria-label="Dismiss message" onClick={() => setNotice('')}>
               <X className="size-4" />
@@ -183,20 +118,21 @@ export default function DashboardLayout() {
           </div>
         )}
 
-        {/* phone: dropdown menu */}
+        {/* phone and tablet: the menu opens as a card under the bar */}
         {menuOpen && (
-          <div className={`max-h-[75dvh] space-y-1 overflow-y-auto border-t border-line px-4 py-3 ${mobile}`}>
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end className={linkClass} onClick={() => setMenuOpen(false)}>
-                {l.label}
-              </NavLink>
+          <div className={`mx-auto mt-2 max-h-[75dvh] space-y-1 overflow-y-auto rounded-3xl border border-line bg-surface p-3 shadow-lg xl:hidden ${barWidth}`}>
+            {links.map((link) => (
+              <MenuLink key={link.to} link={link} className={linkClass} showIcon onClick={() => setMenuOpen(false)} />
             ))}
-            <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-3">
-              <NavLink to="/profile" className="min-w-0 truncate" onClick={() => setMenuOpen(false)}>
-                <p className="text-sm font-semibold">{user.name}</p>
-                <p className="text-xs capitalize text-ink-3">{user.role}</p>
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-line px-2 pt-3">
+              <NavLink to="/profile" className="flex min-w-0 items-center gap-2.5" onClick={() => setMenuOpen(false)}>
+                <Avatar name={user.name} />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold">{user.name}</span>
+                  <span className="block text-xs capitalize text-ink-3">{user.role}</span>
+                </span>
               </NavLink>
-              <Button variant="secondary" className="shrink-0 whitespace-nowrap" onClick={handleLogout}>
+              <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={handleLogout}>
                 <LogOut className="size-4" /> Log out
               </Button>
             </div>
@@ -204,9 +140,34 @@ export default function DashboardLayout() {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <Outlet context={{ requestVersion }} />
       </main>
     </div>
+  );
+}
+
+// the name is the logo
+export function Logo() {
+  return <span className="text-2xl font-bold text-primary">{APP_NAME}</span>;
+}
+
+// round badge with the first letter of the name
+function Avatar({ name }) {
+  return (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+// one menu link, with its icon when there is room for it
+function MenuLink({ link, className, showIcon, onClick }) {
+  const Icon = link.icon;
+  return (
+    <NavLink to={link.to} end className={className} onClick={onClick}>
+      {showIcon && Icon && <Icon className="size-[18px] shrink-0" />}
+      {link.label}
+    </NavLink>
   );
 }

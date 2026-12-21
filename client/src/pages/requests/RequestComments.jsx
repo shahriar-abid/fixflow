@@ -5,6 +5,7 @@ import { addComment, getComments } from '../../api/comments';
 import { formatDateTime } from '../../lib/format';
 import { toFieldErrors } from '../../lib/errors';
 import Button from '../../components/Button';
+import Card from '../../components/Card';
 import Loader from '../../components/Loader';
 import Textarea from '../../components/Textarea';
 
@@ -42,46 +43,51 @@ export default function RequestComments({ requestId }) {
   }
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
-      <h2 className="font-semibold">Comments</h2>
-
+    <Card title="Comments">
       {loading && <Loader />}
       {/* 403 for someone who is not involved in the request */}
-      {!loading && loadError && <p className="mt-2 text-sm text-ink-3">{loadError}</p>}
+      {!loading && loadError && <p className="text-sm text-ink-3">{loadError}</p>}
 
       {!loading && !loadError && (
         <>
-          {comments.length === 0 && <p className="mt-2 text-sm text-ink-3">No comments yet.</p>}
-          <ul className="mt-3 space-y-4">
+          {comments.length === 0 && <p className="text-sm text-ink-3">No comments yet. Ask a question or add an update.</p>}
+          <ul className="space-y-5">
             {comments.map((comment) => (
-              <li key={comment._id}>
-                <p className="text-sm">
-                  <span className="font-medium">{comment.author.name}</span>{' '}
-                  <span className="capitalize text-ink-3">({comment.author.role})</span>
-                  <span className="text-ink-3"> · {formatDateTime(comment.createdAt)}</span>
-                </p>
-                <p className="mt-1 whitespace-pre-line text-sm text-ink-2">{comment.text}</p>
+              <li key={comment._id} className="flex gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">
+                  {comment.author.name.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm">
+                    <span className="font-semibold">{comment.author.name}</span>{' '}
+                    <span className="capitalize text-ink-3">{comment.author.role}</span>
+                    <span className="mono ml-2 text-ink-3">{formatDateTime(comment.createdAt)}</span>
+                  </p>
+                  <p className="mt-1 whitespace-pre-line text-ink-2">{comment.text}</p>
+                </div>
               </li>
             ))}
           </ul>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-2 border-t border-line pt-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-3 border-t border-line pt-6">
             <Textarea
               label="Add a comment"
               name="comment"
-              rows={2}
+              rows={3}
               maxLength={500}
               placeholder="The resident, manager, vendor and technician of this request can read it"
               value={text}
               onChange={(e) => setText(e.target.value)}
               error={error}
             />
-            <Button type="submit" loading={posting}>
-              Post comment
-            </Button>
+            <div className="flex justify-end">
+              <Button type="submit" loading={posting}>
+                Post comment
+              </Button>
+            </div>
           </form>
         </>
       )}
-    </section>
+    </Card>
   );
 }

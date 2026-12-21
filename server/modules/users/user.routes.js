@@ -1,17 +1,17 @@
 const router = require('express').Router();
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 
 const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const validate = require('../../middleware/validate');
-const { ROLES, CATEGORIES } = require('../../shared/constants');
+const { ROLES, CATEGORIES, MIN_PASSWORD } = require('../../shared/constants');
 const ctrl = require('./user.controller');
 
 const createRules = [
   body('name').trim().notEmpty().withMessage('Name is required'),
   body('email').trim().isEmail().withMessage('Enter a valid email').toLowerCase(),
   body('phone').optional({ values: 'falsy' }).trim().isLength({ min: 6, max: 20 }).withMessage('Enter a valid phone number'),
-  body('password').isLength({ min: 8 }).withMessage('Starting password must be at least 8 characters'),
+  body('password').isLength({ min: MIN_PASSWORD }).withMessage(`Starting password must be at least ${MIN_PASSWORD} characters`),
   body('role').isIn(ROLES).withMessage('Select a role'),
   // which of these is needed depends on the role, the service checks that
   body('building').optional().isMongoId().withMessage('Invalid building'),
@@ -23,5 +23,14 @@ const createRules = [
 ];
 
 router.post('/', protect, allow('admin', 'manager', 'vendor'), createRules, validate, ctrl.create);
+router.get('/', protect, allow('admin', 'manager'), ctrl.list);
+router.patch('/:id/active', protect, allow('admin', 'manager'), [
+  param('id').isMongoId().withMessage('Invalid account id'),
+  body('isActive').isBoolean({ strict: true }).withMessage('Choose active or not active'),
+], validate, ctrl.setActive);
+router.patch('/:id/committee', protect, allow('admin'), [
+  param('id').isMongoId().withMessage('Invalid account id'),
+  body('title').isString().withMessage('Enter a title').trim().isLength({ max: 40 }).withMessage('A title can be at most 40 characters'),
+], validate, ctrl.setCommittee);
 
 module.exports = router;

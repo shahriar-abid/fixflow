@@ -1,13 +1,18 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CloudRain, Wind, Thermometer, CloudLightning, RefreshCw, MapPin, FlaskConical, CheckCircle2, CloudSun, CalendarDays, ChevronRight, ClipboardCheck, CircleAlert, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getInspections, saveLocation, checkWeather, demoWeather, inspectionAction } from '../api/inspections';
+import { MAX_PHOTOS, MAX_PHOTO_MB } from '../constants';
+import { INSPECTION_COLOURS } from '../constants/statusColours';
+import Badge from '../components/Badge';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import Loader from '../components/Loader';
+import Modal from '../components/Modal';
 import Input from '../components/Input';
+import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import Textarea from '../components/Textarea';
 
@@ -16,7 +21,7 @@ const phases = ['before', 'after'];
 const date = value => new Date(value).toLocaleString('en-GB', {
   timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
-const panel = 'rounded-xl border border-line bg-surface p-4 sm:p-5';
+const panel = 'box p-5 sm:p-6';
 const options = values => values.map(value => ({ value, label: value }));
 
 function Forecast({ data, run, busy }) {
@@ -34,6 +39,7 @@ function Forecast({ data, run, busy }) {
   }
 
   const live = forecast?.checkedAt;
+  const alerts = forecast?.alerts?.filter(condition => conditions.includes(condition)) || [];
   const metrics = [
     [CloudRain, 'Peak rain', forecast?.maxRain, 'mm/h'],
     [Wind, 'Wind gust', forecast?.maxWind, 'km/h'],
@@ -42,14 +48,14 @@ function Forecast({ data, run, busy }) {
 
   return (
     <section aria-label="Building forecast" className="space-y-3">
-      <div className="forecast-banner overflow-hidden rounded-2xl">
-        <div className="forecast-summary grid items-center gap-5 p-5 sm:p-6">
+      <div className="overflow-hidden rounded-xl bg-primary text-white">
+        <div className="forecast-summary grid items-center gap-6 p-6 sm:p-8">
           <div>
-            <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-blue-100">
-              <CloudSun className="size-5 text-sky-200" /> 48-HOUR FORECAST
+            <p className="flex items-center gap-2 text-sm text-white/90">
+              <CloudSun className="size-5" /> 48-hour forecast
             </p>
             <h2 className="mt-1 text-xl font-semibold">{building}</h2>
-            <button className="mt-2 flex items-center gap-1 text-xs text-blue-100 underline underline-offset-4 hover:text-white"
+            <button className="mt-2 flex items-center gap-1 text-xs text-white/90 underline underline-offset-4 hover:text-white"
               aria-expanded={location} onClick={() => { setLocation(!location); setDemo(false); }}>
               <MapPin className="size-3.5" /> {point ? (point.approximate ? 'Edit approximate location' : 'Edit location') : 'Set location'}
             </button>
@@ -58,29 +64,29 @@ function Forecast({ data, run, busy }) {
             <div className="grid grid-cols-3 divide-x divide-white/20">
               {metrics.map(([Icon, title, value, unit]) => (
                 <div key={title} className="text-center">
-                  <Icon className="mx-auto mb-1 size-5 text-sky-200" />
-                  <p className="text-xs text-blue-100">{title}</p>
+                  <Icon className="mx-auto mb-1 size-5 text-white/90" />
+                  <p className="text-xs text-white/90">{title}</p>
                   <p className="mt-1 text-xl font-semibold sm:text-2xl">{value} <span className="text-xs font-normal">{unit}</span></p>
                 </div>
               ))}
             </div>
-          ) : <p className="text-sm text-blue-100">{point ? 'Check the weather to load the first forecast.' : 'Save the building location to enable forecasts.'}</p>}
+          ) : <p className="text-sm text-white/90">{point ? 'Check the weather to load the first forecast.' : 'Save the building location to enable forecasts.'}</p>}
           <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
             <Button variant="secondary" onClick={() => run(checkWeather)} disabled={!point || busy}>
               <RefreshCw className="size-4" /> Check Weather Now
             </Button>
             {demoEnabled && <button type="button" aria-expanded={demo} onClick={() => { setDemo(!demo); setLocation(false); }}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/50 px-4 text-sm font-medium hover:bg-white/15">
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/30 px-5 font-semibold hover:bg-white/15">
               <FlaskConical className="size-4" /> Demo Weather
             </button>}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-black/15 px-5 py-3 text-xs text-blue-100 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white/10 px-6 py-3 text-xs text-white/90 sm:px-8">
           {live && <span className="flex items-center gap-2 font-medium text-white">
-            {forecast.alerts.length ? <CircleAlert className="size-4 shrink-0 text-amber-300" /> : <CheckCircle2 className="size-4 text-teal-300" />}
-            {forecast.alerts.length ? forecast.alerts.join(' · ') : 'No forecast alerts'}
+            {alerts.length ? <CircleAlert className="size-4 shrink-0 text-amber-300" /> : <CheckCircle2 className="size-4 text-teal-300" />}
+            {alerts.length ? alerts.join(' · ') : 'No forecast alerts'}
           </span>}
-          <span><a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Open-Meteo</a>
+          <span><a href="https://www.weatherapi.com/" target="_blank" rel="noreferrer" className="underline">WeatherAPI.com</a>
             {live && ' · Updated ' + date(live)} · Every 3 hours</span>
         </div>
       </div>
@@ -94,11 +100,11 @@ function Forecast({ data, run, busy }) {
           <h2 className="font-semibold">Choose a demo condition</h2>
           <Button variant="ghost" size="icon" aria-label="Close demo" onClick={() => setDemo(false)}><X className="size-4" /></Button>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-3">
           {conditions.map(value => {
             const Icon = icons[value];
             return <button key={value} aria-pressed={value === condition} onClick={() => setCondition(value)}
-              className="flex flex-col items-center justify-center gap-2 rounded-xl border p-3 text-sm font-semibold hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary sm:flex-row">
+              className="flex flex-col items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft sm:flex-row">
               <Icon className="size-5" />{value}</button>;
           })}
         </div>
@@ -111,12 +117,21 @@ function Forecast({ data, run, busy }) {
   );
 }
 
-function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
+function Checklist({ alert, phase, inspectors, assets, run, busy, onEdit }) {
   const stage = alert[phase];
   const [inspector, setInspector] = useState(stage.technician?._id || '');
   const manager = Boolean(inspectors);
   const editing = !manager && !stage.submittedAt;
+  const canManage = manager && !alert.before.submittedAt && !alert.after.submittedAt;
   const action = (name, body) => run(() => inspectionAction(alert._id, phase, name, body));
+  const [dialog, setDialog] = useState(null);
+  const close = () => setDialog(null);
+  async function confirmAction(e) {
+    e.preventDefault();
+    const text = e.currentTarget.elements.entry?.value.trim();
+    if (dialog.field && !text) return toast.error('Enter ' + dialog.field.toLowerCase());
+    if (await dialog.save(text, e.currentTarget.elements.assetId?.value)) close();
+  }
   const waiting = !alert.demo && phase === 'after' && Date.now() < new Date(alert.endsAt);
   const [conditions, setConditions] = useState({});
 
@@ -136,15 +151,27 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
       }
       return { item: _id, condition: conditions[_id], notes: fields.get('notes-' + _id) };
     });
-    if (body.getAll('photos').length > 5) return toast.error('Choose up to five photos per report');
+    if (body.getAll('photos').length > MAX_PHOTOS) return toast.error(`Choose up to ${MAX_PHOTOS} photos per report`);
     body.append('findings', JSON.stringify(rows));
     action('report', body);
   }
 
   return (
     <div className="space-y-4">
+      {dialog && <Modal open title={dialog.title} description={dialog.description} onClose={close}
+        icon={dialog.add ? <ClipboardCheck className="size-10 rounded-lg bg-progress-soft p-2 text-progress" /> :
+          <CircleAlert className="size-10 rounded-lg bg-danger-soft p-2 text-danger" />}>
+        <form onSubmit={confirmAction} className="space-y-5" onKeyDown={e => e.key === 'Escape' && close()}>
+          {dialog.field && <Input autoFocus name="entry" label={dialog.field} required maxLength={300} />}
+          {dialog.add && <Select name="assetId" label="Related asset (optional)" placeholder="No related asset" options={assets} />}
+          <div className="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+            <Button type="button" variant="secondary" autoFocus={!dialog.field} onClick={close}>Go back</Button>
+            <Button type="submit" variant={dialog.add ? 'primary' : 'danger'} loading={busy}>{dialog.title}</Button>
+          </div>
+        </form>
+      </Modal>}
       {manager && !stage.submittedAt ? (
-        <div className="flex flex-wrap items-end gap-3 rounded-xl bg-page p-4">
+        <div className="flex flex-wrap items-end gap-3 rounded-lg bg-page p-4">
           <Select label={phase === 'before' ? 'Inspector for the preparation check' : 'Inspector for the damage check'} name="inspector" className="min-w-0 flex-1 basis-48" placeholder="Choose technician" value={inspector}
             onChange={e => setInspector(e.target.value)} options={inspectors.map(t => ({ value: t._id, label: t.name + (t.skills?.length ? ' - ' + t.skills.join(', ') : '') }))} />
           <Button disabled={busy || !inspector || stage.technician?._id === inspector} onClick={() => action('assign', { technician: inspector })}>
@@ -156,17 +183,31 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
         <h3 className="flex items-center gap-2 font-semibold"><ClipboardCheck className="size-4 text-primary" />
           {stage.submittedAt ? 'Findings' : 'Checklist'} ({alert.items.length})
         </h3>
-        {editing && <span className="text-sm font-medium text-primary">{completed} of {alert.items.length} complete</span>}
+        {canManage && <div className="flex flex-wrap gap-2">
+          <Button size="sm" disabled={busy} onClick={() => setDialog({
+            title: 'Add item', add: true, field: 'Checklist item', description: 'This item will appear on both the before and after checklists.',
+            save: (label, assetId) => action('items', { label, assetId }),
+          })}>+ Add item</Button>
+          <Button size="sm" variant="secondary" className="border border-danger" disabled={busy} onClick={() => setDialog({
+            title: 'Cancel inspection', description: 'Both checks will be removed from technician schedules. This cannot be undone.',
+            save: () => action('cancel'),
+          })}>Cancel inspection</Button>
+        </div>}
+        {editing && <Button size="sm" variant="secondary" className="border border-ink-2" disabled={busy} onClick={() => setDialog({
+          title: 'Decline inspection', field: 'Reason', description: 'Your manager will receive your reason. Unsaved findings will be lost.',
+          save: reason => action('decline', { reason }),
+        })}>Decline inspection</Button>}
         {stage.submittedAt && (damaged.length ?
-          <button className="rounded-md bg-danger-soft px-3 py-1 text-sm font-medium text-danger" aria-pressed={damageOnly} onClick={() => setDamageOnly(!damageOnly)}>
+          <button className="rounded-full bg-danger-soft px-3 py-1 text-sm font-medium text-danger" aria-pressed={damageOnly} onClick={() => setDamageOnly(!damageOnly)}>
             {damageOnly ? 'Show all findings' : 'Show damage (' + damaged.length + ')'}
           </button> : <span className="text-sm text-ink-3">No damage reported</span>)}
       </div>
       {editing && <div className="space-y-2">
-        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+        <p className="text-sm font-medium">{completed} of {alert.items.length} complete</p>
+        <div className="h-2 overflow-hidden rounded-full bg-muted">
           <div className="h-full bg-primary transition-all" style={{ width: 100 * completed / alert.items.length + '%' }} />
         </div>
-        <p className="text-xs text-ink-3">Add notes for damaged or skipped items. Up to 5 photos per report, 5 MB each.</p>
+        <p className="text-xs text-ink-3">Add notes for damaged or skipped items. Up to {MAX_PHOTOS} photos per report, {MAX_PHOTO_MB} MB each.</p>
       </div>}
       <form onSubmit={submit} onChange={() => onEdit(true)}>
         <ol className="divide-y divide-line border-y border-line">
@@ -177,13 +218,18 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
               <li key={item._id} className="space-y-2 py-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="flex items-start gap-2 font-semibold">
-                    <span className="grid size-5 shrink-0 place-items-center rounded-md bg-slate-100 text-xs text-ink-3">{index + 1}</span>
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-xs text-ink-3">{index + 1}</span>
                     {item.label}
                   </h4>
+                  {canManage && alert.items.length > 1 && <button type="button" disabled={busy} className="font-semibold text-danger hover:underline"
+                    onClick={() => setDialog({ title: 'Remove item', description: `Remove “${item.label}” from both checklists?`,
+                      save: () => action('items', { removeId: item._id }) })}>
+                    Remove
+                  </button>}
                   {finding && <strong className={finding.condition === 'Damaged' ? 'text-danger' : 'text-ink-2'}>{finding.condition}</strong>}
                 </div>
                 {item.previousJobs > 0 && <div className="flex flex-wrap items-center gap-2 text-xs sm:ml-7">
-                  <span className="rounded bg-warning-soft px-2 py-1 font-medium text-warning">High priority</span>
+                  <span className="rounded-full bg-warning-soft px-2.5 py-1 font-medium text-warning">High priority</span>
                   <span className="text-ink-3">{item.previousJobs} previous {item.previousJobs === 1 ? 'job' : 'jobs'} · {item.lastIssue}</span>
                 </div>}
                 {editing && (
@@ -195,7 +241,7 @@ function Checklist({ alert, phase, inspectors, run, busy, onEdit }) {
                       onChange={e => setNotes({ ...notes, [item._id]: e.target.value })}
                       placeholder={notesRequired ? 'Describe findings or why this was skipped' : 'Optional notes'} required={notesRequired} />
                     <input type="file" aria-label={'Photos for ' + item.label} name={'photos-' + item._id} multiple accept="image/png,image/jpeg,image/webp"
-                      className="w-full text-xs file:mr-2 file:rounded-md file:bg-page file:px-3 file:py-2 file:text-primary" />
+                      className="w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-4 file:py-2 file:font-semibold file:text-ink" />
                   </div>
                 )}
                 {finding && (
@@ -230,14 +276,8 @@ function status(stage) {
   return stage.technician ? 'Assigned' : 'Unassigned';
 }
 
-const styles = {
-  Unassigned: 'bg-amber-50 text-amber-800',
-  Assigned: 'bg-blue-50 text-blue-700',
-  Reported: 'bg-violet-50 text-violet-700',
-  Reviewed: 'bg-teal-50 text-teal-700',
-};
-
 function nextStep(alert, manager) {
+  if (alert.cancelledAt) return 'Cancelled';
   const stages = phases.map(p => alert[p]).filter(Boolean);
   if (manager && stages.some(s => s.submittedAt && !s.reviewedAt)) return 'Review report';
   if (manager && stages.some(s => !s.technician)) return 'Assign inspector';
@@ -252,15 +292,15 @@ function History({ alerts, visible, selected, manager, select, filter, setFilter
         value={selected?._id || ''} placeholder={selected ? undefined : 'Select inspection'}
         onChange={e => select(alerts.find(a => a._id === e.target.value))}
         options={alerts.map(a => ({ value: a._id, label: [a.demo ? 'Demo' : 'Live', a.condition, date(a.startsAt), !manager && a.building?.name, nextStep(a, manager)].filter(Boolean).join(' · ') }))} />}
-      <div className="hidden overflow-hidden rounded-xl border bg-surface lg:block">
+      <div className="hidden overflow-hidden box lg:block">
         <div className="space-y-3 p-4">
           <h2 className="flex items-center justify-between font-semibold">Inspections
             <span className="text-xs font-normal text-ink-3">{visible.length} of {alerts.length}</span>
           </h2>
-          <div className="flex gap-1 rounded-lg bg-page p-1">
+          <div className="flex gap-1 rounded-full bg-muted p-1">
             {['All', 'Live', 'Demo'].map(label => (
               <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}
-                className="flex-1 rounded-md py-1.5 text-sm font-medium text-ink-3 aria-pressed:bg-white aria-pressed:text-primary aria-pressed:shadow-sm">{label}</button>
+                className="flex-1 rounded-full py-1.5 text-sm font-semibold text-ink-3 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm">{label}</button>
             ))}
           </div>
         </div>
@@ -271,16 +311,16 @@ function History({ alerts, visible, selected, manager, select, filter, setFilter
             const next = nextStep(a, manager);
             return (
               <button key={a._id} aria-pressed={selected._id === a._id} onClick={() => select(a)}
-                className="w-full rounded-xl border p-3 text-left text-sm hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft">
+                className="w-full rounded-lg border p-4 text-left text-sm hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft">
                 <span className="flex items-center gap-2 font-semibold">
                   <Icon className="size-4 text-primary" />{a.condition}
-                  {a.demo && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">Demo</span>}
+                  {a.demo && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">Demo</span>}
                   <ChevronRight className="ml-auto size-4 text-ink-3" />
                 </span>
                 {!manager && <span className="mt-2 block truncate text-xs">{a.building?.name}</span>}
                 <span className="mt-1.5 block text-xs text-ink-3">{date(a.startsAt)}</span>
                 <span className="mt-2 flex items-center justify-between text-xs">
-                  <span className={next === 'Reviewed' ? 'font-medium text-teal-700' : 'font-medium text-ink-2'}>{next}</span>
+                  <span className={next === 'Reviewed' ? 'font-medium text-success' : 'font-medium text-ink-2'}>{next}</span>
                   <span className="text-ink-3">{a.items.length} {a.items.length === 1 ? 'check' : 'checks'}</span>
                 </span>
               </button>
@@ -300,10 +340,10 @@ function PhasePicker({ alert, phase, select }) {
         const label = status(stage);
         return (
           <button key={p} aria-pressed={phase === p} onClick={() => select(p)}
-            className="rounded-xl border p-3 text-left text-sm hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:ring-1 aria-pressed:ring-primary">
+            className="rounded-lg border p-4 text-left text-sm hover:bg-page aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:ring-1 aria-pressed:ring-primary">
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">{p === 'before' ? 'Before' : 'After'} {alert.condition.toLowerCase()}</span>
-              <span className={'rounded-full px-2 py-0.5 text-xs font-medium ' + styles[label]}>{label}</span>
+              <Badge colour={INSPECTION_COLOURS[label]}>{label}</Badge>
             </span>
             <span className="mt-1.5 block text-xs text-ink-2">{p === 'before' ? 'Check readiness and existing issues' : 'Check for new damage'}</span>
             <span className="mt-2 block text-xs font-medium text-ink-3">{stage.technician?.name || 'No inspector selected'}</span>
@@ -374,14 +414,9 @@ export default function WeatherInspection() {
 
   return (
     <div className="space-y-5 wrap-anywhere">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          {!manager && <Link to="/technician/daily-task" className="text-sm font-semibold text-primary">← My schedule</Link>}
-          <h1 className="text-xl font-bold sm:text-2xl">Weather inspections</h1>
-          <p className="mt-1 text-sm text-ink-3">{manager ? 'Assign inspectors, review findings and request repairs.' : 'Open a check to record findings or view a past report.'}</p>
-        </div>
-        <Button variant="secondary" size="sm" disabled={busy || dirty} aria-label="Refresh" onClick={load}><RefreshCw className="size-4" /><span className="hidden sm:inline">Refresh</span></Button>
-      </div>
+      <PageHeader title="Weather inspections" back={manager ? undefined : { to: '/technician/daily-task', label: 'My schedule' }}
+        subtitle={manager ? 'Assign inspectors, review findings and request repairs.' : 'Open a check to record findings or view a past report.'}
+        action={<Button variant="secondary" size="sm" disabled={busy || dirty} onClick={load}><RefreshCw className="size-4" /> Refresh</Button>} />
       {manager && <Forecast data={data} run={run} busy={busy} />}
       {busy && <p role="status" className="text-sm text-primary">Updating…</p>}
       {!data.alerts.length ? <EmptyState title="No inspections yet" text={manager ? 'New weather alerts will appear here.' : 'Your assigned inspections will appear here.'} /> : (
@@ -396,7 +431,7 @@ export default function WeatherInspection() {
           {!alert ? <EmptyState title="No matching inspections" text="Choose All to see the full history." /> : (
             <section className={panel + ' min-w-0 space-y-5'}>
               <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-primary-soft p-3 text-primary"><Icon className="size-6" /></div>
+                <div className="rounded-xl bg-page p-3 text-ink-2"><Icon className="size-6" /></div>
                 <div>
                   <h2 className="text-lg font-semibold">{alert.demo && <span className="text-warning">Demo · </span>}{alert.condition}</h2>
                   {!manager && <p className="text-sm">{alert.building?.name} · {alert.building?.address}</p>}
@@ -405,9 +440,11 @@ export default function WeatherInspection() {
                   </p>
                 </div>
               </div>
+              {alert.cancelledAt ? <p className="rounded-lg bg-page p-4 font-medium">Inspection cancelled · {date(alert.cancelledAt)}</p> : <>
               <PhasePicker alert={alert} phase={phase} select={p => { if (p !== phase) choose(alert._id, p); }} />
               {alert.demo && <p className="text-xs text-ink-3">{manager ? 'Demo reports are saved. Repair requests enter your regular queue with a demo label.' : 'For this demo, you can submit either check immediately.'}</p>}
-              <Checklist key={alert._id + phase} alert={alert} phase={phase} inspectors={data.inspectors} onEdit={setDirty} run={run} busy={busy} />
+              <Checklist key={alert._id + phase + alert[phase].technician?._id} alert={alert} phase={phase} inspectors={data.inspectors} assets={data.assets} onEdit={setDirty} run={run} busy={busy} />
+              </>}
             </section>
           )}
         </div>

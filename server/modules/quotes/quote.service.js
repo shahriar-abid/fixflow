@@ -4,6 +4,7 @@ const { nextNumber } = require('../../shared/counter.model');
 const User = require('../auth/user.model');
 const Building = require('../buildings/building.model');
 const Flat = require('../buildings/flat.model');
+const RepairBill = require('../money/repairBill.model');
 const { notify, notifyMany } = require('../notifications/notification.service');
 const Request = require('../requests/request.model');
 const { changeStatus } = require('../requests/request.status');
@@ -130,7 +131,7 @@ async function listQuotes(user) {
 async function listRequestQuotes(user, requestId) {
   const request = await Request.findById(requestId)
     .populate('building', 'name manager')
-    .populate('flat', 'no')
+    .populate('flat', 'no owner')
     .populate('reportedBy', 'name');
   if (!request) throw new AppError(404, 'Request not found');
 
@@ -138,9 +139,10 @@ async function listRequestQuotes(user, requestId) {
   const isHandler = Boolean(handlerId) && handlerId.equals(user._id);
   const isManager = user.role === 'manager' && request.building._id.equals(user.building);
   const isReporter = request.reportedBy._id.equals(user._id);
+  const isFlatOwner = Boolean(request.flat) && request.flat.owner.equals(user._id);
 
   let filter = { request: request._id };
-  if (!isHandler && !isManager && !isReporter) {
+  if (!isHandler && !isManager && !isReporter && !isFlatOwner) {
     // a vendor or technician sees only their own quotes, not the other vendors' prices
     if (user.role === 'vendor') filter.vendor = user._id;
     else if (user.role === 'technician') filter.technician = user._id;
@@ -170,6 +172,17 @@ async function takeOver(user, requestId) {
   return request;
 }
 
+// Saves the change only if nobody answered or changed the price since the quote was read
+async function changeQuote(quote, change) {
+  const updated = await Quote.findOneAndUpdate(
+    { _id: quote._id, status: quote.status, offers: { $size: quote.offers.length } },
+    change,
+    { returnDocument: 'after' }
+  );
+  if (!updated) throw new AppError(409, 'This quote just changed. Refresh the page.');
+  return updated;
+}
+
 async function acceptQuote(user, quoteId) {
   const { quote, request } = await loadForHandler(user, quoteId);
 
@@ -178,8 +191,7 @@ async function acceptQuote(user, quoteId) {
     throw new AppError(409, `Only a Pending quote can be accepted, this one is ${quote.status}`);
   }
 
-  quote.status = 'Accepted';
-  await quote.save();
+  await changeQuote(quote, { status: 'Accepted' });
 
   const amount = taka(currentAmount(quote));
   await changeStatus(request, REQUEST_STATUS.REPAIR_SCHEDULED, user._id, `Quote accepted at ${amount}`);
@@ -188,27 +200,50 @@ async function acceptQuote(user, quoteId) {
   return populateQuote(Quote.findById(quote._id));
 }
 
+// The vendor did visit, so the payer of the job pays the visit fee of a rejected quote.
+// A common-area job is paid by the building, so nobody gets a bill.
+async function billVisitFee(request, quote) {
+  if (quote.visitFee === 0 || request.scope !== 'flat' || request.billTo === 'fund') return;
+
+  const flat = await Flat.findById(request.flat);
+  const payer = request.billTo === 'owner' ? flat.owner : flat.occupant;
+  if (!payer) return;
+
+  const number = await nextNumber('repairBill');
+  await RepairBill.create({
+    code: `RB-${String(number).padStart(4, '0')}`,
+    kind: 'visitFee',
+    request: request._id,
+    quote: quote._id,
+    building: request.building,
+    flat: flat._id,
+    payer,
+    amount: quote.visitFee,
+  });
+  await notify(payer, `${request.code}: the quote was rejected, but the visit costs ${taka(quote.visitFee)}. You can pay it under My money.`);
+}
+
 async function rejectQuote(user, quoteId, note) {
   const { quote, request } = await loadForHandler(user, quoteId);
 
   if (quote.status !== 'Pending' && quote.status !== 'Countered') {
-    throw new AppError(409, `This quote is already ${quote.status}`);
+    throw new AppError(409, 'This quote is already answered');
   }
-
-  quote.status = 'Rejected';
-  await quote.save();
+  // visitFeePaid false = the vendor is still waiting for the visit fee
+  await changeQuote(quote, { status: 'Rejected', visitFeePaid: false });
 
   // back to the manager, who asks another vendor: this vendor is off the job.
   // changeStatus saves these two with the new status.
   request.vendor = null;
   request.technician = null;
   await changeStatus(request, REQUEST_STATUS.APPROVED, user._id, note || `Quote ${quote.code} rejected`);
-  await notifyMany([quote.vendor, quote.technician], `${request.code}: your quote was rejected.`, request._id);
+  await notifyMany([quote.vendor, quote.technician], `${request.code}: your quote was rejected.${quote.visitFee > 0 ? ` You still get the visit fee of ${taka(quote.visitFee)}.` : ''}`, request._id);
 
   const building = await Building.findById(request.building);
   if (building.manager && !building.manager.equals(user._id)) {
     await notify(building.manager, `${request.code}: ${user.name} rejected the quote. Request another vendor.`, request._id);
   }
+  await billVisitFee(request, quote);
 
   return populateQuote(Quote.findById(quote._id));
 }
@@ -220,9 +255,7 @@ async function counterQuote(user, quoteId, { amount, note }) {
     throw new AppError(409, `You can counter-offer only a Pending quote, this one is ${quote.status}`);
   }
 
-  quote.offers.push({ by: user._id, amount, note });
-  quote.status = 'Countered';
-  await quote.save();
+  await changeQuote(quote, { status: 'Countered', $push: { offers: { by: user._id, amount, note } } });
 
   await notifyMany([quote.vendor, quote.technician], `${request.code}: ${user.name} counter-offered ${taka(amount)}.`, request._id);
 
@@ -240,9 +273,7 @@ async function reviseQuote(user, quoteId, { amount, note }) {
     throw new AppError(409, `This quote is already ${quote.status}`);
   }
 
-  quote.offers.push({ by: user._id, amount, note });
-  quote.status = 'Pending';
-  await quote.save();
+  await changeQuote(quote, { status: 'Pending', $push: { offers: { by: user._id, amount, note } } });
 
   const request = await Request.findById(quote.request);
   const handlerId = await findHandlerId(request);

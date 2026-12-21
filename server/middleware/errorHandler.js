@@ -1,3 +1,5 @@
+const { MAX_PHOTOS, MAX_PHOTO_MB } = require('../shared/constants');
+
 // every error ends up here and goes out as { success: false, message, errors? }
 module.exports = (err, req, res, next) => {
   let status = err.statusCode || 500;
@@ -29,8 +31,8 @@ module.exports = (err, req, res, next) => {
   if (err.name === 'MulterError') {
     status = 400;
     errors = undefined;
-    if (err.code === 'LIMIT_FILE_SIZE') message = 'Each photo must be 5 MB or smaller';
-    if (err.code === 'LIMIT_UNEXPECTED_FILE') message = 'You can upload at most 5 photos';
+    if (err.code === 'LIMIT_FILE_SIZE') message = `Each photo must be ${MAX_PHOTO_MB} MB or smaller`;
+    if (err.code === 'LIMIT_UNEXPECTED_FILE') message = `You can upload at most ${MAX_PHOTOS} photos`;
   }
 
   if (status === 500) {

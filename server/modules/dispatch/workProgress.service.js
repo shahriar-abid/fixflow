@@ -1,5 +1,5 @@
 const AppError = require('../../shared/AppError');
-const { REQUEST_STATUS: S } = require('../../shared/constants');
+const { REQUEST_STATUS: S, MAX_PHOTOS } = require('../../shared/constants');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../../shared/uploadToCloudinary');
 const { notify } = require('../notifications/notification.service');
 const { changeStatus } = require('../requests/request.status');
@@ -7,9 +7,10 @@ const Request = require('../requests/request.model');
 const Quote = require('../quotes/quote.model');
 const Part = require('../parts/part.model');
 const { lockTechnician } = require('./dispatch.service');
+const { isDemoMode } = require('../../shared/demoMode');
 
 const stages = ['before', 'after'];
-const allowEarlyStart = process.env.NODE_ENV === 'development';
+const allowEarlyStart = isDemoMode();
 
 async function findJob(user, id, session = null) {
   const job = await Request.findById(id).select('+work').session(session);
@@ -148,7 +149,7 @@ async function updateWork(user, id, action, body, files = {}) {
           else photos[stage].push(photo.toObject());
         }
         const count = photos[stage].length + (files[stage]?.length || 0);
-        if (count > 5) throw new AppError(400, `Add up to 5 ${stage} photos`);
+        if (count > MAX_PHOTOS) throw new AppError(400, `Add up to ${MAX_PHOTOS} ${stage} photos`);
       }
       for (const stage of stages) {
         for (const file of files[stage] || []) {

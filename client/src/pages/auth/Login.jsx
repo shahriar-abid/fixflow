@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
-import { HOME_PATH } from '../../constants';
+import { APP_NAME, HOME_PATH } from '../../constants';
 import { toFieldErrors } from '../../lib/errors';
 import AuthCard from './AuthCard';
 import Input from '../../components/Input';
@@ -29,8 +29,9 @@ export default function Login() {
     try {
       const user = await login(form.email, form.password);
       toast.success(`Welcome back, ${user.name}`);
-      const history = /^\/assets\/[a-f0-9]{24}\/history\/?$/i.test(state?.from);
-      navigate(history ? state.from : HOME_PATH[user.role], { replace: true });
+      // a QR code or a Telegram link was opened first: go back to that page
+      const fromLink = /^\/(assets\/[a-f0-9]{24}\/history|[a-z]+\/requests\/[a-f0-9]{24})\/?$/i.test(state?.from);
+      navigate(fromLink ? state.from : HOME_PATH[user.role], { replace: true });
     } catch (err) {
       setErrors(toFieldErrors(err));
       toast.error(err.message);
@@ -40,15 +41,15 @@ export default function Login() {
   }
 
   return (
-    <AuthCard title="Log in" subtitle="Enter your email and password to continue.">
+    <AuthCard title={`Log in to ${APP_NAME}`} subtitle="Enter your email and password to continue.">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <Input label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={handleChange} error={errors.email} />
         <Input label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" value={form.password} onChange={handleChange} error={errors.password} />
-        <Button type="submit" loading={submitting} className="w-full">
+        <Button type="submit" loading={submitting} className="mt-2 w-full">
           Log in
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-ink-3">
+      <p className="mt-6 text-sm text-ink-3">
         No account? Ask your building manager to create one.
       </p>
     </AuthCard>

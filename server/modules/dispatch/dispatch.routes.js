@@ -5,7 +5,7 @@ const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const validate = require('../../middleware/validate');
 const upload = require('../../middleware/upload');
-const { REQUEST_STATUS, PRIORITIES, BILL_TO } = require('../../shared/constants');
+const { REQUEST_STATUS, PRIORITIES, BILL_TO, MAX_PHOTOS } = require('../../shared/constants');
 const ctrl = require('./dispatch.controller');
 
 const idRule = [param('id').isMongoId().withMessage('Invalid request id')];
@@ -89,7 +89,7 @@ router.get('/jobs/:id/work', allow('technician'), idRule, validate, ctrl.getWork
 router.patch('/jobs/:id/work/:action', allow('technician'), idRule,
   param('action').isIn(['start', 'save', 'submit']).withMessage('Invalid work action'),
   validate,
-  upload.fields([{ name: 'before', maxCount: 5 }, { name: 'after', maxCount: 5 }]),
+  upload.fields([{ name: 'before', maxCount: MAX_PHOTOS }, { name: 'after', maxCount: MAX_PHOTOS }]),
   body('version').isInt({ min: 0 }).toInt(), validate, ctrl.updateWork);
 router.post('/calendar/connect', allow('technician'), ctrl.connectCalendar);
 router.post('/calendar/sync', allow('technician'), ctrl.syncCalendar);

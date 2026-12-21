@@ -8,7 +8,7 @@ import DashboardLayout from './layouts/DashboardLayout';
 import Loader from './components/Loader';
 
 import Login from './pages/auth/Login';
-import RoleHome from './pages/RoleHome';
+import RoleHome from './pages/home/RoleHome';
 import NotFound from './pages/NotFound';
 import Profile from './pages/profile/Profile';
 
@@ -43,6 +43,17 @@ import ReviewRequest from './pages/dispatch/ReviewRequest';
 import VendorJobs from './pages/dispatch/VendorJobs';
 import DailyTask from './pages/dispatch/DailyTask';
 import WorkProgress from './pages/dispatch/WorkProgress';
+// Setup: buildings, flats, people, move-in check
+import AdminPeople from './pages/setup/AdminPeople';
+import Buildings from './pages/setup/Buildings';
+import Community from './pages/community/Community';
+import ComplaintDetail from './pages/community/ComplaintDetail';
+import Finance from './pages/money/Finance';
+import MyMoney from './pages/money/MyMoney';
+import Flats from './pages/setup/Flats';
+import MoveInCheck from './pages/setup/MoveInCheck';
+import MyFlat from './pages/setup/MyFlat';
+import MyFlats from './pages/setup/MyFlats';
 
 const MaintenancePost = lazy(() => import('./pages/MaintenancePost'));
 const MaintenanceHistory = lazy(() => import('./pages/assets/MaintenanceHistory'));
@@ -82,6 +93,8 @@ export default function App() {
       </Route>
 
       <Route element={<ProtectedRoute roles={['resident', 'owner', 'manager']}><DashboardLayout /></ProtectedRoute>}>
+        <Route path="/community" element={<Community />} />
+        <Route path="/community/complaints/:id" element={<ComplaintDetail />} />
         <Route path="/maintenance-posts" element={<Suspense fallback={<Loader />}><MaintenancePost /></Suspense>} />
       </Route>
 
@@ -99,6 +112,11 @@ export default function App() {
         <Route path="requests/:id" element={<RequestDetail />} />
         <Route path="requests/:id/edit" element={<EditRequest />} />
         <Route path="issues" element={<BuildingIssues />} />
+        <Route path="move-in" element={<MoveInCheck />} />
+        <Route path="money" element={<MyMoney />} />
+        {/* a resident can also own flats */}
+        <Route path="flats" element={<MyFlats />} />
+        <Route path="flats/:id" element={<MyFlat />} />
 
         {/* Member-4 */}
         <Route path="quotes" element={<QuoteList />} />
@@ -122,6 +140,7 @@ export default function App() {
         <Route path="assets/:id" element={<AssetDetail />} />
         <Route path="assets/:id/edit" element={<AssetForm />} />
         <Route path="parts" element={<PartList />} />
+        <Route path="flats" element={<Flats />} />
 
         {/* Member-4 */}
         <Route path="vendors" element={<VendorDirectory />} />
@@ -136,7 +155,12 @@ export default function App() {
       {/* Owner pages */}
       <Route path="/owner" element={roleLayout('owner')}>
         <Route index element={<RoleHome />} />
+        <Route path="flats" element={<MyFlats />} />
+        <Route path="flats/:id" element={<MyFlat />} />
+        <Route path="money" element={<MyMoney />} />
         {/* Member-4 */}
+        <Route path="quotes" element={<QuoteList />} />
+        <Route path="quotes/:requestId" element={<QuoteCompare />} />
         <Route path="costs" element={<CostList />} />
         <Route path="costs/:requestId" element={<JobCost />} />
       </Route>
@@ -175,6 +199,10 @@ export default function App() {
       {/* Admin pages */}
       <Route path="/admin" element={roleLayout('admin')}>
         <Route index element={<RoleHome />} />
+        <Route path="buildings" element={<Buildings />} />
+        <Route path="people" element={<AdminPeople />} />
+        <Route path="finance" element={<Finance />} />
+        <Route path="money" element={<MyMoney />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

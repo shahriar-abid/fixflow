@@ -11,6 +11,7 @@ import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
 import RatingLabel from './RatingLabel';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', password: '', services: [] };
@@ -69,15 +70,15 @@ export default function VendorDirectory() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Vendors</h1>
-          <p className="mt-1 text-sm text-ink-3">Outside repair companies, their services, technicians and ratings.</p>
-        </div>
-        <Button onClick={() => setShowForm(true)}>
-          <Plus className="size-4" /> Add vendor
-        </Button>
-      </div>
+      <PageHeader
+        title="Vendors"
+        subtitle="Outside repair companies, their services, technicians and ratings."
+        action={
+          <Button onClick={() => setShowForm(true)}>
+            <Plus className="size-4" /> Add vendor
+          </Button>
+        }
+      />
 
       {loading && <Loader />}
       {!loading && error && <EmptyState title="Could not load the vendors" text={error} />}
@@ -85,30 +86,35 @@ export default function VendorDirectory() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {vendors.map((vendor) => (
-          <div key={vendor._id} className="rounded-xl border border-line bg-surface p-5">
+          <div key={vendor._id} className="box p-6">
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="truncate font-semibold">{vendor.name}</h2>
-                <p className="text-xs text-ink-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white">
+                  {vendor.name.charAt(0)}
+                </span>
+                <div className="min-w-0">
+                <h2 className="truncate text-lg font-semibold">{vendor.name}</h2>
+                <p className="truncate text-sm text-ink-3">
                   {vendor.phone || 'No phone'} · {vendor.email}
                 </p>
+                </div>
               </div>
               <p className="shrink-0 text-sm">
                 <RatingLabel rating={vendor.rating} />
               </p>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-5 flex flex-wrap gap-1.5">
               {vendor.services.map((service) => (
-                <span key={service} className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span key={service} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">
                   {service}
                 </span>
               ))}
             </div>
 
-            <h3 className="mt-4 text-xs font-semibold text-ink-3">Technicians ({vendor.technicians.length})</h3>
+            <h3 className="mt-6 border-t border-line pt-5 text-sm font-semibold">Technicians ({vendor.technicians.length})</h3>
             {vendor.technicians.length === 0 && <p className="mt-1 text-sm text-ink-3">None added yet.</p>}
-            <ul className="mt-1 space-y-1 text-sm">
+            <ul className="mt-2 space-y-2 text-sm">
               {vendor.technicians.map((technician) => (
                 <li key={technician._id} className="flex justify-between gap-3">
                   <span>
@@ -130,7 +136,7 @@ export default function VendorDirectory() {
           <Input label="Starting password *" name="password" placeholder="At least 8 characters" value={form.password} onChange={handleChange} error={errors.password} />
 
           <div>
-            <p className="mb-2 text-sm font-medium text-ink-2">Services *</p>
+            <p className="mb-2 text-sm font-medium text-ink">Services *</p>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
               {CATEGORIES.map((service) => (
                 <label key={service} className="flex items-center gap-1.5 text-sm">

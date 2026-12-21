@@ -3,6 +3,7 @@
 const AppError = require('../../shared/AppError');
 const { REQUEST_STATUS } = require('../../shared/constants');
 const Flat = require('../buildings/flat.model');
+const RepairBill = require('../money/repairBill.model');
 const { notify, notifyMany } = require('../notifications/notification.service');
 const Quote = require('../quotes/quote.model');
 const { findHandlerId, currentAmount, taka } = require('../quotes/quote.service');
@@ -37,10 +38,9 @@ function addUp(quote, extras) {
   return { estimated, approvedExtra, actual: estimated + approvedExtra };
 }
 
-// The scenarios document: "the accepted amount leaves the building fund".
-// If the group decides the vendor also gets the extras, return costs.actual here.
+// the vendor gets the final bill: the accepted quote plus the approved extras
 function vendorAmount(costs) {
-  return costs.estimated;
+  return costs.actual;
 }
 
 // which jobs show up in this user's list
@@ -168,6 +168,13 @@ async function decideExtra(user, extraId, decision) {
   }
   if (request.vendorPaid) throw new AppError(409, 'The vendor is already paid for this job');
 
+  // after completion the payer already has a bill, so an approved extra is added to it
+  const quote = await findAcceptedQuote(request);
+  const bill = quote ? await RepairBill.findOne({ quote: quote._id }) : null;
+  if (decision === 'Approved' && bill && ['Billed', 'Paid'].includes(bill.status)) {
+    throw new AppError(409, 'The bill for this repair is already paid or on a monthly bill, so it cannot grow');
+  }
+
   // changes it only if it is still Pending, so two clicks cannot both count
   const updated = await ExtraCost.findOneAndUpdate(
     { _id: extra._id, status: 'Pending' },
@@ -175,6 +182,9 @@ async function decideExtra(user, extraId, decision) {
     { returnDocument: 'after' }
   );
   if (!updated) throw new AppError(409, 'This extra cost was already answered');
+  if (decision === 'Approved' && bill) {
+    await RepairBill.updateOne({ _id: bill._id }, { $inc: { amount: extra.amount } });
+  }
 
   const people = [request.vendor, request.technician].filter(Boolean);
   await notifyMany(people, `${request.code}: extra ${taka(extra.amount)} was ${decision.toLowerCase()}.`, request._id);

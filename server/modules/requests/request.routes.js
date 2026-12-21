@@ -5,7 +5,10 @@ const { protect } = require('../../middleware/auth');
 const { allow } = require('../../middleware/role');
 const upload = require('../../middleware/upload');
 const validate = require('../../middleware/validate');
-const { REQUEST_STATUS, CATEGORIES, PRIORITIES, COMMON_AREAS, REQUEST_SCOPES, HANDLERS } = require('../../shared/constants');
+const {
+  REQUEST_STATUS, CATEGORIES, PRIORITIES, COMMON_AREAS, REQUEST_SCOPES, HANDLERS,
+  MAX_PHOTOS, MAX_TITLE, MAX_DESCRIPTION,
+} = require('../../shared/constants');
 const ctrl = require('./request.controller');
 
 // upload.array() runs before the rules: multer fills req.body for multipart
@@ -27,9 +30,9 @@ const createRules = [
   body('category').isIn(CATEGORIES).withMessage('Select a category'),
   body('priority').isIn(PRIORITIES).withMessage('Select a priority'),
   body('title').trim().notEmpty().withMessage('Title is required')
-    .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
+    .isLength({ max: MAX_TITLE }).withMessage(`Title can be at most ${MAX_TITLE} characters`),
   body('description').trim().notEmpty().withMessage('Description is required')
-    .isLength({ max: 1000 }).withMessage('Description can be at most 1000 characters'),
+    .isLength({ max: MAX_DESCRIPTION }).withMessage(`Description can be at most ${MAX_DESCRIPTION} characters`),
 ];
 
 // same fields as create, all optional; scope cannot change
@@ -39,9 +42,9 @@ const updateRules = [
   body('category').optional().isIn(CATEGORIES).withMessage('Select a category'),
   body('priority').optional().isIn(PRIORITIES).withMessage('Select a priority'),
   body('title').optional().trim().notEmpty().withMessage('Title cannot be empty')
-    .isLength({ max: 120 }).withMessage('Title can be at most 120 characters'),
+    .isLength({ max: MAX_TITLE }).withMessage(`Title can be at most ${MAX_TITLE} characters`),
   body('description').optional().trim().notEmpty().withMessage('Description cannot be empty')
-    .isLength({ max: 1000 }).withMessage('Description can be at most 1000 characters'),
+    .isLength({ max: MAX_DESCRIPTION }).withMessage(`Description can be at most ${MAX_DESCRIPTION} characters`),
   // one publicId arrives as a string, several as an array
   body('removePhotos').optional().toArray(),
   body('removePhotos.*').isString().withMessage('Invalid photo id'),
@@ -82,7 +85,7 @@ const listRules = [
 
 router.use(protect);
 
-router.post('/', allow('resident'), upload.array('photos', 5), createRules, validate, ctrl.create);
+router.post('/', allow('resident'), upload.array('photos', MAX_PHOTOS), createRules, validate, ctrl.create);
 
 // before "/:id", or Express reads these words as an id
 router.get('/mine', allow('resident'), listRules, validate, ctrl.listMine);
@@ -94,7 +97,7 @@ router.get('/to-close', allow('manager'), ctrl.listToClose);
 router.get('/:id', allow('resident', 'manager', 'vendor', 'technician', 'admin'), idRule, validate, ctrl.getOne);
 router.post('/:id/me-too', allow('resident'), idRule, validate, ctrl.meToo);
 router.delete('/:id/me-too', allow('resident'), idRule, validate, ctrl.removeMeToo);
-router.patch('/:id', allow('resident'), upload.array('photos', 5), updateRules, validate, ctrl.update);
+router.patch('/:id', allow('resident'), upload.array('photos', MAX_PHOTOS), updateRules, validate, ctrl.update);
 router.patch('/:id/cancel', allow('resident'), cancelRules, validate, ctrl.cancel);
 router.patch('/:id/confirm', allow('resident'), idRule, validate, ctrl.confirm);
 router.patch('/:id/reopen', allow('resident'), reopenRules, validate, ctrl.reopen);

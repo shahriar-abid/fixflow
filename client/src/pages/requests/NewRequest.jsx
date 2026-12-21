@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { createRequest, getMyFlatAssets } from '../../api/requests';
 import { toFieldErrors } from '../../lib/errors';
 import EmptyState from '../../components/EmptyState';
+import PageHeader from '../../components/PageHeader';
 import RequestForm from './RequestForm';
 import RequestSubmitted from './RequestSubmitted';
 
@@ -71,14 +72,12 @@ export default function NewRequest() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Report an issue</h1>
-        <p className="mt-1 text-sm text-ink-3">
-          In your flat or in a common area of {user.flat.building.name}. Your building manager will review it.
-        </p>
-      </div>
+      <PageHeader
+        title="Report an issue"
+        subtitle={`In your flat or in a common area of ${user.flat.building.name}. Your building manager will review it.`}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <RequestForm
           flatLabel={`${user.flat.building.name} · Flat ${user.flat.no}`}
           initialValues={EMPTY_FORM}
@@ -90,17 +89,17 @@ export default function NewRequest() {
           onCancel={() => navigate('/resident/requests')}
         />
 
-        <aside className="space-y-4">
-          <div className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="mb-3 font-semibold">What happens next?</h2>
-            <ol className="space-y-3 text-sm">
+        <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+          <div className="box p-6">
+            <h2 className="mb-4 text-lg font-semibold">What happens next?</h2>
+            <ol className="space-y-4 text-sm">
               <NextStep title="You submit" text="You can still edit or cancel at this stage" active />
               <NextStep title="Manager reviews" text="Approved, or rejected with a reason" />
               <NextStep title="Vendor inspects" text="A technician visits and posts a quote" />
               <NextStep title="Repair and verify" text="You confirm the fix and rate it" />
             </ol>
           </div>
-          <div className="flex gap-3 rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
+          <div className="flex gap-3 rounded-xl bg-warning-soft p-5 text-sm text-warning">
             <TriangleAlert className="size-5 shrink-0" />
             <p>
               <span className="font-semibold">Gas leak, fire or flooding?</span> Call building emergency first, then

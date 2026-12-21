@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Info } from 'lucide-react';
 
@@ -10,6 +10,7 @@ import { REQUEST_STATUS } from '../../constants';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import RequestForm from './RequestForm';
 
 export default function EditRequest() {
@@ -88,17 +89,14 @@ export default function EditRequest() {
 
   return (
     <div>
-      <Link to={`/resident/requests/${id}`} className="text-sm font-semibold text-primary hover:underline">
-        ← Back to request
-      </Link>
+      <PageHeader
+        back={{ to: `/resident/requests/${id}`, label: 'Back to request' }}
+        code={request.code}
+        title={isRejected ? 'Edit and resend' : 'Edit request'}
+      />
 
-      <div className="mb-6 mt-3">
-        <p className="font-mono text-xs text-ink-3">{request.code}</p>
-        <h1 className="text-2xl font-bold">{isRejected ? 'Edit and resend' : 'Edit Request'}</h1>
-      </div>
-
-      <div className="mb-6 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary-soft p-4 text-sm">
-        <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+      <div className="mb-4 flex max-w-3xl items-start gap-3 box p-5 text-sm">
+        <Info className="mt-0.5 size-4 shrink-0" />
         {isRejected ? (
           <p>
             The manager rejected this request: <span className="font-semibold">{request.rejectReason}</span> Fix it

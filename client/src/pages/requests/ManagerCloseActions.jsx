@@ -46,7 +46,7 @@ export default function ManagerCloseActions({ request, onDone }) {
         {request.reopen && (
           <>
             <p className="mt-1 text-sm text-ink-2">{request.reopen.reason}</p>
-            <p className="mt-1 text-xs text-ink-3">{formatDateTime(request.reopen.at)}</p>
+            <p className="mt-1 text-xs text-ink-3"><span className="mono">{formatDateTime(request.reopen.at)}</span></p>
           </>
         )}
         <Textarea

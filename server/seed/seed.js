@@ -1,4 +1,4 @@
-// npm run seed - wipes the database and fills it with the sample story
+// npm run seed -- --yes - wipes the database and fills it with the sample story
 require('dotenv').config();
 const mongoose = require('mongoose');
 
@@ -40,7 +40,7 @@ async function seedBuildings() {
 
 async function seedPeople() {
   // the admin account is the company itself
-  await addUser('admin', { name: 'Shapla Properties Ltd.', role: 'admin' });
+  await addUser('admin', { name: 'Shapla Properties Ltd.', role: 'admin', walletBalance: 50000 });
 
   await addUser('farhana', { name: 'Farhana Akter', role: 'manager', phone: '01711-480220', building: data.buildings.greenView._id });
   data.buildings.greenView.manager = data.users.farhana._id;
@@ -94,6 +94,13 @@ async function seedFlats() {
   }
 }
 
+// everyone shares one database, so wiping it has to be asked for with --yes
+function confirmSeed(argv, dbName) {
+  if (!argv.includes('--yes')) {
+    throw new Error(`Seeding wipes the "${dbName}" database. Run: npm run seed -- --yes`);
+  }
+}
+
 async function seed() {
   if (process.env.NODE_ENV === 'production') {
     console.error('Refusing to seed: NODE_ENV is production');
@@ -101,6 +108,8 @@ async function seed() {
   }
 
   await connectDB();
+  confirmSeed(process.argv, mongoose.connection.name);
+
   await Promise.all([
     User.deleteMany(),
     Building.deleteMany(),
@@ -108,6 +117,7 @@ async function seed() {
     Request.deleteMany(),
     Notification.deleteMany(),
     require('../modules/maintenancePost.model').deleteMany(),
+    require('../modules/moveIn/moveInCheck.model').deleteMany(),
     require('../modules/inspections/inspection.model').deleteMany(),
     Counter.deleteMany(),
   ]);
@@ -128,6 +138,8 @@ async function seed() {
   await require('./quotes.seed')(data);
   await require('./costs.seed')(data);
   await require('./analytics.seed')(data);
+  await require('./money.seed')(data);
+  await require('./community.seed')(data);
 
   const userCount = Object.keys(data.users).length;
   const flatCount = Object.keys(data.flats).length;
@@ -137,7 +149,12 @@ async function seed() {
   await mongoose.disconnect();
 }
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// only when run as a script, so the tests can load this file without seeding
+if (require.main === module) {
+  seed().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = { confirmSeed };

@@ -5,8 +5,10 @@ import { useAuth } from '../../context/AuthContext';
 import { getCostJobs, getMyPayments } from '../../api/costs';
 import { HOME_PATH } from '../../constants';
 import { formatDate } from '../../lib/format';
+import Badge from '../../components/Badge';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import { taka } from '../quotes/quoteBits';
 
@@ -37,69 +39,65 @@ export default function CostList() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Job costs</h1>
-      <p className="mb-6 mt-1 text-sm text-ink-3">
-        Estimated is the accepted quote. Actual adds the approved extra costs.
-      </p>
+      <PageHeader title="Job costs" subtitle="Estimated is the accepted quote. Actual adds the approved extra costs." />
 
       {jobs.length === 0 && <EmptyState title="No job costs yet" text="A job appears here after its quote is accepted." />}
 
       {jobs.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-          {jobs.map((job) => (
-            <li key={job._id}>
-              <Link to={`${HOME_PATH[user.role]}/costs/${job._id}`} className="block p-4 hover:bg-page">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="font-mono text-xs text-ink-3">{job.code}</p>
-                    <p className="truncate font-semibold">{job.title}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
+        <div className="overflow-hidden box">
+          <table className="list-table">
+            <thead>
+              <tr>
+                <th className="hidden sm:table-cell">Code</th>
+                <th>Job</th>
+                <th className="hidden sm:table-cell">Status</th>
+                <th className="text-right">Estimated</th>
+                <th className="text-right">Actual</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jobs.map((job) => (
+                <tr key={job._id}>
+                  <td className="mono hidden text-ink-3 sm:table-cell">{job.code}</td>
+                  <td><Link to={`${HOME_PATH[user.role]}/costs/${job._id}`} className="font-semibold hover:text-primary">{job.title}</Link>
+                    {/* phone: the hidden columns, under the title */}
+                    <div className="mt-1 space-y-1 sm:hidden">
+                      <p className="mono text-ink-3">{job.code}</p>
                       <StatusBadge status={job.status} />
-                      {job.pendingExtras > 0 && (
-                        <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
-                          Extra cost waiting
-                        </span>
-                      )}
-                      {job.vendorPaid && (
-                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
-                          Vendor paid
-                        </span>
-                      )}
                     </div>
-                  </div>
-                  <div className="flex shrink-0 gap-6 text-sm sm:text-right">
-                    <div>
-                      <p className="text-xs text-ink-3">Estimated</p>
-                      <p className="font-semibold">{taka(job.estimated)}</p>
+                  </td>
+                  <td className="hidden sm:table-cell">
+                    <div className="flex flex-wrap gap-2">
+                      <StatusBadge status={job.status} />
+                      {job.pendingExtras > 0 && <Badge colour="bg-warning-soft text-warning">Extra cost waiting</Badge>}
+                      {job.vendorPaid && <Badge colour="bg-success-soft text-success">Vendor paid</Badge>}
                     </div>
-                    <div>
-                      <p className="text-xs text-ink-3">Actual</p>
-                      <p className="font-semibold">{taka(job.actual)}</p>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  </td>
+                  <td className="mono text-right">{taka(job.estimated)}</td>
+                  <td className="mono text-right">{taka(job.actual)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {isVendor && (
         <section className="mt-8">
-          <h2 className="mb-3 text-lg font-semibold">Payments received</h2>
+          <h2 className="mb-3 text-xl font-semibold">Payments received</h2>
           {payments.length === 0 && <EmptyState title="No payments yet" />}
           {payments.length > 0 && (
-            <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+            <ul className="divide-y divide-line box">
               {payments.map((payment) => (
-                <li key={payment._id} className="flex items-center justify-between gap-3 p-4 text-sm">
+                <li key={payment._id} className="flex items-center justify-between gap-3 px-5 py-4 text-sm sm:px-6">
                   <div>
                     <p className="font-semibold">
-                      {payment.request.code}: {payment.request.title}
+                      <span className="mono text-ink-3">{payment.request.code}</span> {payment.request.title}
                     </p>
-                    <p className="text-xs text-ink-3">{formatDate(payment.at)}</p>
+                    <p className="text-xs text-ink-3"><span className="mono">{formatDate(payment.at)}</span>{payment.kind === 'visitFee' ? ' · visit fee' : ''}</p>
                   </div>
                   {/* money out of the fund is money in for the vendor */}
-                  <p className="font-semibold text-success">+{taka(-payment.amount)}</p>
+                  <p className="mono text-success">+{taka(-payment.amount)}</p>
                 </li>
               ))}
             </ul>

@@ -20,16 +20,16 @@ export default function RequestSubmitted({ request, onSubmitAnother }) {
   ];
 
   return (
-    <div className="mx-auto max-w-lg rounded-xl border border-line bg-surface p-6 text-center sm:p-8">
+    <div className="mx-auto max-w-lg box p-8 text-center sm:p-10">
       <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
         <Check className="size-7" />
       </div>
-      <h1 className="text-xl font-bold">Request submitted</h1>
+      <h1 className="text-3xl font-bold">Request submitted</h1>
       <p className="mt-2 text-sm text-ink-3">
         Your building manager can see it now. You'll get an update when it is approved.
       </p>
 
-      <dl className="mt-6 divide-y divide-line rounded-lg border border-line text-left text-sm">
+      <dl className="mt-6 divide-y divide-line rounded-xl bg-page text-left text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-4 px-4 py-3">
             <dt className="text-ink-3">{label}</dt>

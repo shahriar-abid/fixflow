@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../../context/AuthContext';
@@ -11,6 +11,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 
 const EMPTY_FORM = {
@@ -106,13 +107,10 @@ export default function AssetForm() {
   const backTo = isEdit ? `/manager/assets/${id}` : '/manager/assets';
 
   return (
-    <div className="max-w-2xl">
-      <Link to={backTo} className="text-sm font-semibold text-primary hover:underline">
-        ← Back
-      </Link>
-      <h1 className="mb-6 mt-3 text-2xl font-bold">{isEdit ? 'Edit asset' : 'Add asset'}</h1>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader back={{ to: backTo, label: 'Back' }} title={isEdit ? 'Edit asset' : 'Add asset'} />
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5 box p-6 sm:p-8">
         <Input label="Name *" name="name" placeholder="e.g. Passenger lift 1" maxLength={80} value={form.name} onChange={handleChange} error={errors.name} />
 
         <div className="grid gap-4 sm:grid-cols-2">

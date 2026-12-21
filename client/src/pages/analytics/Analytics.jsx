@@ -5,26 +5,18 @@ import { Download } from 'lucide-react';
 import { getAnalytics } from '../../api/analytics';
 import { formatDate } from '../../lib/format';
 import Button from '../../components/Button';
+import Card from '../../components/Card';
 import EmptyState from '../../components/EmptyState';
 import Input from '../../components/Input';
 import Loader from '../../components/Loader';
+import PageHeader from '../../components/PageHeader';
+import { Figure } from '../money/moneyBits';
 import { taka } from '../quotes/quoteBits';
 import { analyticsToCsv, downloadCsv } from './analyticsCsv';
 
 // today as "2026-12-15", the format of a date box
 function todayText() {
   return new Date().toLocaleDateString('en-CA');
-}
-
-// one number in a box at the top of the page
-function StatBox({ label, value, note }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface p-4">
-      <p className="text-sm text-ink-3">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
-      {note && <p className="text-xs text-ink-3">{note}</p>}
-    </div>
-  );
 }
 
 // a simple horizontal bar: its width is value / max of the row's box
@@ -34,16 +26,6 @@ function Bar({ value, max, className = 'bg-primary' }) {
     <div className="h-3 w-full rounded-full bg-page">
       <div className={`h-3 rounded-full ${className}`} style={{ width: `${width}%` }} />
     </div>
-  );
-}
-
-function Section({ title, subtitle, children }) {
-  return (
-    <section className="rounded-xl border border-line bg-surface p-5">
-      <h2 className="font-semibold">{title}</h2>
-      {subtitle && <p className="mt-0.5 text-xs text-ink-3">{subtitle}</p>}
-      <div className="mt-4">{children}</div>
-    </section>
   );
 }
 
@@ -117,18 +99,13 @@ export default function Analytics() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Analytics</h1>
-          <p className="mt-1 text-sm text-ink-3">Your building's repairs and spending. Rejected and cancelled requests are not counted.</p>
-        </div>
-        <Button variant="secondary" onClick={handleDownload}>
-          <Download className="size-4" />
-          Download CSV
-        </Button>
-      </div>
+      <PageHeader
+        title="Analytics"
+        subtitle="Your building's repairs and spending. Rejected and cancelled requests are not counted."
+        action={<Button variant="secondary" onClick={handleDownload}><Download className="size-4" /> Download CSV</Button>}
+      />
 
-      <form onSubmit={handleApply} className="mb-6 mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-surface p-4">
+      <form onSubmit={handleApply} className="mb-4 flex flex-wrap items-end gap-3 box p-5 sm:p-6">
         <Input label="From" name="from" type="date" max={to || todayText()} value={from} onChange={(e) => setFrom(e.target.value)} />
         <Input label="To" name="to" type="date" min={from} max={todayText()} value={to} onChange={(e) => setTo(e.target.value)} />
         <Button type="submit" loading={working}>
@@ -143,18 +120,18 @@ export default function Analytics() {
       </form>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatBox label="Requests" value={totals.requests} />
-        <StatBox label="Open" value={totals.open} note="not completed yet" />
-        <StatBox label="Completed" value={totals.completed} />
-        <StatBox
+        <Figure label="Requests" value={totals.requests} />
+        <Figure label="Open" value={totals.open} hint="not completed yet" />
+        <Figure label="Completed" value={totals.completed} />
+        <Figure
           label="Average time to complete"
           value={totals.avgDaysToComplete === null ? '—' : `${totals.avgDaysToComplete} days`}
-          note="from report to the resident's confirmation"
+          hint="from report to the resident's confirmation"
         />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Section title="Requests by category">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card title="Requests by category">
           {byCategory.length === 0 && <p className="text-sm text-ink-3">No requests yet.</p>}
           <ul className="space-y-3">
             {byCategory.map((row) => (
@@ -165,9 +142,9 @@ export default function Analytics() {
               </li>
             ))}
           </ul>
-        </Section>
+        </Card>
 
-        <Section title="Spending from the building fund" subtitle="Money out per month: vendor payments and other spending (at most 12 months)">
+        <Card title="Spending from the building fund" subtitle="Money out per month: vendor payments and other spending (at most 12 months)">
           <ul className="space-y-3">
             {spending.map((row) => (
               <li key={row.month} className="text-sm">
@@ -186,11 +163,11 @@ export default function Analytics() {
             <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-primary" /> Vendors</span>
             <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-warning" /> Other spending</span>
           </p>
-        </Section>
+        </Card>
       </div>
 
-      <div className="mt-6">
-        <Section title="Technician workload and ratings" subtitle="Jobs in your building. Rating is the residents' average, 1 to 5 stars.">
+      <div className="mt-4">
+        <Card title="Technician workload and ratings" subtitle="Jobs in your building. Rating is the residents' average, 1 to 5 stars.">
           {technicians.length === 0 ? (
             <p className="text-sm text-ink-3">No technician has worked here yet.</p>
           ) : (
@@ -221,11 +198,11 @@ export default function Analytics() {
               </table>
             </div>
           )}
-        </Section>
+        </Card>
       </div>
 
-      <div className="mt-6">
-        <Section title="Recurring faults" subtitle={range.from ? 'The same kind of problem in the same place 2 or more times in this period' : 'The same kind of problem in the same place 2 or more times in the last 6 months'}>
+      <div className="mt-4">
+        <Card title="Recurring faults" subtitle={range.from ? 'The same kind of problem in the same place 2 or more times in this period' : 'The same kind of problem in the same place 2 or more times in the last 6 months'}>
           {recurring.length === 0 ? (
             <p className="text-sm text-ink-3">No problem has come back. Good!</p>
           ) : (
@@ -245,7 +222,7 @@ export default function Analytics() {
               ))}
             </ul>
           )}
-        </Section>
+        </Card>
       </div>
     </div>
   );

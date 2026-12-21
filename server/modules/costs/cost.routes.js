@@ -37,6 +37,7 @@ router.get('/jobs', allow(...JOB_ROLES), ctrl.listJobs);
 router.get('/jobs/:requestId', allow(...JOB_ROLES), requestIdRule, validate, ctrl.getJob);
 router.post('/jobs/:requestId/extra', allow('technician'), extraRules, validate, ctrl.requestExtra);
 router.post('/jobs/:requestId/pay', allow('manager'), requestIdRule, validate, ctrl.payVendor);
+router.post('/visit-fees/:id/pay', allow('manager'), idRule, validate, ctrl.payVisitFee);
 
 // the service checks that the user is this job's handler
 router.patch('/extra/:id/approve', allow('manager', 'resident', 'owner'), idRule, validate, ctrl.approveExtra);
