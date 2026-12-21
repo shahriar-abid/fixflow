@@ -21,6 +21,7 @@ import RepairCheck from './RepairCheck';
 import RequestComments from './RequestComments';
 import RequestTimeline from './RequestTimeline';
 import RequestProgress from './RequestProgress';
+import RequestQuotes from './RequestQuotes';
 import { CategoryIcon, PriorityLabel } from './RequestBits';
 import { handlerLabel, placeLabel } from './requestOptions';
 
@@ -34,12 +35,16 @@ export default function RequestDetail() {
   const [error, setError] = useState('');
   const [showCancel, setShowCancel] = useState(false);
 
-  useEffect(() => {
-    setLoading(true);
+  function load() {
     getRequest(id)
       .then((res) => setRequest(res.data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    setLoading(true);
+    load();
   }, [id]);
 
   if (loading) return <Loader />;
@@ -68,8 +73,8 @@ export default function RequestDetail() {
         badge={<StatusBadge status={request.status} />}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <div className="min-w-0 space-y-4">
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0">
           <Card>
             <RequestProgress status={request.status} />
 
@@ -113,14 +118,10 @@ export default function RequestDetail() {
               </div>
             )}
           </Card>
-
-          {isMine && request.work?.submittedAt && <WorkReport work={request.work} />}
-          <RequestTimeline history={request.statusHistory} />
-          {/* someone else's common-area request: the timeline only */}
-          {isMine && <RequestComments requestId={id} />}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+        {/* beside both rows on a computer, between them on a phone */}
+        <aside className="space-y-4 lg:row-span-2">
           {canChange && (
             <Card title="Actions" subtitle="The manager has not reviewed this yet, so you can still change it.">
               <div className="space-y-2">
@@ -156,7 +157,16 @@ export default function RequestDetail() {
               {isMine && <RepairCheck request={request} onUpdated={setRequest} />}
             </Card>
           )}
+
+          {isMine && <RequestQuotes requestId={id} onChanged={load} />}
         </aside>
+
+        <div className="min-w-0 space-y-4">
+          {isMine && request.work?.submittedAt && <WorkReport work={request.work} />}
+          <RequestTimeline history={request.statusHistory} />
+          {/* someone else's common-area request: the timeline only */}
+          {isMine && <RequestComments requestId={id} />}
+        </div>
       </div>
 
       {canChange && (
