@@ -153,7 +153,7 @@ export default function DailyTask() {
   if (error) return <EmptyState title="Could not load visits" text={error} action={<Button onClick={load}>Try again</Button>} />;
   if (!data) return <Loader />;
 
-  const { visits, configured, connected, pending } = data;
+  const { visits, weather = [], configured, connected, pending } = data;
   const selected = dayDate(day);
   const first = shiftDay(day, -selected.getUTCDay());
   const week = Array.from({ length: 7 }, (_, i) => shiftDay(first, i));
@@ -242,6 +242,11 @@ export default function DailyTask() {
                     {label}<span className="text-xs tabular-nums opacity-60">{tasks.filter(match).length}</span>
                   </button>
                 ))}
+                <Link to="/technician/weather" title="All weather inspections and reports"
+                  className="col-span-2 flex items-center justify-center gap-2 rounded-full border border-progress bg-progress-soft px-3 py-2 text-sm font-semibold text-progress transition-colors hover:bg-progress hover:text-white">
+                  <CloudRain className="size-4" /> Weather
+                  <span className="text-xs tabular-nums">{weather.length}<span className="sr-only"> pending checks across all dates</span></span>
+                </Link>
               </div>
             </div>
             {!visible.length && (
@@ -260,21 +265,6 @@ export default function DailyTask() {
         </section>
 
         <aside className="min-w-0 space-y-5">
-          <section className="space-y-3 box p-5 sm:p-6">
-            <SectionTitle icon={CloudRain}>Weather inspections</SectionTitle>
-            {(data.weather || []).filter(w => allDates || dayKey(w.at) === day || (w.demo && day === today)).map(w => (
-              <Link key={w.id + w.phase} to={`/technician/weather?id=${w.id}&phase=${w.phase}`}
-                className="block rounded-lg bg-page p-4 text-sm wrap-anywhere hover:bg-muted">
-                <strong className="capitalize">{w.demo && 'Demo · '}{w.phase} {w.condition}</strong>
-                <span className="block text-ink-2">{w.building}</span>
-                <span className="text-xs text-ink-3">{shortDate(new Date(w.at))} · {time(w.at)}</span>
-                <span className="mt-2 flex items-center gap-1 font-semibold text-primary">Open checklist <ChevronRight className="size-4" /></span>
-              </Link>
-            ))}
-            <Link className="flex min-h-10 items-center justify-center gap-1 rounded-full bg-muted text-sm font-semibold transition-colors hover:bg-line" to="/technician/weather">
-              All inspections &amp; reports <ChevronRight className="size-4" />
-            </Link>
-          </section>
           {!allDates && ongoing.length > 0 && (
             <section className="space-y-3 box p-5 sm:p-6">
               <SectionTitle icon={Wrench}>Ongoing repairs</SectionTitle>
