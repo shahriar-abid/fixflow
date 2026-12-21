@@ -27,7 +27,7 @@ async function addComment(user, requestId, text) {
   // everyone involved except the writer
   const ids = await involvedIds(request);
   const others = ids.filter((id) => !id.equals(user._id));
-  await notifyMany(others, `${request.code}: new comment from ${user.name}.`, request._id);
+  await notifyMany(others, `${request.code}: new comment from ${user.name}: "${text}"`, request._id);
 
   return Comment.findById(comment._id).populate('author', 'name role');
 }
