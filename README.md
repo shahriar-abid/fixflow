@@ -124,7 +124,7 @@ After the deadline, open **Past polls**. A manager can approve or decline the si
 
 ## Weather inspections
 
-The API checks [Open-Meteo](https://open-meteo.com/en/docs) on startup and every three hours for the next 48 hours. No weather API key is needed for this non-commercial project. The sample buildings use approximate Dhanmondi and Gulshan locations. Managers can save precise coordinates on **Weather** and click **Check Weather Now**. Buildings without coordinates or a recognized sample neighborhood are skipped.
+Set `WEATHER_API_KEY` in `server/.env` locally and in the Render service environment for deployment. The server checks [WeatherAPI.com](https://www.weatherapi.com/) on startup and every three hours for the next 48 hours. The sample buildings use approximate Dhanmondi and Gulshan locations. Managers can save precise coordinates on **Weather** and click **Check Weather Now**. Buildings without coordinates or a recognized sample neighborhood are skipped.
 
 The app flags heavy rain at 10 mm in an hour or weather code 65 or 82, thunderstorms at codes 95, 96, 97 or 99, gusts of 60 km/h or more, and temperatures of 40 °C or higher. These are project thresholds. Matching hours are grouped by building, condition and Dhaka calendar day. Each checklist uses relevant areas, non-retired assets and previous jobs. The history keeps earlier alerts even if the forecast changes.
 

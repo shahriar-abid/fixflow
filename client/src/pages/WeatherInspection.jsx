@@ -84,7 +84,7 @@ function Forecast({ data, run, busy }) {
             {forecast.alerts.length ? <CircleAlert className="size-4 shrink-0 text-amber-300" /> : <CheckCircle2 className="size-4 text-teal-300" />}
             {forecast.alerts.length ? forecast.alerts.join(' · ') : 'No forecast alerts'}
           </span>}
-          <span><a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Open-Meteo</a>
+          <span><a href="https://www.weatherapi.com/" target="_blank" rel="noreferrer" className="underline">WeatherAPI.com</a>
             {live && ' · Updated ' + date(live)} · Every 3 hours</span>
         </div>
       </div>

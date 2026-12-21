@@ -17,12 +17,12 @@ const HEAT_C = 40;
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' });
 const rules = {
   'Heavy rain': {
-    matches: h => h.rain >= RAIN_MM || [65, 82].includes(h.code),
+    matches: h => h.rain >= RAIN_MM || [1192, 1195, 1246].includes(h.code),
     areas: [['Roof', 'Roof drains and leaks', 'Plumbing'], ['Parking', 'Parking drainage', 'Plumbing']],
     equipment: /pump|drain|water tank|basement|roof/i,
   },
   'Thunderstorm': {
-    matches: h => [95, 96, 97, 99].includes(h.code),
+    matches: h => [1087, 1273, 1276, 1279, 1282].includes(h.code),
     areas: [['Lobby', 'Common electrical panels', 'Electrical'], ['Gate', 'Entrance lights', 'Electrical']],
     equipment: /generator|cctv|panel|camera|alarm|light|lift|electrical/i,
   },
@@ -86,17 +86,20 @@ async function checklist(building, condition) {
   return [...items.values()].sort((a, b) => b.previousJobs - a.previousJobs);
 }
 
-function forecastWindows(hourly) {
-  const fields = ['temperature_2m', 'wind_gusts_10m', 'rain', 'weather_code'];
-  if (!hourly?.time?.length || fields.some(f => hourly[f]?.length !== hourly.time.length)) {
-    throw new Error('Incomplete forecast');
-  }
+function forecastWindows(days, now = Date.now()) {
+  // WeatherAPI returns calendar days. Keep the current hour and the next 47.
+  const start = Math.floor(now / HOUR) * HOUR;
+  const hourly = days?.flatMap(day => day.hour || [])
+    .filter(h => h.time_epoch * 1000 >= start).slice(0, 48);
+  if (hourly?.length !== 48) throw new Error('Incomplete forecast');
   const windows = new Map();
-  const hours = hourly.time.map((time, i) => {
-    const values = fields.map(f => hourly[f][i]);
-    const at = new Date(time + ':00+06:00');
-    if (!values.every(Number.isFinite) || isNaN(at)) throw new Error('Invalid hourly data');
-    const [heat, wind, rain, code] = values;
+  const hours = hourly.map((hour, i) => {
+    const { temp_c: heat, gust_kph: wind, precip_mm: rain, time_epoch } = hour;
+    const code = hour.condition?.code;
+    const at = new Date(time_epoch * 1000);
+    if (![heat, wind, rain, code, time_epoch].every(Number.isFinite) || +at !== start + i * HOUR) {
+      throw new Error('Invalid hourly data');
+    }
     for (const [condition, rule] of Object.entries(rules)) {
       if (!rule.matches({ heat, wind, rain, code })) continue;
       const forecastDay = calendar.format(at);
@@ -143,20 +146,21 @@ async function simulate(building, condition) {
 async function checkWeather(building) {
   const point = coordinates(building);
   if (!point) throw new AppError(400, 'Save the building coordinates first.');
-  const query = new URLSearchParams({
-    latitude: point.latitude, longitude: point.longitude,
-    hourly: 'temperature_2m,rain,wind_gusts_10m,weather_code',
-    forecast_hours: 48, timezone: 'Asia/Dhaka',
-  });
+  const key = process.env.WEATHER_API_KEY?.trim();
+  if (!key) throw new AppError(503, 'WeatherAPI is not configured. Set WEATHER_API_KEY on the server.');
+  const query = new URLSearchParams({ key, q: point.latitude + ',' + point.longitude, days: 3 });
   let result;
   try {
-    const response = await fetch('https://api.open-meteo.com/v1/forecast?' + query, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(response.status + ' ' + (await response.text()).slice(0, 200));
-    result = forecastWindows((await response.json()).hourly);
+    const response = await fetch('https://api.weatherapi.com/v1/forecast.json?' + query, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      const code = body?.error?.code;
+      throw new Error('HTTP ' + response.status + (Number.isInteger(code) ? ' (WeatherAPI code ' + code + ')' : ''));
+    }
+    result = forecastWindows((await response.json()).forecast?.forecastday);
   } catch (err) {
-    // the manager sees a short message, the server log keeps the real reason
-    console.error('Open-Meteo failed:', err.message, err.cause?.code || '');
-    throw new AppError(502, 'Open-Meteo is unavailable. Try again later' + (isDemoMode() ? ' or use Demo Weather.' : '.'));
+    console.error('WeatherAPI failed:', err.message.replaceAll(key, '[redacted]'), err.cause?.code || '');
+    throw new AppError(502, 'WeatherAPI is unavailable. Try again later' + (isDemoMode() ? ' or use Demo Weather.' : '.'));
   }
   const { events, ...metrics } = result;
   const alerts = [];
