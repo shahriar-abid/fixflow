@@ -107,6 +107,19 @@
     letter-spacing: -0.01em;
   }
 
+  /* hand cursor on everything clickable (Tailwind v4 leaves buttons with the arrow) */
+  button,
+  [role="button"],
+  select,
+  input:is([type="checkbox"], [type="radio"], [type="file"]),
+  label:has(input:is([type="checkbox"], [type="radio"], [type="file"]):enabled) {
+    cursor: pointer;
+  }
+
+  :is(button, select, input):disabled {
+    cursor: not-allowed;
+  }
+
   /* a clear ring when moving around with the Tab key */
   a:focus-visible,
   button:focus-visible {
