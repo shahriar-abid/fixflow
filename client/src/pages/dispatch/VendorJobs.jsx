@@ -15,10 +15,18 @@ import Modal from '../../components/Modal';
 import PageHeader from '../../components/PageHeader';
 import Select from '../../components/Select';
 import StatusBadge from '../../components/StatusBadge';
+import Tabs from '../../components/Tabs';
 import Textarea from '../../components/Textarea';
 import { PriorityLabel } from '../requests/RequestBits';
 import { placeLabel } from '../requests/requestOptions';
 import VisitPanel, { formatVisit, localTime } from './VisitPanel';
+
+const TABS = [
+  { value: 'all', label: 'All' },
+  { value: REQUEST_STATUS.VENDOR_REQUESTED, label: 'To assign' },
+  { value: REQUEST_STATUS.INSPECTION_SCHEDULED, label: 'Inspections' },
+  { value: REQUEST_STATUS.REPAIR_SCHEDULED, label: 'Repairs' },
+];
 
 function visitDuration(start, end) {
   const minutes = (new Date(end) - new Date(start)) / 60000;
@@ -32,6 +40,7 @@ function visitDuration(start, end) {
 export default function VendorJobs() {
   const [jobs, setJobs] = useState([]);
   const [technicians, setTechnicians] = useState([]);
+  const [tab, setTab] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -123,6 +132,7 @@ export default function VendorJobs() {
   if (loading) return <Loader />;
   if (error) return <EmptyState title="Could not load your jobs" text={error} />;
 
+  const visible = tab === 'all' ? jobs : jobs.filter((item) => item.status === tab);
   const assigning = job?.status === REQUEST_STATUS.VENDOR_REQUESTED;
   const picked = technicians.find((item) => item._id === technician);
   const bookings = picked?.visits.filter((visit) => visit.code !== job?.code || visit.kind !== kind) || [];
@@ -137,9 +147,11 @@ export default function VendorJobs() {
       <PageHeader title="Jobs" subtitle="Assign technicians and manage inspection and repair visits." />
 
       {jobs.length === 0 && <EmptyState title="No jobs right now" text="New jobs appear here when a manager sends one." />}
+      {jobs.length > 0 && <Tabs tabs={TABS} value={tab} onChange={setTab} />}
+      {jobs.length > 0 && visible.length === 0 && <EmptyState title="Nothing here" text="No job is in this step right now." />}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {jobs.map((item) => (
+        {visible.map((item) => (
           <article key={item._id} className="box flex min-w-0 flex-col p-5 wrap-anywhere sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs text-ink-3 sm:gap-3">
