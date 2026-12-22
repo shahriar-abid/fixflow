@@ -8,7 +8,10 @@ import { formatDate } from '../../lib/format';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import PageHeader from '../../components/PageHeader';
+import Tabs from '../../components/Tabs';
 import { QuoteStatusBadge, currentAmount, taka } from './quoteBits';
+
+const TABS = ['All', 'Pending', 'Countered', 'Accepted', 'Rejected'];
 
 // the same page for manager, resident, vendor and technician:
 // the server decides which quotes each one gets
@@ -16,6 +19,7 @@ export default function QuoteList() {
   const { user } = useAuth();
 
   const [quotes, setQuotes] = useState([]);
+  const [status, setStatus] = useState('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -29,13 +33,18 @@ export default function QuoteList() {
   if (loading) return <Loader />;
   if (error) return <EmptyState title="Could not load the quotes" text={error} />;
 
+  const visible = status === 'All' ? quotes : quotes.filter((quote) => quote.status === status);
+
   return (
     <div>
       <PageHeader title="Quotes" subtitle="Open a quote to see every offer for that job side by side." />
 
       {quotes.length === 0 && <EmptyState title="No quotes yet" text="A quote appears here after a technician inspects a job." />}
 
-      {quotes.length > 0 && (
+      {quotes.length > 0 && <Tabs tabs={TABS.map((tab) => ({ value: tab, label: tab }))} value={status} onChange={setStatus} />}
+      {quotes.length > 0 && visible.length === 0 && <EmptyState title="Nothing here" text={`No ${status.toLowerCase()} quotes right now.`} />}
+
+      {visible.length > 0 && (
         <div className="overflow-hidden box">
           <table className="list-table">
             <thead>
@@ -49,7 +58,7 @@ export default function QuoteList() {
               </tr>
             </thead>
             <tbody>
-              {quotes.map((quote) => (
+              {visible.map((quote) => (
                 // /manager/quotes/:requestId, /resident/quotes/:requestId ...
                 <tr key={quote._id}>
                   <td className="mono hidden text-ink-3 sm:table-cell">{quote.code}</td>
